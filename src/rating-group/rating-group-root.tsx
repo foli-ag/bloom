@@ -1,11 +1,12 @@
-import { RatingGroup as Seed } from "@foliag/seeds/rating-group"
+import { RatingGroup as Ark } from "#ark/rating-group"
 import { omit, type Element } from "solid-js"
 import { fieldRoot } from "../internal/field.js"
 import type { RatingGroupTranslations } from "./use-rating-group.js"
 
-export type RatingGroupRootProps = Omit<Seed.RootProps, "class" | "translations"> & {
+export type RatingGroupRootProps = Omit<Ark.RootProps, "class" | "translations"> & {
   /** The name a screen reader gives each item, such as "3 sur 5" */
   translations: RatingGroupTranslations
+  allowHalf?: boolean | undefined
   /** Merged after the component's own classes, and wins over them */
   class?: string | undefined
 }
@@ -23,5 +24,11 @@ export type RatingGroupRootProps = Omit<Seed.RootProps, "class" | "translations"
  * </RatingGroup.Root>
  */
 export function RatingGroupRoot(props: RatingGroupRootProps): Element {
-  return <Seed.Root {...omit(props, "class")} class={fieldRoot({ class: props.class })} />
+  return (
+    <Ark.Root
+      {...omit(props, "class", "allowHalf")}
+      step={props.step ?? (props.allowHalf ? 0.5 : 1)}
+      class={fieldRoot({ class: props.class })}
+    />
+  )
 }

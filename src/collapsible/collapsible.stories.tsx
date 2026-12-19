@@ -5,7 +5,7 @@ import { Collapsible } from "./index.js"
 
 function ParcelDetails(props: Collapsible.RootProps) {
   return (
-    <Collapsible.Root class="w-80" {...props}>
+    <Collapsible.Root class="w-[min(20rem,100vw-2rem)]" {...props}>
       <Show
         when={props.variant === "card"}
         fallback={<Collapsible.Trigger>Détails de la parcelle</Collapsible.Trigger>}
@@ -94,7 +94,7 @@ export const TestOpeningAndClosing: Story = {
     await waitFor(() =>
       expect(canvas.getByText(/Sol limoneux/).parentElement!.getBoundingClientRect().height).toBeGreaterThan(40),
     )
-    expect(args.onOpenChange).toHaveBeenLastCalledWith({ open: true })
+    expect(args.onOpenChange).toHaveBeenLastCalledWith(expect.objectContaining({ open: true }))
     await userEvent.keyboard("{Enter}")
     await waitFor(() => expect(canvas.getByText(/Sol limoneux/)).not.toBeVisible())
   },
@@ -108,7 +108,7 @@ export const TestChangingItsMindHalfWay: Story = {
   name: "Test: Changing its mind half way",
   play: async ({ canvasElement }) => {
     const trigger = within(canvasElement).getByRole("button", { name: "Détails de la parcelle" })
-    const content = canvasElement.querySelector<HTMLElement>("[data-part=content]")!
+    const content = canvasElement.querySelector<HTMLElement>("[data-collapsible-content]")!
     trigger.click()
     await waitFor(() => expect(content.getBoundingClientRect().height).toBeGreaterThan(20))
     const reached = content.getBoundingClientRect().height
@@ -125,7 +125,7 @@ export const TestWithReducedMotion: Story = {
   globals: { motion: "reduced" },
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Détails de la parcelle" }))
-    const content = canvasElement.querySelector<HTMLElement>("[data-part=content]")!
+    const content = canvasElement.querySelector<HTMLElement>("[data-collapsible-content]")!
     const transitioned = content.getAnimations().map((animation) => (animation as CSSTransition).transitionProperty)
     expect(transitioned.filter(Boolean)).toEqual(["opacity"])
   },
@@ -152,7 +152,7 @@ export const TestCardOpeningAndClosing: Story = {
   args: { variant: "card" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    const card = canvasElement.querySelector<HTMLElement>("[data-scope=collapsible][data-part=root]")!
+    const card = canvasElement.querySelector<HTMLElement>("[data-collapsible-root]")!
     const trigger = canvas.getByRole("button", { name: "Détails de la parcelle Les Grands Champs, 12,4 ha" })
     // The row spans the card, and is a target of at least 56px
     expect(trigger.getBoundingClientRect().width).toBeCloseTo(card.clientWidth, 0)

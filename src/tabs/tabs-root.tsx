@@ -1,9 +1,9 @@
-import { Tabs as Seed } from "@foliag/seeds/tabs"
+import { Tabs as Ark } from "#ark/tabs"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { type TabsVariant, TabsVariantContext } from "./tabs-variant.js"
 
-export type TabsRootProps = Omit<Seed.RootProps, "class"> & {
+export type TabsRootProps = Omit<Ark.RootProps, "class"> & {
   /**
    * How the tabs look. `line`, the default: a row of tabs over a thin line, a green bar under the chosen one.
    * `segmented`: the tabs sit in a track, and a pill slides and stretches behind the chosen one, for a few short views
@@ -33,7 +33,7 @@ export type TabsRootProps = Omit<Seed.RootProps, "class"> & {
 export function TabsRoot(props: TabsRootProps): Element {
   return (
     <TabsVariantContext value={() => props.variant ?? "line"}>
-      <Seed.Root {...omit(props, "class", "variant")} class={root({ class: props.class })} />
+      <Ark.Root {...omit(props, "class", "variant")} class={root({ class: props.class })} />
     </TabsVariantContext>
   )
 }

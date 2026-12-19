@@ -1,5 +1,5 @@
-import { Drawer as Seed } from "@foliag/seeds/drawer"
-import type { ValidComponent } from "@foliag/seeds/polymorphic"
+import { Drawer as Ark } from "#ark/drawer"
+import { part, type ArkProps, type ValidComponent } from "../internal/polymorphic.js"
 
 export { DialogActions as Actions, type DialogActionsProps as ActionsProps } from "./dialog-actions.jsx"
 export { DialogBackdrop as Backdrop, type DialogBackdropProps as BackdropProps } from "./dialog-backdrop.jsx"
@@ -16,12 +16,13 @@ export {
   type DialogRootProviderProps as RootProviderProps,
 } from "./dialog-root-provider.jsx"
 export { DialogTitle as Title, type DialogTitleProps as TitleProps } from "./dialog-title.jsx"
-export type ContextProps = Seed.ContextProps
-export type OpenChangeDetails = Seed.OpenChangeDetails
-export type TriggerValueChangeDetails = Seed.TriggerValueChangeDetails
-export type TriggerProps<As extends ValidComponent = "button"> = Seed.TriggerProps<As>
-export type TriggerCloseProps<As extends ValidComponent = "button"> = Seed.TriggerCloseProps<As>
+export type ContextProps = Ark.ContextProps
+export type OpenChangeDetails = Ark.OpenChangeDetails
+export type TriggerValueChangeDetails = Ark.TriggerValueChangeDetails
+export type TriggerProps<As extends ValidComponent = "button"> = ArkProps<As, Ark.TriggerProps>
+export type TriggerCloseProps<As extends ValidComponent = "button"> = ArkProps<As, Ark.CloseTriggerProps>
 
-// Seeds' own, with no look: render them as a `Button`. A dialog runs zag's drawer, so they are the drawer's.
-export const Trigger: typeof Seed.Trigger = Seed.Trigger
-export const Context: typeof Seed.Context = Seed.Context
+// Ark's own, with no look: render them as a `Button`. A dialog runs zag's drawer, so they are the drawer's.
+const Open = /* @__PURE__ */ part(Ark.Trigger)
+export const Trigger = /* @__PURE__ */ Object.assign(Open, { Open, Close: /* @__PURE__ */ part(Ark.CloseTrigger) })
+export const Context: typeof Ark.Context = Ark.Context

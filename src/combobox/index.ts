@@ -5,5 +5,5 @@ export {
   type CollectionItem,
   type ListCollection,
   type UseComboboxItemContext,
-} from "@foliag/seeds/combobox"
+} from "#ark/combobox"
 export * as Combobox from "./combobox.js"

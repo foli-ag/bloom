@@ -1,4 +1,4 @@
-import { useComboboxContext } from "@foliag/seeds/combobox"
+import { useComboboxContext } from "#ark/combobox"
 import type { JSX } from "@solidjs/web"
 import type { Element } from "solid-js"
 import { ChipRoot, type ChipLookProps } from "../internal/chips.jsx"

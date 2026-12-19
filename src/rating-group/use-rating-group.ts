@@ -1,9 +1,9 @@
 import {
   type RatingGroup,
-  useRatingGroup as useSeedsRatingGroup,
-  type UseRatingGroupProps as SeedsProps,
+  useRatingGroup as useArkRatingGroup,
+  type UseRatingGroupProps as ArkProps,
   type UseRatingGroupReturn,
-} from "@foliag/seeds/rating-group"
+} from "#ark/rating-group"
 
 export interface RatingGroupTranslations {
   /**
@@ -13,11 +13,17 @@ export interface RatingGroupTranslations {
   ratingValueText: (index: number) => string
 }
 
-export type UseRatingGroupProps = Omit<SeedsProps, "translations"> & { translations: RatingGroupTranslations }
+export type UseRatingGroupProps = Omit<ArkProps, "translations"> & {
+  translations: RatingGroupTranslations
+  allowHalf?: boolean | undefined
+}
 
-/** Seeds' `useRatingGroup`, for a `RatingGroup.RootProvider`, with the names of the items required */
+/** Ark's `useRatingGroup`, for a `RatingGroup.RootProvider`, with the names of the items required */
 export function useRatingGroup(props: UseRatingGroupProps | (() => UseRatingGroupProps)): UseRatingGroupReturn {
-  return useSeedsRatingGroup(props)
+  return useArkRatingGroup(() => {
+    const own = typeof props === "function" ? props() : props
+    return { ...own, step: own.step ?? (own.allowHalf ? 0.5 : 1) }
+  })
 }
 
 export type { RatingGroup }

@@ -1,4 +1,4 @@
-import { Progress as Seed } from "@foliag/seeds/progress"
+import { Progress as Ark } from "#ark/progress"
 import { ProgressCircle } from "./progress-circle.jsx"
 import { ProgressCircleRange } from "./progress-circle-range.jsx"
 import { ProgressCircleTrack } from "./progress-circle-track.jsx"
@@ -16,11 +16,11 @@ export {
   type ProgressValueTextProps as ValueTextProps,
   type ProgressValueDetails as ValueDetails,
 } from "./progress-value-text.jsx"
-export type ContextProps = Seed.ContextProps
-export type ViewProps = Seed.ViewProps
-export type ProgressState = Seed.ProgressState
-export type ValueChangeDetails = Seed.ValueChangeDetails
-export type ValueTranslationDetails = Seed.ValueTranslationDetails
+export { Context, type ContextProps } from "./use-progress.js"
+export type ViewProps = Ark.ViewProps
+export type ProgressState = import("@zag-js/progress").ProgressState
+export type ValueChangeDetails = { value: number | null }
+export type ValueTranslationDetails = Ark.ValueTranslationDetails
 
 export const Circle = /* @__PURE__ */ Object.assign(ProgressCircle, {
   Track: ProgressCircleTrack,
@@ -32,6 +32,5 @@ export {
   type ProgressRootProviderProps as RootProviderProps,
 } from "./progress-root-provider.jsx"
 
-// Seeds' own, with no look. `View` shows its words only in one state, such as "Envoyé" once complete.
-export const View: typeof Seed.View = Seed.View
-export const Context: typeof Seed.Context = Seed.Context
+// Ark's own, with no look. `View` shows its words only in one state, such as "Envoyé" once complete.
+export const View: typeof Ark.View = Ark.View

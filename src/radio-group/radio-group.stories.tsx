@@ -1,6 +1,7 @@
 import { createSignal, For, omit } from "solid-js"
 import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 import type { Meta, StoryObj } from "storybook-solidjs-vite"
+import { Checkbox } from "../checkbox/index.js"
 import { RadioGroup } from "./index.js"
 
 const crops = [
@@ -56,9 +57,9 @@ function Crops(props: CropsProps) {
       <For each={crops}>
         {(crop) => (
           <RadioGroup.Item value={crop.value} disabled={crop.value === props.disabledCrop}>
-            {props.variant === "card" || props.described ? (
+            {props.variant === "card" || props.variant === "compact" || props.described ? (
               <>
-                {props.variant === "card" && (
+                {(props.variant === "card" || props.variant === "compact") && (
                   <RadioGroup.Item.Media>
                     <CropMark d={crop.mark} />
                   </RadioGroup.Item.Media>
@@ -97,7 +98,7 @@ export const Playground: Story = {
     invalid: { control: "boolean" },
     required: { control: "boolean" },
     orientation: { control: "inline-radio", options: ["horizontal", "vertical"] },
-    variant: { control: "inline-radio", options: ["row", "card"] },
+    variant: { control: "inline-radio", options: ["row", "compact", "card"] },
     described: { control: "boolean" },
     name: { control: "text" },
   },
@@ -113,6 +114,17 @@ export const WithDescriptions: Story = {
  * and the chosen one shows by its dot in the corner, its thicker green edge and its tint. They sit side by side in a
  * grid that becomes one column on a phone.
  */
+export const Compact: Story = {
+  args: { variant: "compact", defaultValue: "mais", class: "w-[min(24rem,100vw-2rem)]" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByText("Blé"))
+    expect(canvas.getByRole("radio", { name: "Blé" })).toBeChecked()
+    await userEvent.keyboard("{ArrowDown}")
+    expect(canvas.getByRole("radio", { name: "Maïs" })).toBeChecked()
+  },
+}
+
 export const Cards: Story = {
   args: { variant: "card", defaultValue: "mais" },
   parameters: { layout: "padded" },
@@ -170,6 +182,40 @@ export const TestChoosesWithTapAndArrowKeys: Story = {
     await userEvent.keyboard("{ArrowDown}")
     expect(canvas.getByRole("radio", { name: "Colza" })).toBeChecked()
     expect(canvas.getByRole("radio", { name: "Maïs" })).not.toBeChecked()
+  },
+}
+
+/** Native reset must update the visible choices and the submitted fields together. */
+export const TestNativeReset: Story = {
+  name: "Test: Reset a form",
+  render: () => (
+    <form>
+      <Checkbox name="irrigue" defaultChecked>
+        Irrigué
+      </Checkbox>
+      <Crops name="culture" defaultValue="ble" />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const ui = within(canvasElement)
+    const form = canvasElement.querySelector("form")!
+    const check = ui.getByRole("checkbox")
+    const wheat = ui.getByRole("radio", { name: "Blé" })
+    const maize = ui.getByRole("radio", { name: "Maïs" })
+    const verify = (initial: boolean) => {
+      const data = new FormData(form)
+      expect(data.has("irrigue")).toBe(initial)
+      expect(data.getAll("culture")).toEqual([initial ? "ble" : "mais"])
+      expect(check).toHaveProperty("checked", initial)
+      expect(wheat).toHaveProperty("checked", initial)
+      expect(maize).toHaveProperty("checked", !initial)
+    }
+    verify(true)
+    await userEvent.click(ui.getByText("Irrigué"))
+    await userEvent.click(ui.getByText("Maïs"))
+    await waitFor(() => verify(false))
+    form.reset()
+    await waitFor(() => verify(true))
   },
 }
 
@@ -237,7 +283,7 @@ export const TestCardsChooseAndKeys: Story = {
     const ring = getComputedStyle(maisTile)
     expect(ring.outlineStyle).toBe("solid")
     expect(Number.parseFloat(ring.outlineOffset) + Number.parseFloat(ring.outlineWidth)).toBeLessThanOrEqual(0)
-    expect(getComputedStyle(maisTile.querySelector("[data-part=item-control]")!).outlineStyle).toBe("none")
+    expect(getComputedStyle(maisTile.querySelector("[data-radio-group-item-control]")!).outlineStyle).toBe("none")
   },
 }
 
@@ -248,7 +294,9 @@ export const TestCardsOnAPhone: Story = {
   globals: { viewport: { value: "mobile2", isRotated: false } },
   parameters: { layout: "padded" },
   play: ({ canvasElement }) => {
-    const tiles = [...canvasElement.querySelectorAll("[data-part=item]")].map((tile) => tile.getBoundingClientRect())
+    const tiles = [...canvasElement.querySelectorAll("[data-radio-group-item]")].map((tile) =>
+      tile.getBoundingClientRect(),
+    )
     expect(new Set(tiles.map((tile) => Math.round(tile.left))).size).toBe(1)
     for (const tile of tiles) expect(tile.height).toBeGreaterThanOrEqual(48)
   },
@@ -263,7 +311,7 @@ export const TestCardsSideBySide: Story = {
     const group = within(canvasElement).getByRole("radiogroup")
     // Three columns of at least 15rem and two 12px gaps
     expect(group.clientWidth).toBeGreaterThanOrEqual(3 * 240 + 24)
-    const tops = [...group.querySelectorAll("[data-part=item]")].map((tile) => tile.getBoundingClientRect().top)
+    const tops = [...group.querySelectorAll("[data-radio-group-item]")].map((tile) => tile.getBoundingClientRect().top)
     expect(new Set(tops).size).toBe(1)
   },
 }

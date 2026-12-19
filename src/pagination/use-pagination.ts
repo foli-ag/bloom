@@ -1,9 +1,9 @@
 import {
-  usePagination as useSeedsPagination,
+  usePagination as useArkPagination,
   type Pagination,
-  type UsePaginationProps as SeedsProps,
+  type UsePaginationProps as ArkProps,
   type UsePaginationReturn,
-} from "@foliag/seeds/pagination"
+} from "#ark/pagination"
 
 /** The words a pagination announces that no part of it shows. There are no defaults: zag's are English. */
 export interface PaginationTranslations {
@@ -21,19 +21,19 @@ export function translationsFrom(own: PaginationTranslations) {
     rootLabel: own.rootLabel,
     itemLabel: own.itemLabel,
     firstTriggerLabel: "",
-    prevTriggerLabel: "",
+    previousTriggerLabel: "",
     nextTriggerLabel: "",
     lastTriggerLabel: "",
   }
 }
 
-export type UsePaginationProps = Omit<SeedsProps, "translations"> & {
+export type UsePaginationProps = Omit<ArkProps, "translations"> & {
   translations: PaginationTranslations
 }
 
-/** Seeds' `usePagination`, for a `Pagination.RootProvider`, set up as `Pagination.Root` sets it */
+/** Ark's `usePagination`, for a `Pagination.RootProvider`, set up as `Pagination.Root` sets it */
 export function usePagination(props: UsePaginationProps | (() => UsePaginationProps)): UsePaginationReturn {
-  return useSeedsPagination(() => {
+  return useArkPagination(() => {
     const own = typeof props === "function" ? props() : props
     return { ...own, translations: translationsFrom(own.translations) }
   })

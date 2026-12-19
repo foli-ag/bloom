@@ -1,14 +1,14 @@
-import { TreeView as Seed } from "@foliag/seeds/tree-view"
+import { TreeView as Ark } from "#ark/tree-view"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 
-export type TreeViewBranchIndentGuideProps = Omit<Seed.BranchIndentGuideProps, "class" | "children"> & {
+export type TreeViewBranchIndentGuideProps = Omit<Ark.IndentGuideProps, "class" | "children"> & {
   class?: string | undefined
 }
 
 /** A line down the branch's children, under its chevron, that ties them to it. It is decoration. */
 export function TreeViewBranchIndentGuide(props: TreeViewBranchIndentGuideProps): Element {
-  return <Seed.Branch.IndentGuide {...omit(props, "class")} class={guide({ class: props.class })} />
+  return <Ark.IndentGuide {...omit(props, "class")} class={guide({ class: props.class })} />
 }
 
 // Under the center of the branch's 20px chevron: its row's start padding plus 10px. It runs under the rows, so a

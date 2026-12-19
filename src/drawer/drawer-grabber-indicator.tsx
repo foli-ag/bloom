@@ -1,8 +1,8 @@
-import { Drawer as Seed } from "@foliag/seeds/drawer"
+import { Drawer as Ark } from "#ark/drawer"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 
-export type DrawerGrabberIndicatorProps = Omit<Seed.GrabberIndicatorProps, "class" | "children"> & {
+export type DrawerGrabberIndicatorProps = Omit<Ark.GrabberIndicatorProps, "class" | "children"> & {
   class?: string | undefined
 }
 
@@ -11,7 +11,7 @@ export type DrawerGrabberIndicatorProps = Omit<Seed.GrabberIndicatorProps, "clas
  * as soon as a thumb lands on the grabber, so the hold reads as taken.
  */
 export function DrawerGrabberIndicator(props: DrawerGrabberIndicatorProps): Element {
-  return <Seed.Grabber.Indicator {...omit(props, "class")} class={indicator({ class: props.class })} />
+  return <Ark.GrabberIndicator {...omit(props, "class")} class={indicator({ class: props.class })} />
 }
 
 // Down at the pace of a press, back on the smooth spring

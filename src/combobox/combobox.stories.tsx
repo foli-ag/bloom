@@ -24,7 +24,7 @@ function Commune(props: Partial<Combobox.RootProps>) {
     }),
   )
   return (
-    <div class="w-80">
+    <div class="w-[min(20rem,100vw-2rem)]">
       <Combobox.Root
         collection={collection()}
         onInputValueChange={(details) => setTyped(details.inputValue)}
@@ -79,7 +79,7 @@ export const Playground: Story = {
     invalid: { control: "boolean" },
     required: { control: "boolean" },
     placeholder: { control: "text" },
-    inputBehavior: { control: "inline-radio", options: ["none", "autohighlight", "autocomplete"] },
+    autoHighlight: { control: "boolean" },
     selectionBehavior: { control: "inline-radio", options: ["replace", "clear", "preserve"] },
     openOnClick: { control: "boolean" },
     openOnKeyPress: { control: "boolean" },
@@ -106,7 +106,7 @@ function Communes(props: Partial<Combobox.RootProps>) {
     }),
   )
   return (
-    <div class="w-80">
+    <div class="w-[min(20rem,100vw-2rem)]">
       <Combobox.Root
         collection={collection()}
         multiple
@@ -159,7 +159,7 @@ function SearchedCommunes(props: { delay?: number; waiting?: boolean }) {
   let timer: ReturnType<typeof setTimeout> | undefined
   const collection = createMemo(() => createListCollection({ items: found() }))
   return (
-    <div class="w-80">
+    <div class="w-[min(20rem,100vw-2rem)]">
       <Combobox.Root
         collection={collection()}
         loading={loading()}
@@ -255,7 +255,11 @@ export const TestNothingMatches: Story = {
   play: async () => {
     const page = within(document.body)
     await userEvent.type(page.getByRole("combobox", { name: "Commune" }), "zz")
-    await waitFor(() => expect(page.getByRole("status")).toHaveTextContent("Aucune commune trouvée"))
+    await waitFor(() =>
+      expect(page.getByText("Aucune commune trouvée").closest("[role=status]")).toHaveTextContent(
+        "Aucune commune trouvée",
+      ),
+    )
     await settled()
     expect(page.getByText("Aucune commune trouvée")).toBeVisible()
     expect(page.queryByRole("listbox")).toBeNull()
@@ -380,7 +384,7 @@ export const TestPressingTheField: Story = {
   ...SeveralAsChips,
   name: "Test: Pressing the field",
   play: async ({ canvasElement }) => {
-    const control = canvasElement.querySelector<HTMLElement>("[data-part=control]")!
+    const control = canvasElement.querySelector<HTMLElement>("[data-combobox-control]")!
     const box = control.getBoundingClientRect()
     await userEvent.pointer({
       keys: "[MouseLeft]",
@@ -405,11 +409,16 @@ export const TestSearching: Story = {
     const page = within(document.body)
     await userEvent.type(within(canvasElement).getByRole("combobox", { name: "Commune" }), "au")
     // The list has no row yet, so it is hidden: found by its part
-    const content = () => document.querySelector<HTMLElement>("[data-scope=combobox][data-part=content]")
+    const content = () => document.querySelector<HTMLElement>("[data-combobox-content]")
     await waitFor(() => expect(content()).not.toBeNull())
     const list = content()!
     await waitFor(() => expect(list).toHaveAttribute("aria-busy", "true"))
-    expect(page.getAllByRole("status").map((status) => status.textContent)).toEqual(["Recherche des communes…", ""])
+    expect(
+      page
+        .getAllByRole("status")
+        .filter((el) => el.closest("[data-scope=combobox]"))
+        .map((status) => status.textContent),
+    ).toEqual(["Recherche des communes…", ""])
     expect(page.queryByText("Aucune commune trouvée")).toBeNull()
     await waitFor(() => expect(page.getAllByRole("option")).toHaveLength(2), { timeout: 3000 })
     expect(list).not.toHaveAttribute("aria-busy")
@@ -435,7 +444,7 @@ export const TestChipsOnAPhone: Story = {
   globals: { viewport: { value: "mobile2", isRotated: false } },
   render: (args) => <Communes {...args} defaultValue={["32013", "32107", "32208", "32132", "32256"]} />,
   play: ({ canvasElement }) => {
-    const control = canvasElement.querySelector<HTMLElement>("[data-part=control]")!.getBoundingClientRect()
+    const control = canvasElement.querySelector<HTMLElement>("[data-combobox-control]")!.getBoundingClientRect()
     for (const chip of canvasElement.querySelectorAll("[data-part=chip]")) {
       const box = chip.getBoundingClientRect()
       expect(box.right).toBeLessThanOrEqual(control.right)

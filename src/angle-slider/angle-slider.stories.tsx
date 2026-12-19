@@ -22,7 +22,13 @@ function Wind(props: Partial<AngleSlider.RootProps>) {
       >
         <AngleSlider.Label>Direction du vent</AngleSlider.Label>
         <AngleSlider.ValueText>{(angle) => `${angle}° ${compass(angle)}`}</AngleSlider.ValueText>
-        <AngleSlider.Control>
+        <AngleSlider.Control class="mt-5">
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 text-sm font-bold"
+          >
+            N
+          </span>
           <AngleSlider.MarkerGroup>
             <For each={[0, 45, 90, 135, 180, 225, 270, 315]}>{(angle) => <AngleSlider.Marker value={angle} />}</For>
           </AngleSlider.MarkerGroup>
@@ -95,14 +101,14 @@ export const TestPressToPoint: Story = {
   name: "Test: Press to point",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    const dial = canvasElement.querySelector<HTMLElement>("[data-part=control]")!
+    const dial = canvasElement.querySelector<HTMLElement>("[data-angle-slider-control]")!
     const { right, top, height } = dial.getBoundingClientRect()
     const coords = { clientX: right - 10, clientY: top + height / 2 }
     const target = document.elementFromPoint(coords.clientX, coords.clientY)!
     await userEvent.pointer({ keys: "[MouseLeft]", target, coords })
     await waitFor(() => expect(canvas.getByRole("slider")).toHaveAttribute("aria-valuenow", "90"))
     await waitFor(() =>
-      expect(getComputedStyle(canvasElement.querySelector("[data-part=thumb]")!).rotate).toBe("90deg"),
+      expect(getComputedStyle(canvasElement.querySelector("[data-angle-slider-thumb]")!).rotate).toBe("90deg"),
     )
     // Zag focuses the needle after the press, and the ring is the keyboard's alone
     await waitFor(() => expect(canvas.getByRole("slider")).toHaveFocus())
@@ -119,8 +125,8 @@ export const TestTurnsTheShortWayRound: Story = {
   args: { defaultValue: 350 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    const dial = canvasElement.querySelector<HTMLElement>("[data-part=control]")!
-    const needle = canvasElement.querySelector<HTMLElement>("[data-part=thumb]")!
+    const dial = canvasElement.querySelector<HTMLElement>("[data-angle-slider-control]")!
+    const needle = canvasElement.querySelector<HTMLElement>("[data-angle-slider-thumb]")!
     const { left, top, width, height } = dial.getBoundingClientRect()
     const radius = width / 2 - 10
     const coords = {

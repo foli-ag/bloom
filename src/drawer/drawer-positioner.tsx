@@ -1,9 +1,9 @@
-import { Drawer as Seed } from "@foliag/seeds/drawer"
+import { Drawer as Ark } from "#ark/drawer"
 import { Portal } from "@solidjs/web"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 
-export type DrawerPositionerProps = Omit<Seed.PositionerProps, "class"> & {
+export type DrawerPositionerProps = Omit<Ark.PositionerProps, "class"> & {
   class?: string | undefined
 }
 
@@ -14,7 +14,7 @@ export type DrawerPositionerProps = Omit<Seed.PositionerProps, "class"> & {
 export function DrawerPositioner(props: DrawerPositionerProps): Element {
   return (
     <Portal>
-      <Seed.Positioner {...omit(props, "class")} class={positioner({ class: props.class })} />
+      <Ark.Positioner {...omit(props, "class")} class={positioner({ class: props.class })} />
     </Portal>
   )
 }

@@ -1,9 +1,11 @@
-import { Progress as Seed } from "@foliag/seeds/progress"
+import type { UseProgressReturn } from "./use-progress.js"
+import { Progress as Ark } from "#ark/progress"
 import { omit, type Element } from "solid-js"
 import { ProgressLookContext, type ProgressTone } from "./progress-look.js"
 import { lookOf, root } from "./progress-root.jsx"
 
-export type ProgressRootProviderProps = Omit<Seed.RootProviderProps, "class"> & {
+export type ProgressRootProviderProps = Omit<Ark.RootProviderProps, "class" | "value"> & {
+  value: UseProgressReturn
   /** As on `Root`: what the fill says about how things are going, which the label and the value say in words too */
   tone?: ProgressTone | undefined
   /** As on `Root`: one segment per step from `min` to `max` */
@@ -18,7 +20,7 @@ export type ProgressRootProviderProps = Omit<Seed.RootProviderProps, "class"> & 
 export function ProgressRootProvider(props: ProgressRootProviderProps): Element {
   return (
     <ProgressLookContext value={lookOf(props)}>
-      <Seed.RootProvider
+      <Ark.RootProvider
         {...omit(props, "class", "tone", "segmented")}
         class={root({ tone: props.tone, class: props.class })}
       />

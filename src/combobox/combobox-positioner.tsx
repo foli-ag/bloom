@@ -1,10 +1,10 @@
-import { Combobox as Seed, useComboboxContext } from "@foliag/seeds/combobox"
+import { Combobox as Ark, useComboboxContext } from "#ark/combobox"
 import { Portal, type JSX } from "@solidjs/web"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { dropdownPanel, floatingPositioner } from "../internal/overlay.js"
 
-export type ComboboxPositionerProps = Omit<Seed.PositionerProps, "class" | "children"> & {
+export type ComboboxPositionerProps = Omit<Ark.PositionerProps, "class" | "children"> & {
   /** The `Content`, then a `Loading` and an `Empty` */
   children: JSX.Element
   class?: string | undefined
@@ -18,14 +18,14 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): Element {
   const api = useComboboxContext()
   return (
     <Portal>
-      <Seed.Positioner
+      <Ark.Positioner
         {...omit(props, "class", "children")}
         class={floatingPositioner({ holds: "list", class: positioner() })}
       >
         <div class={dropdownPanel({ class: props.class })} data-state={api().open ? "open" : "closed"}>
           {props.children}
         </div>
-      </Seed.Positioner>
+      </Ark.Positioner>
     </Portal>
   )
 }
@@ -34,5 +34,5 @@ export function ComboboxPositioner(props: ComboboxPositionerProps): Element {
 // it. As typing narrows the list, the panel shrinks towards the field while the positioner holds its size, so zag
 // never moves it, or flips it to the other side of the field, in the middle of a word.
 const positioner = tv({
-  base: "flex h-[min(20rem,var(--available-height,20rem))] flex-col has-[>*>[data-side=top]]:justify-end",
+  base: "flex h-[min(calc(19rem+4px),var(--available-height,20rem))] flex-col has-[>*>[data-side=top]]:justify-end",
 })

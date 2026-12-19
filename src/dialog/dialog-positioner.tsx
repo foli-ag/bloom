@@ -1,10 +1,10 @@
-import { Drawer as Seed } from "@foliag/seeds/drawer"
+import { Drawer as Ark } from "#ark/drawer"
 import { Portal } from "@solidjs/web"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { useDialogLook } from "./dialog-look.js"
 
-export type DialogPositionerProps = Omit<Seed.PositionerProps, "class"> & {
+export type DialogPositionerProps = Omit<Ark.PositionerProps, "class"> & {
   class?: string | undefined
 }
 
@@ -16,7 +16,7 @@ export function DialogPositioner(props: DialogPositionerProps): Element {
   const look = useDialogLook()
   return (
     <Portal>
-      <Seed.Positioner {...omit(props, "class")} class={positioner({ phone: look.phone(), class: props.class })} />
+      <Ark.Positioner {...omit(props, "class")} class={positioner({ phone: look.phone(), class: props.class })} />
     </Portal>
   )
 }

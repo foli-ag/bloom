@@ -1,8 +1,8 @@
-import { AngleSlider as Seed } from "@foliag/seeds/angle-slider"
+import { AngleSlider as Ark } from "#ark/angle-slider"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 
-export type AngleSliderMarkerProps = Omit<Seed.MarkerProps, "class"> & {
+export type AngleSliderMarkerProps = Omit<Ark.MarkerProps, "class"> & {
   class?: string | undefined
 }
 
@@ -11,7 +11,7 @@ export type AngleSliderMarkerProps = Omit<Seed.MarkerProps, "class"> & {
  * decoration: put the words, N, E, S, O, outside the dial if they matter.
  */
 export function AngleSliderMarker(props: AngleSliderMarkerProps): Element {
-  return <Seed.Marker aria-hidden="true" {...omit(props, "class")} class={marker({ class: props.class })} />
+  return <Ark.Marker aria-hidden="true" {...omit(props, "class")} class={marker({ class: props.class })} />
 }
 
 // 2px further in than the knob, so that the knob hides all of it and not only its middle

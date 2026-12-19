@@ -9,6 +9,7 @@
     }:
     let
       bun2nix = inputs.bun2nix.packages.${system}.default;
+      ark = lib.importJSON ../scripts/ark.json;
 
       # bun.lock is JSON with trailing commas, which builtins.fromJSON rejects
       lockfile = builtins.fromJSON (
@@ -45,6 +46,10 @@
     {
       packages.default = pkgs.stdenvNoCC.mkDerivation {
         pname = "foliag-bloom";
+        ARK_ARCHIVE = pkgs.fetchurl {
+          url = "https://codeload.github.com/chakra-ui/ark/tar.gz/${ark.revision}";
+          hash = "sha256-${ark.sha256}";
+        };
         inherit (lib.importJSON ../package.json) version;
 
         # Everything but the Nix plumbing, so editing a module does not rebuild the library

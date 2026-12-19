@@ -4,13 +4,14 @@ import { Splitter } from "./index.js"
 
 function MapAndList(props: Partial<Splitter.RootProps>) {
   return (
-    <div class="h-72 w-[40rem] rounded-card border-2 border-border bg-raised">
+    <div class="h-72 max-sm:h-96 w-[min(40rem,100vw-2rem)] rounded-card border-2 border-border bg-raised">
       <Splitter.Root
         panels={[
           { id: "carte", minSize: 30 },
           { id: "liste", minSize: 20 },
         ]}
         defaultSize={[60, 40]}
+        stackBelow={480}
         keyboardResizeBy={5}
         {...props}
       >
@@ -20,7 +21,7 @@ function MapAndList(props: Partial<Splitter.RootProps>) {
             <p class="text-muted">Les Grands Champs, La Noue, Le Pré Haut</p>
           </div>
         </Splitter.Panel>
-        <Splitter.ResizeTrigger id="carte:liste" aria-label="Largeur de la carte">
+        <Splitter.ResizeTrigger id="carte:liste" aria-label="Taille de la carte">
           <Splitter.ResizeTrigger.Indicator />
         </Splitter.ResizeTrigger>
         <Splitter.Panel id="liste">
@@ -70,7 +71,7 @@ export const TestWithTheKeyboard: Story = {
   name: "Test: With the keyboard",
   play: async ({ canvasElement }) => {
     await measured()
-    const bar = within(canvasElement).getByRole("separator", { name: "Largeur de la carte" })
+    const bar = within(canvasElement).getByRole("separator", { name: "Taille de la carte" })
     expect(bar).toHaveAttribute("aria-valuenow", "60")
     bar.focus()
     await userEvent.keyboard("{ArrowRight}")
@@ -106,8 +107,25 @@ export const TestStacked: Story = {
   play: async ({ canvasElement }) => {
     await measured()
     const bar = within(canvasElement).getByRole("separator")
-    expect(bar).toHaveAttribute("aria-orientation", "vertical")
+    // The separator runs across the stacked panels.
+    expect(bar).toHaveAttribute("aria-orientation", "horizontal")
     expect(bar.getBoundingClientRect().height).toBe(12)
+  },
+}
+
+export const Responsive: Story = {
+  play: async ({ canvasElement }) => {
+    const bar = within(canvasElement).getByRole("separator")
+    const host = canvasElement.firstElementChild as HTMLElement
+    host.style.width = "288px"
+    await waitFor(() => expect(bar).toHaveAttribute("aria-orientation", "horizontal"))
+    bar.focus()
+    await userEvent.keyboard("{ArrowDown}")
+    await waitFor(() => expect(bar).toHaveAttribute("aria-valuenow", "65"))
+    host.style.width = "560px"
+    await waitFor(() => expect(bar).toHaveAttribute("aria-orientation", "vertical"))
+    expect(bar).toHaveFocus()
+    host.style.removeProperty("width")
   },
 }
 

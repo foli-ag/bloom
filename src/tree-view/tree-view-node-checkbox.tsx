@@ -1,9 +1,9 @@
-import { TreeView as Seed } from "@foliag/seeds/tree-view"
+import { TreeView as Ark } from "#ark/tree-view"
 import type { JSX } from "@solidjs/web"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 
-export type TreeViewNodeCheckboxProps = Omit<Seed.NodeCheckboxProps<"span">, "class" | "as" | "aria-label"> & {
+export type TreeViewNodeCheckboxProps = Omit<Ark.NodeCheckboxProps, "class" | "as" | "aria-label"> & {
   /** The node's words again, such as "Les Grands Champs". A box takes no name from the row, so it is required. */
   "aria-label": string
   /** A `Node.Checkbox.Indicator` */
@@ -16,7 +16,7 @@ export type TreeViewNodeCheckboxProps = Omit<Seed.NodeCheckboxProps<"span">, "cl
  * with some of its nodes checked shows a dash. A tap on it checks without selecting or opening the row.
  */
 export function TreeViewNodeCheckbox(props: TreeViewNodeCheckboxProps): Element {
-  return <Seed.Node.Checkbox as="span" {...omit(props, "class")} class={box({ class: props.class })} />
+  return <Ark.NodeCheckbox {...omit(props, "class")} class={box({ class: props.class })} />
 }
 
 const box = tv({

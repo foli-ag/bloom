@@ -1,9 +1,9 @@
-import { Progress as Seed, useProgressContext } from "@foliag/seeds/progress"
+import { Progress as Ark, useProgressContext } from "#ark/progress"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { useProgressLook } from "./progress-look.js"
 
-export type ProgressTrackProps = Omit<Seed.TrackProps, "class"> & {
+export type ProgressTrackProps = Omit<Ark.TrackProps, "class"> & {
   class?: string | undefined
 }
 
@@ -15,7 +15,7 @@ export function ProgressTrack(props: ProgressTrackProps): Element {
   const name = useBarName()
   const look = useProgressLook()
   return (
-    <Seed.Track
+    <Ark.Track
       {...omit(props, "class")}
       aria-labelledby={name.labelledBy()}
       aria-valuetext={name.valueText()}

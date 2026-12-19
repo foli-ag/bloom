@@ -4,4 +4,4 @@ export {
   useHoverCardContext,
   type UseHoverCardProps,
   type UseHoverCardReturn,
-} from "@foliag/seeds/hover-card"
+} from "#ark/hover-card"

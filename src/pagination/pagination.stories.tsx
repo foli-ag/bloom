@@ -82,7 +82,7 @@ export const TestMovingBetweenPages: Story = {
     await waitFor(() =>
       expect(canvas.getByRole("button", { name: "Page 3 sur 6" })).toHaveAttribute("aria-current", "page"),
     )
-    expect(args.onPageChange).toHaveBeenLastCalledWith({ page: 3, pageSize: 20 })
+    expect(args.onPageChange).toHaveBeenLastCalledWith(expect.objectContaining({ page: 3, pageSize: 20 }))
 
     await userEvent.click(canvas.getByRole("button", { name: "Suivante" }))
     await waitFor(() =>
@@ -100,7 +100,7 @@ export const TestManyPages: Story = {
   name: "Test: Many pages",
   args: { count: 400, defaultPage: 10 },
   play: ({ canvasElement }) => {
-    const dots = canvasElement.querySelectorAll("[data-part=ellipsis]")
+    const dots = canvasElement.querySelectorAll("[data-pagination-ellipsis]")
     expect(dots).toHaveLength(2)
     expect(dots[0]).toHaveAccessibleName("")
   },
@@ -177,7 +177,9 @@ export const TestCompactWithTheKeyboard: Story = {
     const next = canvas.getByRole("button", { name: "Suivante" })
     next.focus()
     await userEvent.keyboard("{Enter}")
-    await waitFor(() => expect(args.onPageChange).toHaveBeenLastCalledWith({ page: 2, pageSize: 20 }))
+    await waitFor(() =>
+      expect(args.onPageChange).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2, pageSize: 20 })),
+    )
     await userEvent.keyboard("{Enter}")
     await waitFor(() => expect(next).toBeDisabled())
     await waitFor(() => expect(canvas.getByRole("button", { name: "Précédente" })).toHaveFocus())
@@ -236,7 +238,7 @@ export const TestCompactOnAPhone: Story = {
     expect(previous!.getBoundingClientRect().top).toBe(next!.getBoundingClientRect().top)
     expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth)
     expect(within(canvasElement).getByText("3 / 12")).toBeVisible()
-    expect(canvasElement.querySelector("[data-part=item]")).not.toBeVisible()
+    expect(canvasElement.querySelector("[data-pagination-item]")).not.toBeVisible()
   },
 }
 

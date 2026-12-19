@@ -1,9 +1,12 @@
-import { Select as Seed } from "@foliag/seeds/select"
+import { Select as Ark } from "#ark/select"
 import { omit, type Element } from "solid-js"
 import { fieldRoot } from "../internal/field.js"
 import { ListLoadingContext } from "../internal/list-loading.jsx"
 
-export type SelectRootProviderProps = Omit<Seed.RootProviderProps, "as" | "class" | "lazyMount" | "unmountOnExit"> & {
+export type SelectRootProviderProps = Omit<
+  Ark.RootProviderProps<any>,
+  "as" | "class" | "lazyMount" | "unmountOnExit"
+> & {
   /** The options are on their way: see `Root` */
   loading?: boolean | undefined
   class?: string | undefined
@@ -13,7 +16,7 @@ export type SelectRootProviderProps = Omit<Seed.RootProviderProps, "as" | "class
 export function SelectRootProvider(props: SelectRootProviderProps): Element {
   return (
     <ListLoadingContext value={() => props.loading === true}>
-      <Seed.RootProvider
+      <Ark.RootProvider
         {...omit(props, "class", "loading")}
         lazyMount
         unmountOnExit

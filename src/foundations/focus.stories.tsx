@@ -102,8 +102,8 @@ export const TestRingsStayInside: Story = {
       const hidden = focused instanceof HTMLInputElement && ["checkbox", "radio"].includes(focused.type)
       const ring = hidden
         ? focused
-            .closest("[data-part=root], [data-part=item]")
-            ?.querySelector("[data-part=control], [data-part=item-control]")
+            .closest("[data-checkbox-root], [data-switch-root], [data-radio-group-item]")
+            ?.querySelector("[data-checkbox-control], [data-switch-control], [data-radio-group-item-control]")
         : focused
       if (!ring) throw new Error(`No box for ${focused.outerHTML.slice(0, 80)}`)
       const style = getComputedStyle(ring)

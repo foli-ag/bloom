@@ -15,7 +15,7 @@ function Dose(props: Partial<NumberInput.RootProps> & { variant?: NumberInput.Co
 
 function Field(props: Partial<NumberInput.RootProps>) {
   return (
-    <form class="w-80">
+    <form class="w-[min(20rem,100vw-2rem)]">
       <NumberInput.Root name="dose" locale="fr-FR" min={0} max={10} step={0.5} {...props}>
         <NumberInput.Label>Dose (L/ha)</NumberInput.Label>
         <NumberInput.Control>
@@ -117,6 +117,7 @@ export const TestTypingAndStepping: Story = {
     const field = canvas.getByRole("spinbutton", { name: "Dose (L/ha)" })
     await userEvent.type(field, "2,5")
     await waitFor(() => expect(field).toHaveAttribute("aria-valuenow", "2.5"))
+    expect(field).toHaveValue("2,5")
     expect(field).toBeValid()
 
     await userEvent.click(canvas.getByRole("button", { name: "Plus 0,5" }))
@@ -124,7 +125,7 @@ export const TestTypingAndStepping: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Moins 0,5" }))
     await userEvent.click(canvas.getByRole("button", { name: "Moins 0,5" }))
     await waitFor(() => expect(field).toHaveValue("2"))
-    expect(args.onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ valueAsNumber: 2 }))
+    expect(args.onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ valueAsNumber: 2, value: "2" }))
     expect(new FormData(canvasElement.querySelector("form")!).get("dose")).toBe("2")
   },
 }
@@ -164,10 +165,15 @@ export const TestCountingWithTheStepper: Story = {
     const field = canvas.getByRole("spinbutton", { name: "Sacs de semence" })
     const fewer = canvas.getByRole("button", { name: "Un sac de moins" })
     const more = canvas.getByRole("button", { name: "Un sac de plus" })
+    const form = canvasElement.querySelector("form")!.getBoundingClientRect()
+    expect(fewer.getBoundingClientRect().left).toBeGreaterThanOrEqual(form.left)
+    expect(more.getBoundingClientRect().right).toBeLessThanOrEqual(form.right)
     expect(field.getAnimations()).toEqual([])
-
+    // Production CSS emits the token in seconds, even when the source uses milliseconds.
+    field.style.setProperty("--duration-smooth", ".32s")
     await userEvent.click(more)
     await waitFor(() => expect(field).toHaveValue("2"))
+    expect(field.getAnimations().some((animation) => animation.effect?.getTiming().duration === 320)).toBe(true)
     // The new number rises from below as it grows, faint at first
     const [, below] = getComputedStyle(field).translate.split(" ")
     expect(Number.parseFloat(below)).toBeGreaterThan(0)
@@ -178,7 +184,7 @@ export const TestCountingWithTheStepper: Story = {
     await userEvent.click(fewer)
     await waitFor(() => expect(field).toHaveValue("0"))
     expect(fewer).toBeDisabled()
-    expect(args.onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ valueAsNumber: 0 }))
+    expect(args.onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ valueAsNumber: 0, value: "0" }))
 
     await settled()
     await userEvent.type(field, "{Backspace}7")

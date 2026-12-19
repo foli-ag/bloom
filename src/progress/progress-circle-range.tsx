@@ -1,8 +1,8 @@
-import { Progress as Seed } from "@foliag/seeds/progress"
+import { Progress as Ark } from "#ark/progress"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 
-export type ProgressCircleRangeProps = Omit<Seed.CircleRangeProps, "class"> & {
+export type ProgressCircleRangeProps = Omit<Ark.CircleRangeProps, "class"> & {
   class?: string | undefined
 }
 
@@ -12,7 +12,7 @@ export type ProgressCircleRangeProps = Omit<Seed.CircleRangeProps, "class"> & {
  * ring, and the ring turns.
  */
 export function ProgressCircleRange(props: ProgressCircleRangeProps): Element {
-  return <Seed.Circle.Range {...omit(props, "class")} class={range({ class: props.class })} />
+  return <Ark.CircleRange {...omit(props, "class")} class={range({ class: props.class })} />
 }
 
 const range = tv({

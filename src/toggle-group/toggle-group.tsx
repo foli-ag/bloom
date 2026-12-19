@@ -1,4 +1,4 @@
-import { ToggleGroup as Seed } from "@foliag/seeds/toggle-group"
+import { ToggleGroup as Ark, useToggleGroupContext } from "#ark/toggle-group"
 import type { JSX } from "@solidjs/web"
 import { type Accessor, createContext, omit, Show, useContext, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
@@ -19,7 +19,7 @@ type Variant = "outline" | "segmented"
 // own look.
 const RootVariant = /* @__PURE__ */ createContext<Accessor<Variant>>(() => "outline")
 
-export type RootProps = Omit<Seed.RootProps, "class"> & {
+export type RootProps = Omit<Ark.RootProps, "class"> & {
   /**
    * How it looks. `outline`, the default: a row of outlined segments, the pressed ones filled green with a tick.
    * `segmented`: the options sit in a track, and a pill slides behind the chosen one, as on a phone. With `multiple`
@@ -52,15 +52,16 @@ export function Root(props: RootProps): Element {
   const variant = () => props.variant ?? "outline"
   return (
     <RootVariant value={variant}>
-      <Seed.Root
+      <Ark.Root
         {...omit(props, "class", "variant", "children")}
+        role={props.multiple ? "group" : "radiogroup"}
         class={root({ variant: variant(), class: props.class })}
       >
         <Show when={variant() === "segmented" && !props.multiple}>
           <Pill orientation={props.orientation ?? "horizontal"} disabled={props.disabled === true} />
         </Show>
         {props.children}
-      </Seed.Root>
+      </Ark.Root>
     </RootVariant>
   )
 }
@@ -69,7 +70,7 @@ export function Root(props: RootProps): Element {
 // behind the item that is on
 function Pill(props: { orientation: "horizontal" | "vertical"; disabled: boolean }): Element {
   const place = createPill((track) =>
-    track.querySelector<HTMLElement>(`[data-ownedby="${CSS.escape(track.id)}"][data-state="on"]`),
+    track.querySelector<HTMLElement>(":scope > [data-toggle-group-item][data-pressed]"),
   )
   return (
     <span
@@ -80,8 +81,7 @@ function Pill(props: { orientation: "horizontal" | "vertical"; disabled: boolean
     >
       <span
         ref={place.shape}
-        data-scope="toggle-group"
-        data-part="indicator"
+        data-toggle-group-indicator=""
         data-orientation={props.orientation}
         data-disabled={props.disabled ? "" : undefined}
         style={place.style()}
@@ -93,7 +93,7 @@ function Pill(props: { orientation: "horizontal" | "vertical"; disabled: boolean
   )
 }
 
-export type ItemProps = Omit<Seed.ItemProps, "class" | "children"> & {
+export type ItemProps = Omit<Ark.ItemProps, "class" | "children"> & {
   /** The option's words. They are its accessible name, so there is no default. */
   children: JSX.Element
   class?: string | undefined
@@ -105,23 +105,34 @@ export type ItemProps = Omit<Seed.ItemProps, "class" | "children"> & {
  */
 export function Item(props: ItemProps): Element {
   const variant = useContext(RootVariant)
+  const api = useToggleGroupContext()
+  // Keep the distinction between one choice and independent toggle buttons.
+  const semantics = () =>
+    api().getRootState().multiple
+      ? {}
+      : {
+          role: "radio" as const,
+          // Solid removes false; undefined would let Zag’s aria-pressed through the merge.
+          "aria-pressed": false as const,
+          "aria-checked": api().getItemState(props).pressed ? ("true" as const) : ("false" as const),
+        }
   return (
     <Show
       when={variant() === "segmented"}
       fallback={
-        <Seed.Item {...omit(props, "class", "children")} class={item({ class: props.class })}>
+        <Ark.Item {...semantics()} {...omit(props, "class", "children")} class={item({ class: props.class })}>
           <span class={words()}>
             <Mark stroke-width={3.5} class={pressedTick()}>
               <path d={tick} />
             </Mark>
             {props.children}
           </span>
-        </Seed.Item>
+        </Ark.Item>
       }
     >
-      <Seed.Item {...omit(props, "class", "children")} class={segmentItem({ class: props.class })}>
+      <Ark.Item {...semantics()} {...omit(props, "class", "children")} class={segmentItem({ class: props.class })}>
         <span class={segmentWords()}>{props.children}</span>
-      </Seed.Item>
+      </Ark.Item>
     </Show>
   )
 }
@@ -155,9 +166,9 @@ const item = tv({
     "[transition:background-color_var(--press-duration,var(--duration-smooth))_var(--press-ease,var(--ease-smooth)),border-color_var(--duration-smooth)_var(--ease-smooth),color_var(--duration-smooth)_var(--ease-smooth)]",
     "hover:z-10 hover:border-ink active:bg-neutral-soft",
     "focus-ring focus-visible:z-20",
-    "data-[state=on]:z-10 not-data-disabled:data-[state=on]:border-primary-edge not-data-disabled:data-[state=on]:bg-primary",
-    "not-data-disabled:data-[state=on]:text-on-primary",
-    "not-data-disabled:data-[state=on]:hover:bg-primary-hover data-[state=on]:active:bg-primary-pressed",
+    "data-pressed:z-10 not-data-disabled:data-pressed:border-primary-edge not-data-disabled:data-pressed:bg-primary-soft",
+    "not-data-disabled:data-pressed:text-ink",
+    "not-data-disabled:data-pressed:hover:border-ink data-pressed:active:bg-primary-soft",
     "data-disabled:cursor-not-allowed data-disabled:border-disabled data-disabled:bg-disabled data-disabled:text-disabled-ink",
     "data-[orientation=horizontal]:-ms-0.5 data-[orientation=horizontal]:first:rounded-s-control data-[orientation=horizontal]:last:rounded-e-control",
     "data-[orientation=vertical]:-mt-0.5 data-[orientation=vertical]:first:rounded-t-control data-[orientation=vertical]:last:rounded-b-control",
@@ -186,7 +197,7 @@ const words = tv({
   base: [
     "relative",
     "[transition:translate_var(--duration-travel)_var(--ease-smooth),scale_var(--press-duration,var(--duration-pop))_var(--press-ease,var(--ease-pop))]",
-    "group-data-[state=on]/item:translate-x-3 rtl:group-data-[state=on]/item:-translate-x-3",
+    "group-data-pressed/item:translate-x-3 rtl:group-data-pressed/item:-translate-x-3",
     "group-active/item:scale-(--press-scale)",
   ],
 })
@@ -197,7 +208,7 @@ const pressedTick = tv({
   base: [
     "absolute end-full top-1/2 me-1 size-5 -translate-y-1/2 scale-(--pop-in-scale) opacity-0",
     "[transition:scale_var(--duration-exit)_var(--ease-smooth),opacity_var(--duration-exit)_var(--ease-smooth)]",
-    "group-data-[state=on]/item:scale-100 group-data-[state=on]/item:opacity-100",
-    "group-data-[state=on]/item:[transition:scale_var(--duration-pop)_var(--ease-pop),opacity_var(--duration-exit)_var(--ease-smooth)]",
+    "group-data-pressed/item:scale-100 group-data-pressed/item:opacity-100",
+    "group-data-pressed/item:[transition:scale_var(--duration-pop)_var(--ease-pop),opacity_var(--duration-exit)_var(--ease-smooth)]",
   ],
 })

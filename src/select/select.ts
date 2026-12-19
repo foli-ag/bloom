@@ -1,4 +1,4 @@
-import { Select as Seed } from "@foliag/seeds/select"
+import { Select as Ark } from "#ark/select"
 import { SelectChip } from "./select-chip.jsx"
 import { SelectChipText } from "./select-chip-text.jsx"
 import { SelectChipTrigger } from "./select-chip-trigger.jsx"
@@ -40,11 +40,11 @@ export type { SelectTriggerProps as TriggerProps } from "./select-trigger.jsx"
 export type { SelectTriggerClearProps as TriggerClearProps } from "./select-trigger-clear.jsx"
 export type { SelectTriggerCloseProps as TriggerCloseProps } from "./select-trigger-close.jsx"
 export { SelectValueText as ValueText, type SelectValueTextProps as ValueTextProps } from "./select-value-text.jsx"
-export type ContextProps = Seed.ContextProps
-export type HiddenSelectProps = Seed.HiddenSelectProps
-export type HighlightChangeDetails = Seed.HighlightChangeDetails
-export type OpenChangeDetails = Seed.OpenChangeDetails
-export type ValueChangeDetails<T = any> = Seed.ValueChangeDetails<T>
+export type ContextProps = Ark.ContextProps<any>
+export type HiddenSelectProps = Ark.HiddenSelectProps
+export type HighlightChangeDetails = Ark.HighlightChangeDetails
+export type OpenChangeDetails = Ark.OpenChangeDetails
+export type ValueChangeDetails<T = any> = Ark.ValueChangeDetails<T>
 
 export const Trigger = /* @__PURE__ */ Object.assign(SelectTrigger, {
   Open: SelectTrigger,
@@ -62,6 +62,6 @@ export const Chip = /* @__PURE__ */ Object.assign(SelectChip, { Text: SelectChip
 
 export const Group = /* @__PURE__ */ Object.assign(SelectGroup, { Label: SelectGroupLabel })
 
-// Seeds' own, with no look
-export const Context: typeof Seed.Context = Seed.Context
-export const HiddenSelect: typeof Seed.HiddenSelect = Seed.HiddenSelect
+// Ark's own, with no look
+export const Context: typeof Ark.Context = Ark.Context
+export const HiddenSelect: typeof Ark.HiddenSelect = Ark.HiddenSelect

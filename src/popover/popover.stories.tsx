@@ -54,13 +54,9 @@ type Story = StoryObj<typeof meta>
 
 /** A small panel that hangs under its trigger, which is announced as expanded. Its props are in the Controls panel. */
 export const Playground: Story = {
-  args: { modal: false, autoFocus: true, closeOnEscape: true, closeOnInteractOutside: true, restoreFocus: true },
+  args: { modal: false },
   argTypes: {
     modal: { control: "boolean" },
-    autoFocus: { control: "boolean" },
-    closeOnEscape: { control: "boolean" },
-    closeOnInteractOutside: { control: "boolean" },
-    restoreFocus: { control: "boolean" },
     // `positioning` is an object: the select picks its `placement`
     positioning: {
       name: "positioning.placement",
@@ -94,7 +90,7 @@ export const TestOpeningAndClosing: Story = {
     await userEvent.click(page.getByRole("button", { name: "Fermer" }))
     await waitFor(() => expect(page.queryByRole("dialog")).toBeNull())
     expect(trigger).toHaveFocus()
-    expect(args.onOpenChange).toHaveBeenLastCalledWith({ open: false })
+    expect(args.onOpenChange).toHaveBeenLastCalledWith(expect.objectContaining({ open: false }))
   },
 }
 

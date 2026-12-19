@@ -65,7 +65,7 @@ export const TestKnobSlidesWhenChecked: Story = {
   name: "Test: Knob slides when checked",
   args: { defaultChecked: true },
   play: ({ canvasElement }) => {
-    const thumb = canvasElement.querySelector("[data-part=thumb]")
+    const thumb = canvasElement.querySelector("[data-switch-thumb]")
     expect(thumb).toHaveAttribute("data-state", "checked")
     expect(getComputedStyle(thumb!).translate).not.toBe("none")
   },
@@ -76,7 +76,7 @@ export const TestWithReducedMotion: Story = {
   name: "Test: With reduced motion",
   globals: { motion: "reduced" },
   play: async ({ canvasElement }) => {
-    const thumb = canvasElement.querySelector<HTMLElement>("[data-part=thumb]")!
+    const thumb = canvasElement.querySelector<HTMLElement>("[data-switch-thumb]")!
     const start = getComputedStyle(thumb).translate
     await userEvent.click(within(canvasElement).getByText("Arrosage automatique"))
     const moved = getComputedStyle(thumb).translate
@@ -91,7 +91,7 @@ export const TestKeyboardFocus: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.tab()
     expect(within(canvasElement).getByRole("switch")).toHaveFocus()
-    expect(canvasElement.querySelector("[data-part=control]")).toHaveAttribute("data-focus-visible")
+    expect(canvasElement.querySelector("[data-switch-control]")).toHaveAttribute("data-focus-visible")
   },
 }
 
@@ -112,7 +112,7 @@ const settings = ["Arrosage automatique", "Alerte gel", "Rapport de la semaine"]
 function FieldSettings() {
   const [on, setOn] = createSignal(new Set<string>(["Alerte gel"]))
   return (
-    <div role="group" aria-labelledby="notifications" class="grid w-80">
+    <div role="group" aria-labelledby="notifications" class="grid w-[min(20rem,100vw-2rem)] divide-y divide-border">
       <h3 id="notifications" class="mb-1 text-lg font-bold tracking-heading">
         Notifications
       </h3>

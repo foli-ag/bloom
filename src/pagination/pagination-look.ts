@@ -27,9 +27,9 @@ export function keepFocus(root: HTMLElement) {
   root.addEventListener("focusout", (event) => {
     const left = event.target
     if (event.relatedTarget !== null || !(left instanceof HTMLElement) || !left.matches(":disabled")) return
-    const current = root.querySelector<HTMLElement>("[data-part=item][aria-current=page]")
+    const current = root.querySelector<HTMLElement>("[data-pagination-item][aria-current=page]")
     const other = root.querySelector<HTMLElement>(
-      ":is([data-part=prev-trigger],[data-part=next-trigger],[data-part=first-trigger],[data-part=last-trigger]):not(:disabled)",
+      ":is([data-pagination-previous-trigger],[data-pagination-next-trigger],[data-pagination-first-trigger],[data-pagination-last-trigger]):not(:disabled)",
     )
     const target = current?.checkVisibility() ? current : other
     target?.focus()

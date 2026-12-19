@@ -1,3 +1,8 @@
-export { useCarouselContext, type UseCarouselReturn } from "@foliag/seeds/carousel"
+export { useCarouselContext } from "#ark/carousel"
 export * as Carousel from "./carousel.js"
-export { useCarousel, type CarouselTranslations, type UseCarouselProps } from "./use-carousel.js"
+export {
+  useCarousel,
+  type CarouselTranslations,
+  type UseCarouselProps,
+  type UseCarouselReturn,
+} from "./use-carousel.js"

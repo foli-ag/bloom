@@ -1,8 +1,8 @@
-import { Swap as Seed } from "@foliag/seeds/swap"
+import { Swap as Ark } from "#ark/swap"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 
-export type SwapRootProps = Omit<Seed.RootProps, "class" | "lazyMount" | "unmountOnExit"> & {
+export type SwapRootProps = Omit<Ark.RootProps, "class" | "lazyMount" | "unmountOnExit"> & {
   /** Merged after the component's own classes, and wins over them */
   class?: string | undefined
 }
@@ -22,7 +22,7 @@ export type SwapRootProps = Omit<Seed.RootProps, "class" | "lazyMount" | "unmoun
  * </Button>
  */
 export function SwapRoot(props: SwapRootProps): Element {
-  return <Seed.Root {...omit(props, "class")} class={swapRoot({ class: props.class })} />
+  return <Ark.Root {...omit(props, "class")} class={swapRoot({ class: props.class })} />
 }
 
 // The indicator not shown fades and shrinks to where the next one will pop in from, then turns hidden with

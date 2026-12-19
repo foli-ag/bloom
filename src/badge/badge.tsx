@@ -1,4 +1,4 @@
-import { Polymorphic, type PolymorphicProps, type ValidComponent } from "@foliag/seeds/polymorphic"
+import { Polymorphic, type PolymorphicProps, type ValidComponent } from "../internal/polymorphic.js"
 import type { JSX } from "@solidjs/web"
 import { omit, Show, type Element } from "solid-js"
 import { tv, type VariantProps } from "../internal/variants.js"

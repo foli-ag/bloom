@@ -1,7 +1,7 @@
-import { HoverCard as Seed } from "@foliag/seeds/hover-card"
+import { HoverCard as Ark } from "#ark/hover-card"
 import type { Element } from "solid-js"
 
-export type HoverCardRootProps = Omit<Seed.RootProps, "lazyMount" | "unmountOnExit">
+export type HoverCardRootProps = Omit<Ark.RootProps, "lazyMount" | "unmountOnExit">
 
 /**
  * A card about what a link points to, such as a parcel or a person, shown once a mouse has rested on the link (after
@@ -24,5 +24,5 @@ export type HoverCardRootProps = Omit<Seed.RootProps, "lazyMount" | "unmountOnEx
  * </HoverCard.Root>
  */
 export function HoverCardRoot(props: HoverCardRootProps): Element {
-  return <Seed.Root {...props} lazyMount unmountOnExit />
+  return <Ark.Root {...props} lazyMount unmountOnExit />
 }

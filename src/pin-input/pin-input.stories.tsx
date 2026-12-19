@@ -1,6 +1,7 @@
-import { For } from "solid-js"
+import { createSignal, For, Show } from "solid-js"
 import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 import type { Meta, StoryObj } from "storybook-solidjs-vite"
+import { Button } from "../button/index.js"
 import { PinInput } from "./index.js"
 
 const translations: PinInput.RootProps["translations"] = {
@@ -10,12 +11,17 @@ const translations: PinInput.RootProps["translations"] = {
 function SmsCode(props: Partial<PinInput.RootProps>) {
   return (
     <form>
-      <PinInput.Root name="code" otp translations={translations} {...props}>
+      <PinInput.Root count={6} name="code" otp translations={translations} {...props}>
         <PinInput.Label>Code reçu par SMS</PinInput.Label>
         <PinInput.Control>
           <For each={[0, 1, 2, 3, 4, 5]}>{(index) => <PinInput.Input index={index} />}</For>
         </PinInput.Control>
         <PinInput.HiddenInput />
+        {props.invalid && (
+          <p role="alert" class="text-sm text-danger-text">
+            Code incorrect. Vérifiez les six chiffres du dernier SMS.
+          </p>
+        )}
       </PinInput.Root>
     </form>
   )
@@ -64,6 +70,31 @@ export const Invalid: Story = {
   render: () => <SmsCode defaultValue={["4", "8", "2", "9", "1", "5"]} invalid />,
 }
 
+/** Expiry calls for a new code, not another attempt with the same one. */
+export const Expired: Story = {
+  render: () => {
+    const [sent, setSent] = createSignal(false)
+    return (
+      <div class="grid w-[min(20rem,100vw-2rem)] gap-3">
+        <Show
+          when={sent()}
+          fallback={
+            <>
+              <p role="alert" class="text-danger-text">
+                Code expiré. Demandez un nouveau SMS.
+              </p>
+              <Button onClick={() => setSent(true)}>Renvoyer le code</Button>
+            </>
+          }
+        >
+          <p role="status">Nouveau SMS envoyé.</p>
+          <SmsCode autoFocus />
+        </Show>
+      </div>
+    )
+  },
+}
+
 export const Disabled: Story = {
   args: { disabled: true },
 }
@@ -100,6 +131,10 @@ export const TestPastingTheCode: Story = {
   name: "Test: Pasting the code",
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement)
+    // A 320px phone leaves 288px for all six boxes after the page gutters.
+    const form = canvasElement.querySelector("form")!
+    form.style.width = "288px"
+    expect(form.scrollWidth).toBeLessThanOrEqual(form.clientWidth)
     await userEvent.click(canvas.getByRole("textbox", { name: "Chiffre 1 sur 6" }))
     paste("731046")
     await waitFor(() => expect(canvas.getByRole("textbox", { name: "Chiffre 6 sur 6" })).toHaveValue("6"))

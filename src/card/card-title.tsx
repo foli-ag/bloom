@@ -1,4 +1,4 @@
-import { Polymorphic, type PolymorphicProps, type ValidComponent } from "@foliag/seeds/polymorphic"
+import { Polymorphic, type PolymorphicProps, type ValidComponent } from "../internal/polymorphic.js"
 import type { JSX } from "@solidjs/web"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
@@ -29,4 +29,4 @@ export function CardTitle<As extends ValidComponent = "h3">(props: CardTitleProp
   )
 }
 
-const title = tv({ base: "block text-lg font-semibold tracking-heading text-ink" })
+const title = tv({ base: "block text-lg font-bold tracking-heading text-ink" })

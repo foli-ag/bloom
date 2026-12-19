@@ -1,10 +1,10 @@
-import { Combobox as Seed, type CollectionItem } from "@foliag/seeds/combobox"
+import { Combobox as Ark, type CollectionItem } from "#ark/combobox"
 import { omit, type Element } from "solid-js"
 import { fieldRoot } from "../internal/field.js"
 import { ListLoadingContext } from "../internal/list-loading.jsx"
 
 export type ComboboxRootProps<T extends CollectionItem = any> = Omit<
-  Seed.RootProps<T>,
+  Ark.RootProps<T>,
   "as" | "class" | "lazyMount" | "unmountOnExit" | "translations"
 > & {
   /**
@@ -53,7 +53,7 @@ export type ComboboxRootProps<T extends CollectionItem = any> = Omit<
 export function ComboboxRoot<T extends CollectionItem = any>(props: ComboboxRootProps<T>): Element {
   return (
     <ListLoadingContext value={() => props.loading === true}>
-      <Seed.Root
+      <Ark.Root
         openOnClick
         {...omit(props, "class", "loading")}
         lazyMount

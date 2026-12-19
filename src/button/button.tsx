@@ -1,4 +1,4 @@
-import { Polymorphic, type PolymorphicProps, type ValidComponent } from "@foliag/seeds/polymorphic"
+import { Polymorphic, type PolymorphicProps, type ValidComponent } from "../internal/polymorphic.js"
 import type { JSX } from "@solidjs/web"
 import { omit, Show, untrack, type Element } from "solid-js"
 import { tv, type VariantProps } from "../internal/variants.js"
@@ -88,14 +88,14 @@ function ignoreClicksWhile(element: HTMLElement, busy: () => boolean) {
 const button = tv({
   base: [
     "relative inline-flex items-center justify-center gap-2 rounded-control border-2 text-center",
-    "pressable font-semibold tracking-body",
+    "pressable tracking-body",
     "motion-press focus-ring",
     "disabled:cursor-not-allowed disabled:border-disabled disabled:bg-disabled disabled:text-disabled-ink",
     "aria-busy:cursor-progress",
   ],
   variants: {
     tone: { primary: "", neutral: "", danger: "" },
-    variant: { solid: "", soft: "", outline: "", ghost: "" },
+    variant: { solid: "font-semibold", soft: "font-semibold", outline: "font-medium", ghost: "font-medium" },
     size: {
       md: "min-h-12 px-5 py-2 text-base",
       lg: "min-h-14 px-6 py-3 text-lg",

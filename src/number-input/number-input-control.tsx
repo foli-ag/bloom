@@ -1,10 +1,10 @@
-import { NumberInput as Seed } from "@foliag/seeds/number-input"
+import { NumberInput as Ark } from "#ark/number-input"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { fieldFrame } from "../internal/field.js"
 import { NumberInputVariantContext, type NumberInputVariant } from "./number-input-variant.js"
 
-export type NumberInputControlProps = Omit<Seed.ControlProps, "class"> & {
+export type NumberInputControlProps = Omit<Ark.ControlProps, "class"> & {
   /**
    * `field`, the default, puts the field between two buttons of the app's, rendered as a `Button`. `stepper` joins two
    * large buttons of its own and the value in one box, for a quantity counted more than typed: a number of bags, of
@@ -33,7 +33,7 @@ export function NumberInputControl(props: NumberInputControlProps): Element {
   const variant = () => props.variant ?? "field"
   return (
     <NumberInputVariantContext value={variant}>
-      <Seed.Control
+      <Ark.Control
         {...omit(props, "class", "variant")}
         data-variant={variant()}
         class={
@@ -49,4 +49,4 @@ export function NumberInputControl(props: NumberInputControlProps): Element {
 const control = tv({ base: "flex items-stretch gap-2" })
 
 // The buttons sit 2px inside the edge, and the box's corners are rounder by as much, so the two curves run side by side
-const stepper = tv({ base: "items-center gap-0.5 rounded-card p-0.5" })
+const stepper = tv({ base: "min-w-0 items-center gap-0.5 rounded-card p-0.5" })

@@ -91,7 +91,7 @@ function Farm(props: FarmProps) {
   return (
     <TreeView.Root
       collection={farm}
-      class="w-80"
+      class="w-[min(20rem,100vw-2rem)]"
       {...omit(props, "checkable", "defaultExpandedValue", "defaultSelectedValue", "defaultCheckedValue")}
       defaultExpandedValue={copy(props.defaultExpandedValue)}
       defaultSelectedValue={copy(props.defaultSelectedValue)}
@@ -141,7 +141,7 @@ function FarmFromTheServer(props: FarmProps) {
         new Promise<Place[]>((resolve) => setTimeout(() => resolve(fields[node.value] ?? []), 1200))
       }
       onLoadChildrenComplete={(details) => setCollection(details.collection)}
-      class="w-80"
+      class="w-[min(20rem,100vw-2rem)]"
       {...omit(props, "checkable")}
     >
       <TreeView.Label>Parcelles</TreeView.Label>
@@ -179,7 +179,12 @@ export const Playground: Story = {
   },
 }
 
-const branch = (name: string) => within(document.body).getByRole("treeitem", { name: new RegExp(`^${name}`) })
+/** A selected field under two open levels, with the other blocks still reachable. */
+export const Expanded: Story = {
+  args: { defaultExpandedValue: ["ilot-2", "longues-raies"], defaultSelectedValue: ["raies-nord"] },
+}
+
+const branch = (name: string) => within(document.body).getByRole("row", { name: new RegExp(`^${name}`) })
 
 /**
  * The tree is named by its label, not by zag's English "Tree View". A tap on a block opens it and a tap on a field
@@ -189,14 +194,14 @@ export const TestOpeningAndSelecting: Story = {
   name: "Test: Opening and selecting",
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement)
-    const tree = canvas.getByRole("tree", { name: "Parcelles" })
+    const tree = canvas.getByRole("treegrid", { name: "Parcelles" })
     expect(tree).not.toHaveAttribute("aria-label", "Tree View")
     expect(branch("Îlot 1")).toHaveAttribute("aria-expanded", "false")
-    expect(canvas.queryByRole("treeitem", { name: "La Noue" })).toBeNull()
+    expect(canvas.queryByRole("row", { name: "La Noue" })).toBeNull()
 
-    await userEvent.click(canvas.getByRole("button", { name: "Îlot 1, Le Moulin" }))
+    await userEvent.click(canvas.getByRole("row", { name: "Îlot 1, Le Moulin" }))
     expect(branch("Îlot 1")).toHaveAttribute("aria-expanded", "true")
-    const noue = await canvas.findByRole("treeitem", { name: "La Noue" })
+    const noue = await canvas.findByRole("row", { name: "La Noue" })
     expect(noue).toHaveAttribute("aria-level", "2")
     await settled()
 
@@ -205,9 +210,13 @@ export const TestOpeningAndSelecting: Story = {
     expect(args.onSelectionChange).toHaveBeenLastCalledWith(expect.objectContaining({ selectedValue: ["noue"] }))
     // The tick pops in from nothing, so it is checked once it has
     await settled()
-    expect(noue.querySelector("[data-part=item-indicator]")).toBeVisible()
+    expect(noue.querySelector("[data-tree-view-node-indicator][data-type=selected]")).toBeVisible()
     // The tick of an item not selected stays laid out, unseen, so it can leave on a transition
-    expect(within(tree).getByRole("treeitem", { name: "Le Verger" }).querySelector("[data-part=item-indicator]")).not.toBeVisible()
+    expect(
+      within(tree)
+        .getByRole("row", { name: "Le Verger" })
+        .querySelector("[data-tree-view-node-indicator][data-type=selected]"),
+    ).not.toBeVisible()
   },
 }
 
@@ -220,7 +229,7 @@ export const TestWithTheKeyboard: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await userEvent.tab()
-    const control = canvas.getByRole("button", { name: "Îlot 1, Le Moulin" })
+    const control = canvas.getByRole("row", { name: "Îlot 1, Le Moulin" })
     expect(control).toHaveFocus()
     expect(getComputedStyle(control).outlineStyle).toBe("solid")
     expect(ringTransitions(control)).toEqual([])
@@ -228,9 +237,9 @@ export const TestWithTheKeyboard: Story = {
     await userEvent.keyboard("{ArrowRight}")
     expect(branch("Îlot 1")).toHaveAttribute("aria-expanded", "true")
     await userEvent.keyboard("{ArrowRight}")
-    await waitFor(() => expect(canvas.getByRole("treeitem", { name: "Les Grands Champs" })).toHaveFocus())
+    await waitFor(() => expect(canvas.getByRole("row", { name: "Les Grands Champs" })).toHaveFocus())
     await userEvent.keyboard("{ArrowDown}{Enter}")
-    expect(canvas.getByRole("treeitem", { name: "La Noue" })).toHaveAttribute("aria-selected", "true")
+    expect(canvas.getByRole("row", { name: "La Noue" })).toHaveAttribute("aria-selected", "true")
 
     await userEvent.keyboard("{ArrowLeft}")
     await waitFor(() => expect(control).toHaveFocus())
@@ -249,7 +258,7 @@ export const TestLevels: Story = {
   play: async ({ canvasElement }) => {
     await settled()
     const canvas = within(canvasElement)
-    const field = canvas.getByRole("treeitem", { name: "Le Pré Haut" })
+    const field = canvas.getByRole("row", { name: "Le Pré Haut" })
     expect(field.getBoundingClientRect().height).toBeGreaterThanOrEqual(48)
     const start = (words: string) => canvas.getByText(words).getBoundingClientRect().left
     expect(start("Le Pré Haut") - start("Îlot 2, Le Plateau")).toBe(24)
@@ -266,13 +275,13 @@ export const TestLoadingABlock: Story = {
   render: (args) => <FarmFromTheServer {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    const block = canvas.getByRole("button", { name: "Îlot 1, Le Moulin" })
+    const block = canvas.getByRole("row", { name: "Îlot 1, Le Moulin" })
     await userEvent.click(block)
     await waitFor(() => expect(block).toHaveAttribute("aria-busy", "true"))
-    const [chevron, ring] = block.querySelectorAll("[data-part=branch-indicator] svg")
+    const [chevron, ring] = block.querySelectorAll("[data-tree-view-node-indicator][data-type=expanded] svg")
     expect(chevron).not.toBeVisible()
     expect(ring).toBeVisible()
-    await canvas.findByRole("treeitem", { name: "La Noue" }, { timeout: 3000 })
+    await canvas.findByRole("row", { name: "La Noue" }, { timeout: 3000 })
     expect(block).not.toHaveAttribute("aria-busy")
     expect(chevron).toBeVisible()
     await settled()
@@ -289,7 +298,7 @@ export const TestWithBoxes: Story = {
     await userEvent.click(canvas.getByRole("checkbox", { name: "Le Pré Haut" }))
     expect(canvas.getByRole("checkbox", { name: "Le Pré Haut" })).toHaveAttribute("aria-checked", "true")
     // The tap checks the box without selecting the row
-    expect(canvas.getByRole("treeitem", { name: /^Le Pré Haut/ })).toHaveAttribute("aria-selected", "false")
+    expect(canvas.getByRole("row", { name: /^Le Pré Haut/ })).toHaveAttribute("aria-selected", "false")
   },
 }
 

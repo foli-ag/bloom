@@ -1,4 +1,4 @@
-import { useComboboxContext } from "@foliag/seeds/combobox"
+import { useComboboxContext } from "#ark/combobox"
 import type { JSX } from "@solidjs/web"
 import type { Element } from "solid-js"
 import { ChipGroup } from "../internal/chips.jsx"
@@ -9,7 +9,7 @@ export interface ComboboxChipGroupProps<T = any> {
 }
 
 /**
- * The choices of a `multiple` combobox as chips, first in its `Control`, before the `Input`. A part seeds does not
+ * The choices of a `multiple` combobox as chips, first in its `Control`, before the `Input`. A part Ark does not
  * have. Choices stay as chips while typing narrows the list. A chip taken out shrinks away, and the chips after it and
  * the input slide back into its room; one chosen again on its way out turns round. A new one pops in at the end.
  */

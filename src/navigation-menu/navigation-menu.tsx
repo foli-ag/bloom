@@ -1,5 +1,5 @@
-import { NavigationMenu as Seed, useNavigationMenuContext } from "@foliag/seeds/navigation-menu"
-import type { ValidComponent } from "@foliag/seeds/polymorphic"
+import { NavigationMenu as Ark, useNavigationMenuContext } from "#ark/navigation-menu"
+import { part, type ArkProps, type ValidComponent } from "../internal/polymorphic.js"
 import type { JSX } from "@solidjs/web"
 import { createContext, createSignal, omit, Show, useContext, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
@@ -19,7 +19,7 @@ interface Opened {
 
 const OpenedContext = /* @__PURE__ */ createContext<Opened>({ byClick: "" })
 
-export type RootProps = Omit<Seed.RootProps, "class" | "translations"> & {
+export type RootProps = Omit<Ark.RootProps, "class" | "translations"> & {
   /** What the menu leads through, such as "Navigation principale", when the page has more than one */
   "aria-label"?: string | undefined
   /**
@@ -86,8 +86,9 @@ function Menu(props: RootProps): Element {
   const opened: Opened = { byClick: "" }
   return (
     <OpenedContext value={opened}>
-      <Seed.Root
+      <Ark.Root
         {...omit(props, "class", "variant", "disableHoverTrigger", "onValueChange")}
+        positioning={{ overflowPadding: 10, ...props.positioning }}
         disableHoverTrigger={props.disableHoverTrigger ?? props.orientation === "vertical"}
         onValueChange={(details) => {
           setChanged(true)
@@ -102,27 +103,39 @@ function Menu(props: RootProps): Element {
   )
 }
 
-export type ListProps = Omit<Seed.ListProps<"ul">, "class" | "as"> & {
+export type ListProps = Omit<Ark.ListProps, "class" | "as"> & {
   class?: string | undefined
 }
 
 /** The sections, as a list a screen reader counts */
 export function List(props: ListProps): Element {
   const variant = useContext(VariantContext)
-  return <Seed.List as="ul" {...omit(props, "class")} class={list({ variant: variant(), class: props.class })} />
+  return (
+    <Ark.List
+      render={(p) => <ul {...p()} />}
+      {...omit(props, "class")}
+      class={list({ variant: variant(), class: props.class })}
+    />
+  )
 }
 
-export type ItemProps = Omit<Seed.ItemProps<"li">, "class" | "as"> & {
+export type ItemProps = Omit<Ark.ItemProps, "class" | "as"> & {
   class?: string | undefined
 }
 
 /** A section: a trigger and its panel of links, or a single link. Each has a `value` of its own. */
 function ItemRoot(props: ItemProps): Element {
   const variant = useContext(VariantContext)
-  return <Seed.Item as="li" {...omit(props, "class")} class={item({ variant: variant(), class: props.class })} />
+  return (
+    <Ark.Item
+      render={(p) => <li {...p()} />}
+      {...omit(props, "class")}
+      class={item({ variant: variant(), class: props.class })}
+    />
+  )
 }
 
-export type ItemTriggerProps = Omit<Seed.ItemTriggerProps, "class" | "children" | "as"> & {
+export type ItemTriggerProps = Omit<Ark.TriggerProps, "class" | "children" | "as"> & {
   /** The section's name, such as "Parcelles" */
   children: JSX.Element
   class?: string | undefined
@@ -135,14 +148,14 @@ export type ItemTriggerProps = Omit<Seed.ItemTriggerProps, "class" | "children" 
  */
 function ItemTrigger(props: ItemTriggerProps): Element {
   return (
-    <Seed.Item.Trigger
+    <Ark.Trigger
       {...omit(props, "class", "children")}
-      as={TriggerButton}
+      render={(p) => <TriggerButton {...p()} />}
       class={entry({ class: ["group/trigger", props.class] })}
     >
       {props.children}
       <Chevron class={triggerChevron({ class: "-me-1" })} />
-    </Seed.Item.Trigger>
+    </Ark.Trigger>
   )
 }
 
@@ -174,7 +187,7 @@ function TriggerButton(props: TriggerButtonProps): Element {
 
 export const Item = Object.assign(ItemRoot, { Trigger: ItemTrigger })
 
-export type ContentProps = Omit<Seed.ContentProps, "class"> & {
+export type ContentProps = Omit<Ark.ContentProps, "class"> & {
   class?: string | undefined
 }
 
@@ -187,21 +200,20 @@ export type ContentProps = Omit<Seed.ContentProps, "class"> & {
  */
 export function Content(props: ContentProps): Element {
   const api = useNavigationMenuContext()
-  const place = () =>
-    api().orientation === "vertical" ? "stack" : api().isViewportRendered ? "viewport" : ("bar" as const)
+  const place = () => (api().orientation === "vertical" ? "stack" : api().hasViewport ? "viewport" : ("bar" as const))
   return (
-    <Seed.Content {...omit(props, "class", "children")} class={content({ place: place(), class: props.class })}>
+    <Ark.Content {...omit(props, "class", "children")} class={content({ place: place(), class: props.class })}>
       <Show when={place() === "stack"} fallback={props.children}>
         {/* What folds, which clips while it moves, around the card */}
         <div>
           <div class={foldedCard()}>{props.children}</div>
         </div>
       </Show>
-    </Seed.Content>
+    </Ark.Content>
   )
 }
 
-export type ViewportPositionerProps = Omit<Seed.ViewportPositionerProps, "class"> & {
+export type ViewportPositionerProps = Omit<Ark.ViewportPositionerProps, "class"> & {
   class?: string | undefined
 }
 
@@ -213,26 +225,16 @@ export type ViewportPositionerProps = Omit<Seed.ViewportPositionerProps, "class"
 function ViewportPositioner(props: ViewportPositionerProps): Element {
   const api = useNavigationMenuContext()
   const variant = useContext(VariantContext)
-  // Zag measures where the panel goes a frame after it opens. Until it first has, the panel waits unseen rather than
-  // show at the start of the bar and jump, as a section open from the first render would.
-  const placed = () => {
-    const style = api().getRootProps().style
-    return typeof style === "object" && (style as Record<string, unknown>)["--viewport-x"] !== undefined
-  }
   // Zag lines the panel up with the left of its section: in a right-to-left page, its right is its start
   const align = () => (api().getRootProps().dir === "rtl" ? "end" : "start")
   return (
     <Show when={variant() === "menu" && api().orientation === "horizontal"}>
-      <Seed.Viewport.Positioner
-        align={align()}
-        {...omit(props, "class")}
-        class={positioner({ placed: placed(), class: props.class })}
-      />
+      <Ark.ViewportPositioner align={align()} {...omit(props, "class")} class={positioner({ class: props.class })} />
     </Show>
   )
 }
 
-export type ViewportProps = Omit<Seed.ViewportProps, "class"> & {
+export type ViewportProps = Omit<Ark.ViewportProps, "class"> & {
   class?: string | undefined
 }
 
@@ -247,14 +249,15 @@ function ViewportRoot(props: ViewportProps): Element {
   const variant = useContext(VariantContext)
   return (
     <Show when={variant() === "menu" && api().orientation === "horizontal"}>
-      <Seed.Viewport {...omit(props, "class")} class={viewport({ class: props.class })} />
+      <Ark.Viewport {...omit(props, "class")} class={viewport({ class: props.class })} />
     </Show>
   )
 }
 
 export const Viewport = Object.assign(ViewportRoot, { Positioner: ViewportPositioner })
 
-export type LinkProps<As extends ValidComponent = "a"> = Seed.LinkProps<As>
+const ArkLink = /* @__PURE__ */ part(Ark.Link, "a")
+export type LinkProps<As extends ValidComponent = "a"> = ArkProps<As, Ark.LinkProps> & Pick<Ark.LinkProps, "onSelect">
 
 /**
  * A page of the app: a section of its own in the bar, or a row in a panel. `current` marks the page being shown with a
@@ -268,9 +271,7 @@ export type LinkProps<As extends ValidComponent = "a"> = Seed.LinkProps<As>
 export function Link<As extends ValidComponent = "a">(props: LinkProps<As>): Element {
   const variant = useContext(VariantContext)
   const look = () => (variant() === "bottom" ? bottomEntry : entry)
-  return (
-    <Seed.Link {...omit(props as LinkProps, "class")} class={look()({ class: props.class as string | undefined })} />
-  )
+  return <ArkLink {...omit(props as LinkProps, "class")} class={look()({ class: props.class as string | undefined })} />
 }
 
 // Stacked, a section closes as the next one opens, so it folds on the opening's time and the sections below hold still.
@@ -321,15 +322,15 @@ const entry = tv({
     "aria-[current=page]:text-primary-text",
     "aria-[current=page]:after:absolute aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-primary-edge",
     "aria-[current=page]:after:start-0 aria-[current=page]:after:inset-y-3 aria-[current=page]:after:w-1",
-    "[[data-part=item][data-orientation=horizontal]>&]:aria-[current=page]:after:start-3",
-    "[[data-part=item][data-orientation=horizontal]>&]:aria-[current=page]:after:end-3",
-    "[[data-part=item][data-orientation=horizontal]>&]:aria-[current=page]:after:top-auto",
-    "[[data-part=item][data-orientation=horizontal]>&]:aria-[current=page]:after:bottom-1",
-    "[[data-part=item][data-orientation=horizontal]>&]:aria-[current=page]:after:h-0.5",
-    "[[data-part=item][data-orientation=horizontal]>&]:aria-[current=page]:after:w-auto",
-    "in-[[data-scope=navigation-menu][data-part=list][data-orientation=vertical]]:flex",
-    "in-[[data-scope=navigation-menu][data-part=list][data-orientation=vertical]]:w-full",
-    "in-[[data-scope=navigation-menu][data-part=content]]:flex in-[[data-scope=navigation-menu][data-part=content]]:w-full",
+    "[[data-navigation-menu-item][data-orientation=horizontal]>&]:aria-[current=page]:after:start-3",
+    "[[data-navigation-menu-item][data-orientation=horizontal]>&]:aria-[current=page]:after:end-3",
+    "[[data-navigation-menu-item][data-orientation=horizontal]>&]:aria-[current=page]:after:top-auto",
+    "[[data-navigation-menu-item][data-orientation=horizontal]>&]:aria-[current=page]:after:bottom-1",
+    "[[data-navigation-menu-item][data-orientation=horizontal]>&]:aria-[current=page]:after:h-0.5",
+    "[[data-navigation-menu-item][data-orientation=horizontal]>&]:aria-[current=page]:after:w-auto",
+    "in-[[data-navigation-menu-list][data-orientation=vertical]]:flex",
+    "in-[[data-navigation-menu-list][data-orientation=vertical]]:w-full",
+    "in-[[data-navigation-menu-content]]:flex in-[[data-navigation-menu-content]]:w-full",
     "disabled:cursor-not-allowed disabled:text-disabled-ink",
     "disabled:hover:bg-transparent disabled:active:bg-transparent",
   ],
@@ -370,13 +371,12 @@ const bottomEntry = tv({
 })
 
 const content = tv({
-  base: ["z-50 text-ink", "in-[[data-scope=navigation-menu][data-part=root][data-initial]]:transition-none!"],
+  base: ["z-50 text-ink", "in-[[data-navigation-menu-root][data-initial]]:transition-none!"],
   variants: {
     place: {
       // In the viewport, which draws the card around it. The panel shown stays in the flow and gives the viewport its
       // size while nothing moves. A panel on its way out lies over it, at the viewport's corner, so the two cross where
-      // they stand. Zag marks the panel arriving `from-start` or `from-end` and the one leaving `to-start` or
-      // `to-end`, the start being the left even in a right-to-left page, after where their sections sit in the bar:
+      // they stand. Zag marks the physical activation direction on both panels:
       // the new links slide in from the side of their section, and the old ones slide toward the side of theirs,
       // fading on the quicker exit clock so the words of the two barely show at once. Each is a transition and turns
       // round from where it is. A panel that opens from nothing has no mark and appears with its viewport.
@@ -384,15 +384,15 @@ const content = tv({
       // A panel leaving stays until the viewport has reached its new size, so the viewport is held at sizes zag
       // measured until then: unseen, it takes no presses and a screen reader skips it.
       viewport: [
-        "grid gap-1 p-2 outline-none max-sm:w-full sm:w-max sm:min-w-64 sm:max-w-[calc(100vw-2rem)]",
-        "[--switch-distance:calc(var(--enter-distance)*2)]",
-        "transition-[opacity,translate,visibility] duration-(--duration-smooth) ease-smooth",
-        "data-[motion=from-start]:starting:-translate-x-(--switch-distance) data-[motion=from-start]:starting:opacity-0",
-        "data-[motion=from-end]:starting:translate-x-(--switch-distance) data-[motion=from-end]:starting:opacity-0",
+        "grid min-w-0 grid-cols-1 gap-1 p-2 outline-none max-sm:w-full sm:w-max sm:min-w-64 sm:max-w-[calc(100vw-2rem)]",
+        "[--switch-distance:var(--enter-distance)]",
+        "transition-[opacity,translate,visibility] duration-(--duration-overlay) ease-smooth",
+        "data-[state=open]:data-[activation-direction=left]:starting:-translate-x-(--switch-distance) data-[state=open]:data-[activation-direction=left]:starting:opacity-0",
+        "data-[state=open]:data-[activation-direction=right]:starting:translate-x-(--switch-distance) data-[state=open]:data-[activation-direction=right]:starting:opacity-0",
         "data-[state=closed]:pointer-events-none data-[state=closed]:invisible data-[state=closed]:opacity-0",
         "data-[state=closed]:absolute data-[state=closed]:start-0 data-[state=closed]:top-0",
         "data-[state=closed]:duration-(--duration-exit)",
-        "data-[motion=to-start]:-translate-x-(--switch-distance) data-[motion=to-end]:translate-x-(--switch-distance)",
+        "data-[state=closed]:data-[activation-direction=right]:-translate-x-(--switch-distance) data-[state=closed]:data-[activation-direction=left]:translate-x-(--switch-distance)",
         "data-[state=closed]:animate-[bloom-hold_max(var(--duration-exit),calc(var(--duration-travel)+60ms))_linear_both]",
       ],
       // A card under its section from 640px, across the bar below, that grows out from under the section. Going to
@@ -402,9 +402,9 @@ const content = tv({
         "absolute inset-x-0 top-full mt-2 grid gap-1 rounded-card border-2 border-strong bg-raised p-2 shadow-overlay",
         "sm:end-auto sm:w-max sm:min-w-64 sm:max-w-[calc(100vw-2rem)]",
         "presence-overlay origin-top sm:origin-top-left sm:rtl:origin-top-right",
-        "in-[[data-scope=navigation-menu][data-part=list]:has([data-scope=navigation-menu][data-part=content][data-state=open])]:data-[state=closed]:transition-none!",
-        "in-[[data-scope=navigation-menu][data-part=list]:has([data-scope=navigation-menu][data-part=content][data-state=open])]:data-[state=closed]:animate-none!",
-        "in-[[data-scope=navigation-menu][data-part=list]:has([data-scope=navigation-menu][data-part=content][data-state=closed]:not([hidden]))]:data-[state=open]:transition-none!",
+        "in-[[data-navigation-menu-list]:has([data-navigation-menu-content][data-state=open])]:data-[state=closed]:transition-none!",
+        "in-[[data-navigation-menu-list]:has([data-navigation-menu-content][data-state=open])]:data-[state=closed]:animate-none!",
+        "in-[[data-navigation-menu-list]:has([data-navigation-menu-content][data-state=closed]:not([hidden]))]:data-[state=open]:transition-none!",
       ],
       // Folds open in place under its section, pushing the next ones down. While one folds shut as another opens, the
       // sections move under a mouse that has not: zag would take the panel leaving the pointer for the mouse leaving
@@ -412,7 +412,7 @@ const content = tv({
       // `pointer-events` zag sets on the open panel.
       stack: [
         "presence-collapse",
-        "in-[[data-scope=navigation-menu][data-part=list]:has([data-scope=navigation-menu][data-part=content][data-state=closed]:not([hidden]))]:pointer-events-none!",
+        "in-[[data-navigation-menu-list]:has([data-navigation-menu-content][data-state=closed]:not([hidden]))]:pointer-events-none!",
       ],
     },
   },
@@ -424,18 +424,17 @@ const foldedCard = tv({
   base: "mt-1 grid gap-1 rounded-card border-2 border-strong bg-raised p-2 [--collapse-exit-duration:initial]",
 })
 
-// Under the bar, with the gap a panel keeps from it. From 640px it is moved under the open section by `translate`, on
+// Under the bar, with the gap a panel keeps from it. From 640px it is moved under the open section by `transform`, on
 // the compositor, from where zag measured it should go. It slides there only while one panel gives way to another: a
 // panel that opens from nothing is placed at once, still unseen, as the first frame of its way in has no opacity.
+// On a phone the viewport wraps links at the width of the bar. Let it size the positioner
+// vertically too, instead of writing a measured height back to the observed container.
 const positioner = tv({
   base: [
-    "absolute top-full z-50 mt-2 max-sm:inset-x-0 sm:left-0 sm:translate-x-(--viewport-x)",
-    "[&:has([data-part=content]:is([data-motion],[data-state=closed]:not([hidden])))]:[transition:translate_var(--duration-travel)_var(--ease-smooth)]",
-    "in-[[data-scope=navigation-menu][data-part=root][data-initial]]:transition-none!",
+    "z-50 max-sm:absolute! max-sm:inset-x-0! max-sm:w-full! max-sm:h-auto! max-sm:min-w-0! max-sm:[transform:translate3d(0,var(--y),0)]!",
+    "[&:has([data-navigation-menu-content]:is([data-activation-direction],[data-state=closed]:not([hidden])))]:[transition:transform_var(--duration-travel)_ease-in-out]",
+    "in-[[data-navigation-menu-root][data-initial]]:transition-none!",
   ],
-  variants: {
-    placed: { true: "", false: "invisible" },
-  },
 })
 
 /*
@@ -450,20 +449,17 @@ const positioner = tv({
  *
  * Leaving, it stays a little longer than the panels in it, unseen, as a panel whose viewport is hidden first is never
  * told its own exit has ended, and would be taken for one still leaving the next time the menu opens.
- *
- * Zag sets `transition: none` on it while a section is open with none before it, which is also after a change of
- * panels has ended and in the middle of the viewport's own way in or out: the `!` keeps bloom's transitions.
  */
 const viewport = tv({
   base: [
-    "relative box-content overflow-clip rounded-card border-2 border-strong bg-raised text-ink shadow-overlay",
+    "relative box-border [contain:layout_paint] max-sm:w-full max-sm:max-w-full overflow-clip rounded-card border-2 border-strong bg-raised text-ink shadow-overlay",
     "presence-overlay origin-top sm:origin-top-left sm:rtl:origin-top-right",
     "[transition-property:opacity,scale,translate,width,height]!",
-    "[transition-duration:var(--presence-duration,var(--duration-smooth)),var(--presence-duration,var(--duration-smooth)),var(--presence-duration,var(--duration-smooth)),var(--duration-travel),var(--duration-travel)]!",
-    "[transition-timing-function:var(--ease-smooth)]!",
-    "[&:is([data-state=closed],:has(>[data-part=content]:is([data-motion],[data-state=closed]:not([hidden]))))]:h-(--viewport-height)",
-    "sm:[&:is([data-state=closed],:has(>[data-part=content]:is([data-motion],[data-state=closed]:not([hidden]))))]:w-(--viewport-width)",
+    "[transition-duration:var(--presence-duration,var(--duration-overlay)),var(--presence-duration,var(--duration-overlay)),var(--presence-duration,var(--duration-overlay)),var(--duration-travel),var(--duration-travel)]!",
+    "[transition-timing-function:var(--ease-smooth),var(--ease-smooth),var(--ease-smooth),ease-in-out,ease-in-out]!",
+    "[&:is([data-state=closed],:has(>[data-navigation-menu-content]:is([data-activation-direction],[data-state=closed]:not([hidden]))))]:h-(--viewport-height)",
+    "sm:[&:is([data-state=closed],:has(>[data-navigation-menu-content]:is([data-activation-direction],[data-state=closed]:not([hidden]))))]:w-(--viewport-width)",
     "data-[state=closed]:animate-[bloom-hold_calc(max(var(--duration-exit),calc(var(--duration-travel)+60ms))+20ms)_linear_both]",
-    "in-[[data-scope=navigation-menu][data-part=root][data-initial]]:transition-none!",
+    "in-[[data-navigation-menu-root][data-initial]]:transition-none!",
   ],
 })

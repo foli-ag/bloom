@@ -1,8 +1,8 @@
-import { Drawer as Seed } from "@foliag/seeds/drawer"
+import { Drawer as Ark } from "#ark/drawer"
 import { omit, untrack, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 
-export type DrawerGrabberProps = Omit<Seed.GrabberProps, "class"> & {
+export type DrawerGrabberProps = Omit<Ark.GrabberProps, "class"> & {
   /** A `Grabber.Indicator` */
   children?: Element
   class?: string | undefined
@@ -16,7 +16,7 @@ export type DrawerGrabberProps = Omit<Seed.GrabberProps, "class"> & {
  */
 export function DrawerGrabber(props: DrawerGrabberProps): Element {
   return (
-    <Seed.Grabber
+    <Ark.Grabber
       {...omit(props, "class", "ref")}
       ref={(element: HTMLElement) => {
         holdScrollWhileGrabbed(element)
@@ -40,7 +40,7 @@ export function DrawerGrabber(props: DrawerGrabberProps): Element {
 function holdScrollWhileGrabbed(grabber: HTMLElement) {
   grabber.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse") return
-    const content = grabber.closest<HTMLElement>('[data-scope="drawer"][data-part="content"]')
+    const content = grabber.closest<HTMLElement>("[data-drawer-content]")
     if (!content) return
     const doc = grabber.ownerDocument
     const release = () => {

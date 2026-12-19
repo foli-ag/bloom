@@ -8,7 +8,7 @@ const meta = {
   component: Skeleton,
   tags: ["autodocs"],
   args: { class: "h-4 w-48" },
-  decorators: [(Story) => <div class="w-80">{Story()}</div>],
+  decorators: [(Story) => <div class="w-[min(20rem,100vw-2rem)]">{Story()}</div>],
 } satisfies Meta<typeof Skeleton>
 
 export default meta
@@ -38,19 +38,20 @@ export const Shapes: Story = {
 /** A card while it loads: the same parts with skeletons in place of words. The card says it is busy, and a status says so in words. */
 export const ACardLoading: Story = {
   render: () => (
-    <Card.Root aria-busy="true">
+    <>
       <span role="status" class="sr-only">
         Chargement de la parcelle…
       </span>
-      <Card.Header>
-        <Skeleton class="h-6 w-3/5" />
-        <Skeleton class="h-4 w-2/5" />
-      </Card.Header>
-      <div class="grid gap-2">
-        <Skeleton class="h-4 w-full" />
-        <Skeleton class="h-4 w-3/5" />
-      </div>
-    </Card.Root>
+      <Card.Root aria-busy="true">
+        <Card.Media>
+          <Skeleton class="aspect-[2/1] w-full rounded-none" />
+        </Card.Media>
+        <Card.Header>
+          <Skeleton class="my-1 h-5 w-3/5" />
+          <Skeleton class="my-1.5 h-4 w-2/5" />
+        </Card.Header>
+      </Card.Root>
+    </>
   ),
 }
 

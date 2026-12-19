@@ -16,7 +16,7 @@ function ParcelActions(props: Partial<Menu.RootProps>) {
           <Menu.Item value="modifier">Modifier</Menu.Item>
           <Menu.Item value="dupliquer">Dupliquer</Menu.Item>
           <Menu.Item value="archiver" disabled>
-            Archiver
+            Archiver après la récolte
           </Menu.Item>
           <Menu.Separator />
           <Menu.Item value="supprimer" tone="danger">
@@ -71,11 +71,11 @@ export const TestChoosingAnItem: Story = {
     const menu = await page.findByRole("menu", { name: "Actions" })
     await settled()
     expect(menu.getBoundingClientRect().top).toBeGreaterThan(trigger.getBoundingClientRect().bottom)
-    expect(trigger.querySelector("[data-part=indicator]")).toHaveAttribute("data-state", "open")
+    expect(trigger.querySelector("[data-menu-indicator]")).toHaveAttribute("data-state", "open")
 
     await userEvent.click(page.getByRole("menuitem", { name: "Dupliquer" }))
     await waitFor(() => expect(page.queryByRole("menu")).toBeNull())
-    expect(args.onSelect).toHaveBeenLastCalledWith({ value: "dupliquer" })
+    expect(args.onSelect).toHaveBeenLastCalledWith(expect.objectContaining({ value: "dupliquer" }))
     await waitFor(() => expect(trigger).toHaveFocus())
   },
 }

@@ -1,8 +1,9 @@
+import { createContext, type Accessor } from "solid-js"
 import {
-  usePinInput as useSeedsPinInput,
-  type UsePinInputProps as SeedsProps,
-  type UsePinInputReturn,
-} from "@foliag/seeds/pin-input"
+  usePinInput as useArkPinInput,
+  type UsePinInputProps as ArkProps,
+  type UsePinInputReturn as ArkReturn,
+} from "#ark/pin-input"
 
 export interface PinInputTranslations {
   /**
@@ -12,12 +13,31 @@ export interface PinInputTranslations {
   inputLabel: (index: number, length: number) => string
 }
 
-export type UsePinInputProps = Omit<SeedsProps, "translations"> & { translations: PinInputTranslations }
+export interface PinOptions {
+  translations: PinInputTranslations
+  sanitizeValue?: ArkProps["normalizeValue"]
+  type?: ArkProps["validationType"]
+  placeholder?: string | undefined
+}
+export type UsePinInputProps = Omit<ArkProps, "translations"> & PinOptions
+export type UsePinInputReturn = ArkReturn & { placeholder?: Accessor<string | undefined> }
+export const Placeholder = /* @__PURE__ */ createContext<Accessor<string | undefined>>(() => undefined)
 
 /**
- * Seeds' `usePinInput`, for a `PinInput.RootProvider`, with the names of the boxes required and empty boxes left blank
+ * Ark's `usePinInput`, for a `PinInput.RootProvider`, with the names of the boxes required and empty boxes left blank
  * as `PinInput.Root` does
  */
 export function usePinInput(props: UsePinInputProps | (() => UsePinInputProps)): UsePinInputReturn {
-  return useSeedsPinInput(() => ({ placeholder: "", ...(typeof props === "function" ? props() : props) }))
+  const own = () => (typeof props === "function" ? props() : props)
+  return Object.assign(
+    useArkPinInput(() => {
+      const current = own()
+      return {
+        ...current,
+        validationType: current.validationType ?? current.type,
+        normalizeValue: current.normalizeValue ?? current.sanitizeValue,
+      }
+    }),
+    { placeholder: () => own().placeholder },
+  )
 }

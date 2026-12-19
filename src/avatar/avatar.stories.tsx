@@ -49,8 +49,8 @@ export const TestPhotoReplacesTheInitials: Story = {
   play: async ({ canvasElement, args }) => {
     const avatar = within(canvasElement).getByRole("img", { name: "Marie Dupont" })
     await waitFor(() => expect(args.onStatusChange).toHaveBeenCalledWith({ status: "loaded" }))
-    await waitFor(() => expect(avatar.querySelector("[data-part=image]")).toBeVisible())
-    await waitFor(() => expect(avatar.querySelector("[data-part=fallback]")).not.toBeVisible())
+    await waitFor(() => expect(avatar.querySelector("[data-avatar-image]")).toBeVisible())
+    await waitFor(() => expect(avatar.querySelector("[data-avatar-fallback]")).not.toBeVisible())
   },
 }
 
@@ -61,7 +61,7 @@ export const TestPhotoThatFails: Story = {
   play: async ({ canvasElement, args }) => {
     const avatar = within(canvasElement).getByRole("img", { name: "Marie Dupont" })
     await waitFor(() => expect(args.onStatusChange).toHaveBeenCalledWith({ status: "error" }))
-    expect(avatar.querySelector("[data-part=fallback]")).toBeVisible()
+    expect(avatar.querySelector("[data-avatar-fallback]")).toBeVisible()
     expect(avatar).toHaveTextContent("MD")
   },
 }
@@ -170,8 +170,8 @@ export const TestSquareLogoReplacesTheInitials: Story = {
     const avatar = within(canvasElement).getByRole("img", { name: "CUMA du Val" })
     expect(getComputedStyle(avatar).borderRadius).toBe("25%")
     await waitFor(() => expect(args.onStatusChange).toHaveBeenCalledWith({ status: "loaded" }))
-    await waitFor(() => expect(avatar.querySelector("[data-part=image]")).toBeVisible())
-    await waitFor(() => expect(avatar.querySelector("[data-part=fallback]")).not.toBeVisible())
+    await waitFor(() => expect(avatar.querySelector("[data-avatar-image]")).toBeVisible())
+    await waitFor(() => expect(avatar.querySelector("[data-avatar-fallback]")).not.toBeVisible())
   },
 }
 

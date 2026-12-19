@@ -1,11 +1,11 @@
 ---
 name: bloom
-description: How to build an app with @foliag/bloom, the styled Solid 2 components on @foliag/seeds and Tailwind CSS 4. Covers setup, imports, composing parts, triggers rendered as a Button, forms, overlays and phone sheets, words and numbers, overriding classes, theme tokens and utilities, settings and re-skinning with ThemeProvider. Use when writing or reviewing app code that imports @foliag/bloom, choosing a bloom component for a screen, or wiring bloom into a new app.
+description: How to build an app with @foliag/bloom, the styled Solid 2 components on Ark UI and Tailwind CSS 4. Covers setup, imports, composing parts, triggers rendered as a Button, forms, overlays and phone sheets, words and numbers, overriding classes, theme tokens and utilities, settings and re-skinning with ThemeProvider. Use when writing or reviewing app code that imports @foliag/bloom, choosing a bloom component for a screen, or wiring bloom into a new app.
 ---
 
 # Using bloom
 
-Bloom is `@foliag/seeds` with a look, made for apps a farmer uses on a phone, in the sun, with one hand, often on a poor connection. Every part is the seeds part of the same name, styled, so seeds and Ark UI examples translate by changing the import. The components hold the design rules (7:1 text, 48px targets, focus, motion, reduced motion), so an app gets them by using the components as they come instead of rebuilding them from `div`s.
+Bloom is a styled component library built on Ark UI, made for apps a farmer uses on a phone, in the sun, with one hand, often on a poor connection. Bloom keeps compound names such as `Select.Item.Indicator` and uses `as={Button}` rather than Ark’s `render`. The components hold the design rules (7:1 text, 48px targets, focus, motion, reduced motion), so an app gets them by using the components as they come instead of rebuilding them from `div`s.
 
 ## Setup
 
@@ -40,7 +40,7 @@ The README's table lists every component and what it is for. Read the component'
 
 ## Composing parts
 
-Write every part, as in seeds. Parts are never folded together, so the app can leave one out, reorder them or put its own markup between them.
+Compose the public parts explicitly. Parts are never folded together, so the app can leave one out, reorder them or put its own markup between them.
 
 ```tsx
 const cultures = createListCollection({
@@ -75,7 +75,7 @@ const cultures = createListCollection({
 </Select.Root>
 ```
 
-Keep the hidden parts (`HiddenSelect`, `HiddenInput`) inside a form, so the value is submitted under `name`. State is controlled or not as in seeds: `value` and `onValueChange`, `open` and `onOpenChange`, `checked` and `onCheckedChange`, or the `default*` prop. `useSelect`, `useDialog` and the other hooks run a component from outside it, through its `RootProvider`.
+Keep the hidden parts (`HiddenSelect`, `HiddenInput`) inside a form, so the value is submitted under `name`. State is controlled or uncontrolled: `value` and `onValueChange`, `open` and `onOpenChange`, `checked` and `onCheckedChange`, or the `default*` prop. `useSelect`, `useDialog` and the other hooks run a component from outside it, through its `RootProvider`.
 
 ## Triggers are rendered as a Button
 
@@ -152,4 +152,3 @@ A product re-skins bloom with `<ThemeProvider theme={theme}>` from `@foliag/bloo
 
 - `skills/bloom-parts`: how parts are named, split and exported, for adding a component or a part to bloom.
 - `skills/bloom-motion`: the motion and focus rules, and `film.mjs`, which films an animation frame by frame to check it.
-- `node_modules/@foliag/seeds/skills/seeds-naming`: the naming rules bloom follows.

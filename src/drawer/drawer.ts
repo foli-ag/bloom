@@ -1,5 +1,5 @@
-import { Drawer as Seed } from "@foliag/seeds/drawer"
-import type { ValidComponent } from "@foliag/seeds/polymorphic"
+import { Drawer as Ark } from "#ark/drawer"
+import { part, type ArkProps, type ValidComponent } from "../internal/polymorphic.js"
 import { DrawerGrabber } from "./drawer-grabber.jsx"
 import { DrawerGrabberIndicator } from "./drawer-grabber-indicator.jsx"
 
@@ -18,17 +18,18 @@ export {
   type DrawerRootProviderProps as RootProviderProps,
 } from "./drawer-root-provider.jsx"
 export { DrawerTitle as Title, type DrawerTitleProps as TitleProps } from "./drawer-title.jsx"
-export type ContextProps = Seed.ContextProps
-export type OpenChangeDetails = Seed.OpenChangeDetails
-export type SnapPoint = Seed.SnapPoint
-export type SnapPointChangeDetails = Seed.SnapPointChangeDetails
-export type SwipeDirection = Seed.SwipeDirection
-export type TriggerValueChangeDetails = Seed.TriggerValueChangeDetails
-export type TriggerProps<As extends ValidComponent = "button"> = Seed.TriggerProps<As>
-export type TriggerCloseProps<As extends ValidComponent = "button"> = Seed.TriggerCloseProps<As>
+export type ContextProps = Ark.ContextProps
+export type OpenChangeDetails = Ark.OpenChangeDetails
+export type SnapPoint = import("@zag-js/drawer").SnapPoint
+export type SnapPointChangeDetails = Ark.SnapPointChangeDetails
+export type SwipeDirection = import("@zag-js/drawer").SwipeDirection
+export type TriggerValueChangeDetails = Ark.TriggerValueChangeDetails
+export type TriggerProps<As extends ValidComponent = "button"> = ArkProps<As, Ark.TriggerProps>
+export type TriggerCloseProps<As extends ValidComponent = "button"> = ArkProps<As, Ark.CloseTriggerProps>
 
 export const Grabber = /* @__PURE__ */ Object.assign(DrawerGrabber, { Indicator: DrawerGrabberIndicator })
 
-// Seeds' own, with no look: render them as a `Button`
-export const Trigger: typeof Seed.Trigger = Seed.Trigger
-export const Context: typeof Seed.Context = Seed.Context
+// Ark's own, with no look: render them as a `Button`
+const Open = /* @__PURE__ */ part(Ark.Trigger)
+export const Trigger = /* @__PURE__ */ Object.assign(Open, { Open, Close: /* @__PURE__ */ part(Ark.CloseTrigger) })
+export const Context: typeof Ark.Context = Ark.Context

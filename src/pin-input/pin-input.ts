@@ -1,4 +1,4 @@
-import { PinInput as Seed } from "@foliag/seeds/pin-input"
+import { PinInput as Ark } from "#ark/pin-input"
 
 export { PinInputControl as Control, type PinInputControlProps as ControlProps } from "./pin-input-control.jsx"
 export { PinInputInput as Input, type PinInputInputProps as InputProps } from "./pin-input-input.jsx"
@@ -8,11 +8,11 @@ export {
   PinInputRootProvider as RootProvider,
   type PinInputRootProviderProps as RootProviderProps,
 } from "./pin-input-root-provider.jsx"
-export type ContextProps = Seed.ContextProps
-export type HiddenInputProps = Seed.HiddenInputProps
-export type ValueChangeDetails = Seed.ValueChangeDetails
-export type ValueInvalidDetails = Seed.ValueInvalidDetails
+export type ContextProps = Ark.ContextProps
+export type HiddenInputProps = Ark.HiddenInputProps
+export type ValueChangeDetails = Ark.ValueChangeDetails
+export type ValueInvalidDetails = Ark.ValueInvalidDetails
 
-// Seeds' own, with no look
-export const HiddenInput: typeof Seed.HiddenInput = Seed.HiddenInput
-export const Context: typeof Seed.Context = Seed.Context
+// Ark's own, with no look
+export const HiddenInput: typeof Ark.HiddenInput = Ark.HiddenInput
+export const Context: typeof Ark.Context = Ark.Context

@@ -4,7 +4,7 @@ import { RatingGroup } from "./index.js"
 
 function Emergence(props: Partial<RatingGroup.RootProps>) {
   return (
-    <form class="w-80">
+    <form class="w-[min(20rem,100vw-2rem)]">
       <RatingGroup.Root
         name="levee"
         count={5}
@@ -13,6 +13,10 @@ function Emergence(props: Partial<RatingGroup.RootProps>) {
       >
         <RatingGroup.Label>Qualité de la levée</RatingGroup.Label>
         <RatingGroup.Control />
+        <div class="flex w-60 justify-between text-sm text-muted">
+          <span>Très faible</span>
+          <span>Excellente</span>
+        </div>
         <RatingGroup.HiddenInput />
       </RatingGroup.Root>
     </form>
@@ -66,9 +70,9 @@ export const TestTapOnAStar: Story = {
 
     await userEvent.click(four)
     await waitFor(() => expect(four).toHaveAttribute("aria-checked", "true"))
-    expect(args.onValueChange).toHaveBeenLastCalledWith({ value: 4 })
+    expect(args.onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: 4 }))
     expect(new FormData(canvasElement.querySelector("form")!).get("levee")).toBe("4")
-    expect(canvasElement.querySelectorAll("[data-part=item][data-highlighted]")).toHaveLength(4)
+    expect(canvasElement.querySelectorAll("[data-rating-group-item][data-highlighted]")).toHaveLength(4)
     // Zag focuses the star that took the mark, and a tap leaves no ring on it
     await waitFor(() => expect(four).toHaveFocus())
     expect(getComputedStyle(four).outlineStyle).toBe("none")
@@ -86,7 +90,7 @@ export const TestWithTheKeyboard: Story = {
     expect(two).toHaveFocus()
     expect(getComputedStyle(two).outlineStyle).toBe("solid")
     await userEvent.keyboard("{ArrowRight}")
-    await waitFor(() => expect(args.onValueChange).toHaveBeenLastCalledWith({ value: 3 }))
+    await waitFor(() => expect(args.onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: 3 })))
   },
 }
 
@@ -95,7 +99,9 @@ export const TestHalfMarks: Story = {
   name: "Test: Half marks",
   args: { allowHalf: true, defaultValue: 3.5 },
   play: ({ canvasElement }) => {
-    expect(canvasElement.querySelectorAll("[data-part=item][data-half]")).toHaveLength(1)
+    expect(
+      canvasElement.querySelectorAll("[data-rating-group-item][style*='--rating-group-item-fill: 50%']"),
+    ).toHaveLength(1)
   },
 }
 

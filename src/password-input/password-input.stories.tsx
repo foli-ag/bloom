@@ -5,7 +5,7 @@ import { PasswordInput } from "./index.js"
 
 function Password(props: Partial<PasswordInput.RootProps>) {
   return (
-    <form class="w-80">
+    <form class="w-[min(20rem,100vw-2rem)]">
       <PasswordInput.Root name="mot-de-passe" {...props}>
         <PasswordInput.Label>Mot de passe</PasswordInput.Label>
         <PasswordInput.Control>
@@ -82,7 +82,7 @@ export const TestShowingAndHidingThePassword: Story = {
     await waitFor(() => expect(Number.parseFloat(getComputedStyle(strike).strokeDashoffset)).toBe(0))
     await waitFor(() => expect(field).toHaveFocus())
     expect(field.getBoundingClientRect().width).toBe(width)
-    expect(args.onVisibilityChange).toHaveBeenLastCalledWith({ visible: true })
+    expect(args.onVisibilityChange).toHaveBeenLastCalledWith(expect.objectContaining({ visible: true }))
     await userEvent.keyboard("!")
 
     await userEvent.click(canvas.getByRole("button", { name: "Masquer" }))

@@ -1,8 +1,8 @@
-import { Tabs as Seed } from "@foliag/seeds/tabs"
+import { Tabs as Ark } from "#ark/tabs"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 
-export type TabsContentProps = Omit<Seed.ContentProps, "class"> & {
+export type TabsContentProps = Omit<Ark.ContentProps, "class"> & {
   class?: string | undefined
 }
 
@@ -11,7 +11,7 @@ export type TabsContentProps = Omit<Seed.ContentProps, "class"> & {
  * the two never show together and nothing below jumps. The page shown with the screen is there at once.
  */
 export function TabsContent(props: TabsContentProps): Element {
-  return <Seed.Content {...omit(props, "class")} class={content({ class: props.class })} />
+  return <Ark.Content {...omit(props, "class")} class={content({ class: props.class })} />
 }
 
 // A closing page is hidden in the same change that shows the new one. Zag would hide it a frame later, once it has

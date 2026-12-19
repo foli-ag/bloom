@@ -1,10 +1,10 @@
-import { Tooltip as Seed } from "@foliag/seeds/tooltip"
+import { Tooltip as Ark } from "#ark/tooltip"
 import type { JSX } from "@solidjs/web"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { floatingPanel } from "../internal/overlay.js"
 
-export type TooltipContentProps = Omit<Seed.ContentProps, "class" | "children"> & {
+export type TooltipContentProps = Omit<Ark.ContentProps, "class" | "children"> & {
   /** The words, and an `Arrow` if it points at its trigger. They are the trigger's description, so they are required. */
   children: JSX.Element
   class?: string | undefined
@@ -15,7 +15,7 @@ export type TooltipContentProps = Omit<Seed.ContentProps, "class" | "children"> 
  * the trigger's side, and fade out where they are.
  */
 export function TooltipContent(props: TooltipContentProps): Element {
-  return <Seed.Content {...omit(props, "class")} class={content({ class: props.class })} />
+  return <Ark.Content {...omit(props, "class")} class={content({ class: props.class })} />
 }
 
 const content = tv({

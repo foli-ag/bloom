@@ -1,4 +1,4 @@
-import { Accordion as Seed } from "@foliag/seeds/accordion"
+import { Accordion as Ark } from "#ark/accordion"
 import type { JSX } from "@solidjs/web"
 import { createContext, omit, useContext, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
@@ -12,7 +12,7 @@ type Variant = "contained" | "separated" | "flush"
 // keeps its own look.
 const VariantContext = /* @__PURE__ */ createContext<() => Variant>(() => "contained")
 
-export type RootProps = Omit<Seed.RootProps, "class"> & {
+export type RootProps = Omit<Ark.RootProps, "class"> & {
   /**
    * `contained`, the default: the sections in one card, with a line between them. `separated`: each section a card
    * of its own, 12px apart. `flush`: no card, only the lines between sections, for an accordion inside a card or a
@@ -42,21 +42,21 @@ export function Root(props: RootProps): Element {
   const variant = () => props.variant ?? "contained"
   return (
     <VariantContext value={variant}>
-      <Seed.Root {...omit(props, "class", "variant")} class={root({ variant: variant(), class: props.class })} />
+      <Ark.Root {...omit(props, "class", "variant")} class={root({ variant: variant(), class: props.class })} />
     </VariantContext>
   )
 }
 
-export type ItemProps = Omit<Seed.ItemProps, "class"> & {
+export type ItemProps = Omit<Ark.ItemProps, "class"> & {
   class?: string | undefined
 }
 
 function ItemRoot(props: ItemProps): Element {
   const variant = useContext(VariantContext)
-  return <Seed.Item {...omit(props, "class")} class={item({ variant: variant(), class: props.class })} />
+  return <Ark.Item {...omit(props, "class")} class={item({ variant: variant(), class: props.class })} />
 }
 
-export type ItemTriggerProps = Omit<Seed.ItemTriggerProps, "class" | "children"> & {
+export type ItemTriggerProps = Omit<Ark.ItemTriggerProps, "class" | "children"> & {
   /** The section's title. Its chevron turns when it opens. */
   children: JSX.Element
   class?: string | undefined
@@ -65,17 +65,48 @@ export type ItemTriggerProps = Omit<Seed.ItemTriggerProps, "class" | "children">
 function ItemTrigger(props: ItemTriggerProps): Element {
   const variant = useContext(VariantContext)
   return (
-    <Seed.Item.Trigger
+    <Ark.ItemTrigger
+      onKeyDown={moveFocus}
       {...omit(props, "class", "children")}
       class={trigger({ variant: variant(), class: props.class })}
     >
       <span>{props.children}</span>
       <Chevron class={triggerChevron()} />
-    </Seed.Item.Trigger>
+    </Ark.ItemTrigger>
   )
 }
 
-export type ItemContentProps = Omit<Seed.ItemContentProps, "class"> & {
+// Ark leaves optional accordion navigation to the application. Skip disabled
+// titles and never enter a nested accordion from its parent.
+function moveFocus(event: KeyboardEvent & { currentTarget: HTMLElement }) {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+  const title = event.currentTarget
+  const root = title.closest("[data-accordion-root]")
+  if (!root) return
+  const titles = [...root.querySelectorAll<HTMLElement>("[data-accordion-item-trigger]:not(:disabled)")].filter(
+    (item) => item.closest("[data-accordion-root]") === root,
+  )
+  const index = titles.indexOf(title)
+  const horizontal = root.getAttribute("data-orientation") === "horizontal"
+  const rtl = getComputedStyle(title).direction === "rtl"
+  const next = horizontal ? (rtl ? "ArrowLeft" : "ArrowRight") : "ArrowDown"
+  const previous = horizontal ? (rtl ? "ArrowRight" : "ArrowLeft") : "ArrowUp"
+  const target =
+    event.key === next
+      ? index + 1
+      : event.key === previous
+        ? index - 1
+        : event.key === "Home"
+          ? 0
+          : event.key === "End"
+            ? titles.length - 1
+            : undefined
+  if (target === undefined) return
+  event.preventDefault()
+  titles[(target + titles.length) % titles.length]?.focus()
+}
+
+export type ItemContentProps = Omit<Ark.ItemContentProps, "class"> & {
   class?: string | undefined
 }
 
@@ -83,12 +114,12 @@ export type ItemContentProps = Omit<Seed.ItemContentProps, "class"> & {
 function ItemContent(props: ItemContentProps): Element {
   const variant = useContext(VariantContext)
   return (
-    <Seed.Item.Content {...omit(props, "class", "children")} class={disclosureContent({ class: props.class })}>
+    <Ark.ItemContent {...omit(props, "class", "children")} class={disclosureContent({ class: props.class })}>
       {/* What folds, which clips while it moves, around the padding. What the app puts inside keeps its own timing. */}
       <div>
         <div class={body({ variant: variant() })}>{props.children}</div>
       </div>
-    </Seed.Item.Content>
+    </Ark.ItemContent>
   )
 }
 
@@ -100,7 +131,7 @@ const root = tv({
   base: "[--collapse-exit-duration:var(--duration-smooth)]",
   variants: {
     variant: {
-      contained: [cardSurface(), "overflow-clip"],
+      contained: [cardSurface({ edge: "quiet" }), "overflow-clip"],
       separated: "grid gap-3",
       flush: "",
     },
@@ -110,9 +141,9 @@ const root = tv({
 const item = tv({
   variants: {
     variant: {
-      contained: "border-b-2 border-border last:border-b-0",
+      contained: "border-b border-border last:border-b-0",
       separated: [cardSurface(), "overflow-clip"],
-      flush: "border-b-2 border-border last:border-b-0",
+      flush: "border-b border-border last:border-b-0",
     },
   },
 })
@@ -123,7 +154,7 @@ const trigger = tv({
   base: [
     "group/trigger flex min-h-14 w-full pressable items-center justify-between gap-3 text-start",
     "text-base font-semibold tracking-body text-ink",
-    "transition-[color,background-color] duration-[var(--press-duration,var(--duration-smooth))]",
+    "transition-[color,background-color] duration-[var(--press-duration,var(--duration-color))]",
     "ease-[var(--press-ease,var(--ease-smooth))]",
     "hover:bg-neutral-soft active:bg-[color-mix(in_oklab,var(--color-neutral-soft),var(--color-ink)_8%)]",
     "focus-ring",

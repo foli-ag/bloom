@@ -47,11 +47,11 @@ export const drawnMark = tv({
     shown: {
       checked: [
         "group-data-[state=checked]/row:opacity-100 group-data-[state=checked]/row:[stroke-dashoffset:0]",
-        "group-data-[state=checked]/row:[transition:opacity_var(--duration-exit)_var(--ease-smooth),stroke-dashoffset_var(--duration-smooth)_var(--ease-smooth)]",
+        "group-data-[state=checked]/row:[transition:opacity_var(--duration-exit)_var(--ease-smooth),stroke-dashoffset_var(--duration-slide)_var(--ease-smooth)]",
       ],
       indeterminate: [
         "group-data-[state=indeterminate]/row:opacity-100 group-data-[state=indeterminate]/row:[stroke-dashoffset:0]",
-        "group-data-[state=indeterminate]/row:[transition:opacity_var(--duration-exit)_var(--ease-smooth),stroke-dashoffset_var(--duration-smooth)_var(--ease-smooth)]",
+        "group-data-[state=indeterminate]/row:[transition:opacity_var(--duration-exit)_var(--ease-smooth),stroke-dashoffset_var(--duration-slide)_var(--ease-smooth)]",
       ],
     },
   },
@@ -70,12 +70,13 @@ export const drawnMark = tv({
  * `data-focus-visible` while its hidden input has the keyboard's focus.
  */
 export const choiceTile = tv({
+  variants: { variant: { compact: "min-h-16 items-center p-3", card: "", row: "" } },
   base: [
     cardSurface(),
     "group/row grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 p-5 pressable text-start",
     "text-base font-semibold tracking-body",
     "shadow-[inset_0_0_0_1px_transparent]",
-    "[transition:scale_var(--press-duration,var(--duration-pop))_var(--press-ease,var(--ease-pop)),background-color_var(--press-duration,var(--duration-smooth))_var(--press-ease,var(--ease-smooth)),border-color_var(--press-duration,var(--duration-smooth))_var(--press-ease,var(--ease-smooth)),box-shadow_var(--press-duration,var(--duration-smooth))_var(--press-ease,var(--ease-smooth)),color_var(--press-duration,var(--duration-smooth))_var(--press-ease,var(--ease-smooth))]",
+    "[transition:scale_var(--press-duration,var(--duration-pop))_var(--press-ease,var(--ease-pop)),background-color_var(--press-duration,var(--duration-color))_var(--press-ease,var(--ease-smooth)),border-color_var(--press-duration,var(--duration-color))_var(--press-ease,var(--ease-smooth)),box-shadow_var(--press-duration,var(--duration-color))_var(--press-ease,var(--ease-smooth)),color_var(--press-duration,var(--duration-color))_var(--press-ease,var(--ease-smooth))]",
     "data-[state=unchecked]:hover:border-ink pressing:border-ink pressing:scale-(--press-scale)",
     "not-data-disabled:not-data-invalid:data-[state=checked]:border-primary-edge not-data-disabled:not-data-invalid:data-[state=indeterminate]:border-primary-edge",
     "not-data-disabled:not-data-invalid:data-[state=checked]:shadow-[inset_0_0_0_1px_var(--color-primary-edge)]",
@@ -96,7 +97,16 @@ export const choiceTile = tv({
 export const choiceWords = tv({
   base: "flex min-w-0 flex-col gap-0.5",
   variants: {
-    variant: { row: "", card: "col-start-1 row-start-1" },
+    variant: {
+      row: "",
+      card: "col-start-1 row-start-1",
+      compact: [
+        "col-start-1 row-start-1 relative justify-center",
+        "has-[[data-part$=media]]:min-h-10 has-[[data-part$=media]]:ps-12",
+        "[&>[data-part$=media]]:absolute [&>[data-part$=media]]:start-0 [&>[data-part$=media]]:top-1/2",
+        "[&>[data-part$=media]]:-translate-y-1/2 [&>[data-part$=media]]:size-10 [&>[data-part$=media]]:mb-0",
+      ],
+    },
   },
   defaultVariants: { variant: "row" },
 })
@@ -154,10 +164,10 @@ export const segment = tv({
     "rounded-[calc(var(--pill-radius)+var(--pill-inset))] text-base font-semibold tracking-body",
     "before:pointer-events-none before:absolute before:inset-(--pill-inset) before:rounded-(--pill-radius) before:content-['']",
     "before:bg-[color-mix(in_oklab,var(--color-ink)_8%,transparent)] before:opacity-0",
-    "before:[transition:opacity_var(--press-duration,var(--duration-smooth))_var(--press-ease,var(--ease-smooth))]",
+    "before:[transition:opacity_var(--press-duration,var(--duration-color))_var(--press-ease,var(--ease-smooth))]",
     "not-data-disabled:hover:before:opacity-50 pressing:before:opacity-100",
     "focus-ring [--focus-inset:calc(var(--pill-inset)+3px)]",
-    "transition-[color] duration-(--duration-smooth) ease-smooth",
+    "transition-[color] duration-(--duration-color) ease-smooth",
     "data-disabled:cursor-not-allowed data-disabled:text-disabled-ink",
   ],
 })
@@ -227,14 +237,14 @@ export const pillMiddle = tv({
 /**
  * Behind the pill of a control zag gives no indicator, a toggle group's: it fades the pill out when nothing is chosen
  * and in where the next choice lands, without sliding from where it was. Whether an item is on is read from the items
- * zag marks `data-state="on"`, inside the track marked `group/track`. It fades only once the control has been on
+ * Zag marks `data-pressed`, inside the track marked `group/track`. It fades only once the control has been on
  * the screen for two frames, so a pill there from the start is simply there.
  */
 export const pillPresence = tv({
   base: [
-    "pointer-events-none absolute inset-0 -z-10 opacity-0 group-has-[[data-scope=toggle-group][data-part=item][data-state=on]]/track:opacity-100",
+    "pointer-events-none absolute inset-0 -z-10 opacity-0 group-has-[[data-toggle-group-item][data-pressed]]/track:opacity-100",
     "data-settled:[transition:opacity_var(--duration-exit)_var(--ease-smooth)]",
-    "data-settled:group-has-[[data-scope=toggle-group][data-part=item][data-state=on]]/track:[transition:opacity_var(--duration-smooth)_var(--ease-smooth)]",
+    "data-settled:group-has-[[data-toggle-group-item][data-pressed]]/track:[transition:opacity_var(--duration-smooth)_var(--ease-smooth)]",
   ],
 })
 
@@ -278,7 +288,12 @@ export function createPill(find: (track: HTMLElement) => HTMLElement | null) {
       if (next) setBox({ x: next.offsetLeft, y: next.offsetTop, width: next.offsetWidth, height: next.offsetHeight })
     }
     const mutations = new MutationObserver(measure)
-    mutations.observe(track, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-state"] })
+    mutations.observe(track, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-pressed", "data-state"],
+    })
     resize.observe(track)
     measure()
     const end = (event: TransitionEvent) => {

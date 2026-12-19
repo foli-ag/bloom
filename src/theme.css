@@ -51,6 +51,8 @@
   --radius-box: 0.5rem;
   --radius-control: 0.75rem;
   --radius-card: 1rem;
+  --radius-dialog: 1.25rem;
+  --radius-sheet: 1.5rem;
   --shadow-overlay: 0 1px 2px oklch(0.2 0 0 / 0.12), 0 12px 32px -8px oklch(0.2 0 0 / 0.28);
   /* A card that stands off the page (`Card.Root variant="elevated"`), and the lift it takes under the pointer when it
    * is a link or a button. Lower and softer than an overlay's, as it stays in the page. */
@@ -81,8 +83,8 @@
   /* The edge of anything you have to find with your finger: inputs, checkboxes, outlined buttons */
   --color-strong: light-dark(oklch(0.56 0 0), oklch(0.62 0 0));
   --color-neutral-soft: light-dark(oklch(0.95 0 0), oklch(0.26 0 0));
-  --color-disabled: light-dark(oklch(0.92 0 0), oklch(0.26 0 0));
-  --color-disabled-ink: light-dark(oklch(0.56 0 0), oklch(0.58 0 0));
+  --color-disabled: light-dark(oklch(0.95 0 0), oklch(0.24 0 0));
+  --color-disabled-ink: light-dark(oklch(0.51 0 0), oklch(0.68 0 0));
   --color-focus: light-dark(var(--color-primary-900), var(--color-primary-300));
 
   /* Tones. Each has a fill with its ink, text for a surface, and a soft tint for a banner or a quiet button. */
@@ -115,9 +117,8 @@
   --color-info-text: light-dark(oklch(0.42 0.139 255), oklch(0.82 0.092 255));
   --color-info-soft: light-dark(oklch(0.96 0.019 255), oklch(0.27 0.04 255));
 
-  /* Success, for now a fill that shows how much (3:1 against its track and the page, as `primary-edge`) and the words
-   * next to it (7:1), such as a progress that ended well. Its green is not the brand's, so it stays a success green in
-   * a product that re-skins the primary scale. */
+  /* Progress uses its own success fill (3:1 against the track) and value text (7:1).
+   * Confirmations and badges use the primary green with a check and a label. */
   --color-success-edge: light-dark(oklch(0.53 0.13 150), oklch(0.77 0.14 150));
   --color-success-text: light-dark(oklch(0.42 0.1 150), oklch(0.84 0.1 150));
 
@@ -129,7 +130,7 @@
    * pops on a livelier spring that goes 4% past its size once. A finger going down is met at once, in 90ms.
    *
    * Each spring is a damped oscillator released from rest, sampled into `linear()` until it stays within 0.1% of its
-   * end. The smooth one is critically damped with a 300ms period: half way at 80ms, 90% at 190ms. The pop one has the
+   * end. The smooth one is critically damped before time scaling. The pop one has the
    * same period at a damping ratio of 0.72. */
   --ease-smooth: linear(
     0,
@@ -240,12 +241,15 @@
     0.984,
     1
   );
-  --duration-smooth: 450ms;
-  --duration-pop: 490ms;
+  --duration-color: 180ms;
+  --duration-control: 240ms;
+  --duration-overlay: 240ms;
+  --duration-smooth: 320ms;
+  --duration-pop: 280ms;
   --duration-press: 90ms;
   /* The smooth spring, quicker for what leaves and slower for a sheet that crosses the screen */
-  --duration-exit: 260ms;
-  --duration-sheet: 560ms;
+  --duration-exit: 200ms;
+  --duration-sheet: 400ms;
 
   /* How far things move. Zeroed under reduced motion, which leaves the fades. */
   --press-scale: 0.97;
@@ -270,7 +274,8 @@
   /* How long something takes to travel to its new place: a switch's knob, a slider's handle, a dial's needle, a split, the
    * bar under a tab, words making room for a tick. The smooth spring. Reduced motion puts it there at once, while its
    * colors still fade. */
-  --duration-travel: var(--duration-smooth);
+  --duration-travel: 280ms;
+  --duration-slide: var(--duration-control);
   /* How much a handle grows while a finger holds it, a slider's or a dial's, so it shows above the finger. Reduced
    * motion leaves it at its size, its color still saying it is held. */
   --hold-scale: 1.25;
@@ -480,9 +485,9 @@
   transition:
     scale var(--press-duration, var(--duration-pop)) var(--press-ease, var(--ease-pop)),
     translate var(--duration-smooth) var(--ease-smooth),
-    background-color var(--press-duration, var(--duration-smooth)) var(--press-ease, var(--ease-smooth)),
-    border-color var(--press-duration, var(--duration-smooth)) var(--press-ease, var(--ease-smooth)),
-    color var(--press-duration, var(--duration-smooth)) var(--press-ease, var(--ease-smooth));
+    background-color var(--press-duration, var(--duration-color)) var(--press-ease, var(--ease-smooth)),
+    border-color var(--press-duration, var(--duration-color)) var(--press-ease, var(--ease-smooth)),
+    color var(--press-duration, var(--duration-color)) var(--press-ease, var(--ease-smooth));
 }
 
 /*
@@ -511,7 +516,7 @@
  * unless a placement says otherwise */
 @utility presence-overlay {
   transition-property: opacity, scale, translate;
-  transition-duration: var(--presence-duration, var(--duration-smooth));
+  transition-duration: var(--presence-duration, var(--duration-overlay));
   transition-timing-function: var(--ease-smooth);
 
   @starting-style {
@@ -539,7 +544,7 @@
  * select, menu, combobox, popover, tooltip and hover card.
  */
 @utility presence-drift {
-  animation: bloom-presence-drift var(--presence-duration, var(--duration-smooth)) var(--ease-smooth) both;
+  animation: bloom-presence-drift var(--presence-duration, var(--duration-overlay)) var(--ease-smooth) both;
 }
 
 /*
@@ -643,9 +648,9 @@
   transition:
     scale var(--press-duration, var(--duration-pop)) var(--press-ease, var(--ease-pop)),
     translate var(--duration-smooth) var(--ease-smooth),
-    background-color var(--press-duration, var(--duration-smooth)) var(--press-ease, var(--ease-smooth)),
-    border-color var(--press-duration, var(--duration-smooth)) var(--press-ease, var(--ease-smooth)),
-    color var(--press-duration, var(--duration-smooth)) var(--press-ease, var(--ease-smooth));
+    background-color var(--press-duration, var(--duration-color)) var(--press-ease, var(--ease-smooth)),
+    border-color var(--press-duration, var(--duration-color)) var(--press-ease, var(--ease-smooth)),
+    color var(--press-duration, var(--duration-color)) var(--press-ease, var(--ease-smooth));
 
   /* `:active` matches a disabled or busy button, and a zag part that is not a native one: those do not go down */
   &:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-disabled], [data-readonly])):active {
@@ -738,6 +743,7 @@
       --chevron-turn: 0;
       --radio-dot-scale: 1;
       --duration-travel: 0s;
+      --duration-slide: 0s;
       --hold-scale: 1;
       --animate-spin-ring: bloom-spin 1.6s linear infinite;
       --animate-progress-slide: bloom-progress-slide 2.4s linear infinite;
@@ -760,6 +766,7 @@
     --chevron-turn: 0;
     --radio-dot-scale: 1;
     --duration-travel: 0s;
+    --duration-slide: 0s;
     --hold-scale: 1;
     --animate-spin-ring: bloom-spin 1.6s linear infinite;
     --animate-progress-slide: bloom-progress-slide 2.4s linear infinite;

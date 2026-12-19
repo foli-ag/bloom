@@ -41,7 +41,7 @@ const meta = {
   title: "Components/Steps",
   component: Intervention,
   tags: ["autodocs"],
-  args: { onStepChange: fn() },
+  args: { onStepChange: fn(), onStepComplete: fn() },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof Intervention>
 
@@ -62,6 +62,11 @@ export const Playground: Story = {
 /** Down the side, for more steps than fit across a phone. The line to the next step turns green once it is done. */
 export const Vertical: Story = {
   args: { orientation: "vertical", defaultStep: 1 },
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    expect(canvas.getByRole("tab", { name: "Parcelle" })).toHaveAttribute("data-complete")
+    expect(canvas.getByRole("tab", { name: "Produit" })).toHaveAttribute("aria-selected", "true")
+  },
 }
 
 /**
@@ -81,7 +86,7 @@ export const TestMovingThroughTheSteps: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Suivant" }))
     expect(canvas.getByRole("tab", { name: "Produit" })).toHaveAttribute("aria-selected", "true")
     expect(parcel).toHaveAttribute("data-complete")
-    const mark = parcel.querySelector<HTMLElement>("[data-part=indicator]")!
+    const mark = parcel.querySelector<HTMLElement>("[data-steps-indicator]")!
     await waitFor(() => expect(within(mark).getByText("1")).not.toBeVisible())
     expect(mark.querySelector("svg")).toBeVisible()
     expect(args.onStepChange).toHaveBeenLastCalledWith({ step: 1 })
@@ -91,9 +96,23 @@ export const TestMovingThroughTheSteps: Story = {
 
     const next = canvas.getByRole("button", { name: "Suivant" })
     for (let step = 0; step < steps.length; step++) await userEvent.click(next)
+    expect(args.onStepChange).toHaveBeenLastCalledWith({ step: steps.length })
+    expect(args.onStepComplete).toHaveBeenCalledTimes(1)
     await settled()
     expect(canvas.getByText("Intervention enregistrée.")).toBeVisible()
     expect(next).toBeDisabled()
+  },
+}
+
+export const TestInvalidStep: Story = {
+  name: "Test: Invalid step blocks Next",
+  args: { linear: true, isStepValid: (index) => index !== 0, onStepInvalid: fn() },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole("button", { name: "Suivant" }))
+    expect(canvas.getByRole("tab", { name: "Parcelle" })).toHaveAttribute("aria-selected", "true")
+    expect(args.onStepInvalid).toHaveBeenCalledWith(expect.objectContaining({ step: 0, action: "next" }))
+    expect(args.onStepChange).not.toHaveBeenCalled()
   },
 }
 

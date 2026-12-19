@@ -11,6 +11,7 @@ import {
   type Element,
 } from "solid-js"
 import { tv, type VariantProps } from "./variants.js"
+import { milliseconds } from "./duration.js"
 import { badgeLook } from "./badge.js"
 import { cross, Mark } from "./icons.jsx"
 
@@ -120,8 +121,7 @@ function inFlow(field: HTMLElement): HTMLElement[] {
 
 function slideBack(field: HTMLElement, before: Map<HTMLElement, DOMRect>) {
   const style = getComputedStyle(field)
-  const travel = style.getPropertyValue("--duration-travel").trim()
-  const duration = travel.endsWith("ms") ? Number.parseFloat(travel) : Number.parseFloat(travel) * 1000
+  const duration = milliseconds(style.getPropertyValue("--duration-travel"))
   for (const [element, was] of before) {
     for (const animation of element.getAnimations()) if (animation.id === "bloom-chip-slide") animation.cancel()
     if (!element.isConnected || !(duration > 0)) continue

@@ -18,7 +18,7 @@ const cultures = createListCollection({
 
 function Culture(props: Partial<Select.RootProps>) {
   return (
-    <form class="grid w-80 gap-3">
+    <form class="grid w-[min(20rem,100vw-2rem)] gap-3">
       <Select.Root collection={cultures} name="culture" {...props}>
         <Select.Label>Culture</Select.Label>
         <Select.Trigger>
@@ -28,7 +28,7 @@ function Culture(props: Partial<Select.RootProps>) {
         <Select.Trigger.Clear as={Button} tone="neutral" variant="ghost" class="justify-self-start">
           Effacer
         </Select.Trigger.Clear>
-        <Select.Positioner>
+        <Select.Positioner sheetTitle="Culture">
           <Select.Content>
             <For each={cultures.items}>
               {(item) => (
@@ -92,7 +92,7 @@ export const Disabled: Story = {
 
 function Cultures(props: Partial<Select.RootProps>) {
   return (
-    <form class="grid w-80 gap-3">
+    <form class="grid w-[min(20rem,100vw-2rem)] gap-3">
       <Select.Root collection={cultures} name="cultures" multiple {...props}>
         <Select.Label>Cultures</Select.Label>
         <Select.Control>
@@ -109,7 +109,7 @@ function Cultures(props: Partial<Select.RootProps>) {
             <Select.Indicator />
           </Select.Trigger>
         </Select.Control>
-        <Select.Positioner>
+        <Select.Positioner sheetTitle="Cultures">
           <Select.Content>
             <For each={cultures.items}>
               {(item) => (
@@ -148,7 +148,7 @@ function LoadingCultures(props: Partial<Select.RootProps> & { delay?: number; wa
     loaded() ? cultures : createListCollection<(typeof cultures.items)[number]>({ items: [] }),
   )
   return (
-    <div class="grid w-80">
+    <div class="grid w-[min(20rem,100vw-2rem)]">
       <Select.Root
         collection={collection()}
         loading={loading()}
@@ -167,7 +167,7 @@ function LoadingCultures(props: Partial<Select.RootProps> & { delay?: number; wa
           <Select.ValueText placeholder="Choisir une culture" />
           <Select.Indicator />
         </Select.Trigger>
-        <Select.Positioner>
+        <Select.Positioner sheetTitle="Culture">
           <Select.Content>
             <For each={collection().items}>
               {(item) => (
@@ -255,7 +255,7 @@ export const TestOnAPhone: Story = {
     await userEvent.click(field)
     const list = await page.findByRole("listbox")
     await settled()
-    const panel = list.parentElement!.getBoundingClientRect()
+    const panel = list.parentElement!.parentElement!.getBoundingClientRect()
     expect(panel.bottom).toBeCloseTo(innerHeight, 0)
     expect(panel.width).toBeCloseTo(innerWidth, 0)
 
@@ -273,7 +273,7 @@ export const TestOnAPhoneWithReducedMotion: Story = {
   play: async () => {
     const page = within(document.body)
     await userEvent.click(page.getByRole("combobox", { name: "Culture" }))
-    const panel = (await page.findByRole("listbox")).parentElement!
+    const panel = (await page.findByRole("listbox")).parentElement!.parentElement!
     const tops: number[] = []
     for (let frame = 0; frame < 6; frame++) {
       await new Promise(requestAnimationFrame)
@@ -296,7 +296,7 @@ export const TestChoosingSeveral: Story = {
     const page = within(document.body)
     await userEvent.click(page.getByRole("combobox", { name: "Culture" }))
     const colza = await page.findByRole("option", { name: "Colza" })
-    const tick = (option: HTMLElement) => option.querySelector("[data-part=item-indicator]")!
+    const tick = (option: HTMLElement) => option.querySelector("[data-select-item-indicator]")!
     expect(tick(colza).getAnimations({ subtree: true })).toEqual([])
     await settled()
 
@@ -319,7 +319,7 @@ export const TestChangingYourMind: Story = {
   play: async () => {
     const page = within(document.body)
     await userEvent.click(page.getByRole("combobox", { name: "Culture" }))
-    const panel = (await page.findByRole("listbox")).parentElement!
+    const panel = (await page.findByRole("listbox")).parentElement!.parentElement!
     // How much of the panel shows: how opaque it is, times how much of it is on the screen, as a sheet slides in
     const shown = () => {
       const { top, height } = panel.getBoundingClientRect()
@@ -364,7 +364,7 @@ export const TestNearTheFootOfTheScreen: Story = {
     let frames = 0
     let waited = 0
     const sample = () => {
-      const panel = document.querySelector("[data-scope=select][data-part=content]")?.parentElement
+      const panel = document.querySelector("[data-select-content]")?.parentElement
       if (panel) {
         frames++
         const gap = field.getBoundingClientRect().top - panel.getBoundingClientRect().bottom

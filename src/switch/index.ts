@@ -1,5 +1,5 @@
-import type { Switch as Seed } from "@foliag/seeds/switch"
+import type { Switch as Ark } from "#ark/switch"
 
 export { Switch, type SwitchProps } from "./switch.jsx"
 
-export type CheckedChangeDetails = Seed.CheckedChangeDetails
+export type CheckedChangeDetails = Ark.CheckedChangeDetails

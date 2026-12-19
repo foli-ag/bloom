@@ -280,7 +280,9 @@ export const TestGoingToAnotherSection: Story = {
     expect(largestStep([from.width, ...widths])).toBeLessThan((to.width - from.width) / 3)
     expect(largestStep([from.left, ...rects.map((rect) => rect.left)])).toBeLessThan((to.left - from.left) / 3)
     await settled()
-    const panels = canvasElement.ownerDocument.querySelectorAll<HTMLElement>("[data-part=content]:not([hidden])")
+    const panels = canvasElement.ownerDocument.querySelectorAll<HTMLElement>(
+      "[data-navigation-menu-content]:not([hidden])",
+    )
     expect(panels).toHaveLength(1)
     expect(within(panels[0]!).getByRole("link", { name: /Traitements/ })).toBeVisible()
   },
@@ -361,7 +363,7 @@ export const TestVertical: Story = {
   args: { orientation: "vertical", class: "w-72" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    expect(canvasElement.querySelector("[data-part=viewport]")).toBeNull()
+    expect(canvasElement.querySelector("[data-navigation-menu-viewport]")).toBeNull()
     const interventions = canvas.getByRole("button", { name: "Interventions" })
     const before = interventions.getBoundingClientRect().top
     await userEvent.click(canvas.getByRole("button", { name: "Parcelles" }))
@@ -381,7 +383,7 @@ export const TestWithoutViewport: Story = {
     await settled()
     canvas.getByRole("button", { name: "Interventions" }).click()
     const second = (await canvas.findByRole("link", { name: /Traitements/ })).closest<HTMLElement>(
-      "[data-part=content]",
+      "[data-navigation-menu-content]",
     )!
     await new Promise(requestAnimationFrame)
     expect(getComputedStyle(second).opacity).toBe("1")
@@ -469,7 +471,7 @@ function transitionOf(animation: Animation): string {
 
 /** The card the open panel shows in */
 function viewportOf(canvasElement: HTMLElement): HTMLElement {
-  return canvasElement.querySelector<HTMLElement>("[data-scope=navigation-menu][data-part=viewport]")!
+  return canvasElement.querySelector<HTMLElement>("[data-navigation-menu-viewport]")!
 }
 
 /** The pill of a page in the bottom bar */

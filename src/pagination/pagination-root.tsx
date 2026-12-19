@@ -1,11 +1,11 @@
-import { Pagination as Seed } from "@foliag/seeds/pagination"
+import { Pagination as Ark } from "#ark/pagination"
 import { omit, untrack, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { forwardRef } from "../internal/pointer.js"
 import { keepFocus, PaginationLook, type PaginationCompact } from "./pagination-look.js"
 import { translationsFrom, type PaginationTranslations } from "./use-pagination.js"
 
-export type PaginationRootProps = Omit<Seed.RootProps, "class" | "translations"> & {
+export type PaginationRootProps = Omit<Ark.RootProps, "class" | "translations"> & {
   /** The navigation's name and each page's, which no part shows. Required, as zag's are English. */
   translations: PaginationTranslations
   /**
@@ -23,7 +23,7 @@ export type PaginationRootProps = Omit<Seed.RootProps, "class" | "translations">
  * Pages of `pageSize` things out of `count`, such as a long list of interventions. Its items and ellipses come from
  * `pages`, read through `Pagination.Context`. Zag builds `pages` anew on every change, so key them by page number:
  * otherwise every page is a new button each time, the one the farmer chose from the keyboard loses the focus, and the
- * fill snaps from one page to the next instead of fading across. Its triggers are seeds' own, with no look: render them
+ * fill snaps from one page to the next instead of fading across. Its triggers are Ark's own, with no look: render them
  * as a `Button` with words. The row wraps on a narrow screen rather than overflow it.
  *
  * A trigger in focus that can no longer be pressed, the next one on the last page, hands the focus to the page now shown,
@@ -59,7 +59,7 @@ export function PaginationRoot(props: PaginationRootProps): Element {
   const rest = omit(props, "class", "translations", "compact")
   return (
     <PaginationLook value={() => props.compact ?? false}>
-      <Seed.Root
+      <Ark.Root
         {...rest}
         ref={(element: HTMLElement) => {
           keepFocus(element)
@@ -85,8 +85,9 @@ export const root = tv({
   variants: {
     compact: {
       row: "flex-wrap gap-1",
-      always: "w-full flex-nowrap justify-between gap-3",
-      phone: "flex-wrap gap-1 max-sm:w-full max-sm:flex-nowrap max-sm:justify-between max-sm:gap-3",
+      always: "w-full flex-nowrap justify-between gap-3 max-[380px]:[&>button]:px-2 max-[380px]:[&>button]:min-w-12",
+      phone:
+        "flex-wrap gap-1 max-sm:w-full max-sm:flex-nowrap max-sm:justify-between max-sm:gap-3 max-[380px]:[&>button]:px-2 max-[380px]:[&>button]:min-w-12",
     },
   },
   defaultVariants: { compact: "row" },

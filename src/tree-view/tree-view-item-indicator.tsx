@@ -1,10 +1,10 @@
-import { TreeView as Seed } from "@foliag/seeds/tree-view"
+import { TreeView as Ark } from "#ark/tree-view"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { Mark, tick } from "../internal/icons.jsx"
 import { optionIndicator } from "../internal/overlay.js"
 
-export type TreeViewItemIndicatorProps = Omit<Seed.ItemIndicatorProps<"span">, "class" | "children" | "as"> & {
+export type TreeViewItemIndicatorProps = Omit<Ark.NodeIndicatorProps, "type" | "class" | "children" | "as"> & {
   class?: string | undefined
 }
 
@@ -14,8 +14,9 @@ export type TreeViewItemIndicatorProps = Omit<Seed.ItemIndicatorProps<"span">, "
  */
 export function TreeViewItemIndicator(props: TreeViewItemIndicatorProps): Element {
   return (
-    <Seed.Item.Indicator
-      as="span"
+    <Ark.NodeIndicator
+      type="selected"
+      render={(p) => <span {...p()} />}
       hidden={false}
       {...omit(props, "class")}
       class={optionIndicator({ class: [indicator(), props.class] })}
@@ -23,7 +24,7 @@ export function TreeViewItemIndicator(props: TreeViewItemIndicatorProps): Elemen
       <Mark class="size-6">
         <path d={tick} />
       </Mark>
-    </Seed.Item.Indicator>
+    </Ark.NodeIndicator>
   )
 }
 

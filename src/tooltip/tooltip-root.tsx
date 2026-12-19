@@ -1,7 +1,7 @@
-import { Tooltip as Seed } from "@foliag/seeds/tooltip"
+import { Tooltip as Ark } from "#ark/tooltip"
 import type { Element } from "solid-js"
 
-export type TooltipRootProps = Omit<Seed.RootProps, "lazyMount" | "unmountOnExit">
+export type TooltipRootProps = Omit<Ark.RootProps, "lazyMount" | "unmountOnExit">
 
 /**
  * A few words next to a control that describe it, shown when a mouse rests on it (after `openDelay`) or at once when
@@ -25,5 +25,5 @@ export type TooltipRootProps = Omit<Seed.RootProps, "lazyMount" | "unmountOnExit
  * </Tooltip.Root>
  */
 export function TooltipRoot(props: TooltipRootProps): Element {
-  return <Seed.Root {...props} lazyMount unmountOnExit />
+  return <Ark.Root {...props} lazyMount unmountOnExit />
 }

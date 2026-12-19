@@ -1,4 +1,4 @@
-import type { PolymorphicProps, ValidComponent } from "@foliag/seeds/polymorphic"
+import type { PolymorphicProps, ValidComponent } from "../internal/polymorphic.js"
 import { dynamic, type JSX } from "@solidjs/web"
 import { omit, type Element } from "solid-js"
 
@@ -33,24 +33,17 @@ export function SheetClose<As extends ValidComponent = "button">(props: {
   )
 }
 
-interface OutsideEvent {
-  detail: { originalEvent: Event }
-  preventDefault(): void
-}
-
-/**
- * Zag closes a list as soon as a press or focus lands outside it, and then leaves focus where it went. The sheet's
- * close button is outside the list, so a press there would close the sheet with focus on a button about to be
- * removed. This lets that press through, and the button closes the sheet itself, which sends focus back to the
- * trigger.
- */
-export function keepOpenForSheetClose<E extends OutsideEvent>(own: ((event: E) => void) | undefined) {
-  return (event: E) => {
-    own?.(event)
-    if (isSheetClose(event.detail.originalEvent.target)) event.preventDefault()
+// The close button sits outside the list. Let its own click close the sheet and restore focus.
+export function keepOpenForSheetClose(
+  own: import("#ark/select").SelectDismissable = true,
+): import("#ark/select").SelectDismissable {
+  return (details) => {
+    if (
+      details.target instanceof globalThis.Element &&
+      details.target.closest("[data-sheet-close]") &&
+      details.reason !== "escape-key"
+    )
+      return false
+    return typeof own === "function" ? own(details) : own
   }
-}
-
-function isSheetClose(target: EventTarget | null) {
-  return target instanceof globalThis.Element && target.closest("[data-sheet-close]") !== null
 }

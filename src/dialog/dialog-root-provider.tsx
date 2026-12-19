@@ -1,8 +1,8 @@
-import { Drawer as Seed } from "@foliag/seeds/drawer"
+import { Drawer as Ark } from "#ark/drawer"
 import { omit, type Element } from "solid-js"
 import { DialogLookContext, lookOf, type DialogPhone, type DialogSize } from "./dialog-look.js"
 
-export type DialogRootProviderProps = Omit<Seed.RootProviderProps, "lazyMount" | "unmountOnExit"> & {
+export type DialogRootProviderProps = Omit<Ark.RootProviderProps, "lazyMount" | "unmountOnExit"> & {
   /** As on `Root`: how wide the card is from 640px */
   size?: DialogSize | undefined
   /** As on `Root`: a sheet or the whole screen on a phone */
@@ -13,7 +13,7 @@ export type DialogRootProviderProps = Omit<Seed.RootProviderProps, "lazyMount" |
 export function DialogRootProvider(props: DialogRootProviderProps): Element {
   return (
     <DialogLookContext value={lookOf(props)}>
-      <Seed.RootProvider {...omit(props, "size", "phone")} lazyMount unmountOnExit />
+      <Ark.RootProvider {...omit(props, "size", "phone")} lazyMount unmountOnExit />
     </DialogLookContext>
   )
 }

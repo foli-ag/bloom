@@ -1,9 +1,9 @@
-import { Drawer as Seed } from "@foliag/seeds/drawer"
+import { Drawer as Ark } from "#ark/drawer"
 import { Portal } from "@solidjs/web"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 
-export type DrawerBackdropProps = Omit<Seed.BackdropProps, "class"> & {
+export type DrawerBackdropProps = Omit<Ark.BackdropProps, "class"> & {
   /** Merged after the component's own classes, and wins over them */
   class?: string | undefined
 }
@@ -15,9 +15,9 @@ export type DrawerBackdropProps = Omit<Seed.BackdropProps, "class"> & {
 export function DrawerBackdrop(props: DrawerBackdropProps): Element {
   return (
     <Portal>
-      <Seed.Backdrop {...omit(props, "class")} class={backdrop({ class: props.class })}>
+      <Ark.Backdrop {...omit(props, "class")} class={backdrop({ class: props.class })}>
         <div class={dim()} />
-      </Seed.Backdrop>
+      </Ark.Backdrop>
     </Portal>
   )
 }

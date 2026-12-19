@@ -19,7 +19,7 @@ const photo =
 
 function Field(props: Partial<Card.RootProps>) {
   return (
-    <Card.Root {...props} class="w-80">
+    <Card.Root {...props} class="w-[min(20rem,100vw-2rem)]">
       <Card.Header>
         <Card.Title>Les Grands Champs</Card.Title>
         <Card.Description>Blé tendre, 12,4 ha</Card.Description>
@@ -40,7 +40,7 @@ function Field(props: Partial<Card.RootProps>) {
 
 function FieldLink(props: Partial<Card.RootProps<"a">>) {
   return (
-    <Card.Root as="a" href="#les-grands-champs" {...props} class="w-80">
+    <Card.Root as="a" href="#les-grands-champs" {...props} class="w-[min(20rem,100vw-2rem)]">
       <Card.Header>
         <Card.Title>Les Grands Champs</Card.Title>
         <Card.Description>Blé tendre, 12,4 ha</Card.Description>
@@ -106,7 +106,7 @@ export const AsALink: Story = {
 /** A photo that runs to the card's edges and takes its corners */
 export const WithMedia: Story = {
   render: () => (
-    <Card.Root as="a" href="#les-grands-champs" class="w-80">
+    <Card.Root as="a" href="#les-grands-champs" class="w-[min(20rem,100vw-2rem)]">
       <Card.Media>
         <img src={photo} alt="Vue du ciel des Grands Champs" class="aspect-[2/1] object-cover" />
       </Card.Media>
@@ -182,7 +182,7 @@ export const TestAPlainCardIsNoTarget: Story = {
 export const TestAsAButton: Story = {
   name: "Test: As a button",
   render: () => (
-    <Card.Root as="button" onClick={() => pressCard()} class="w-80">
+    <Card.Root as="button" onClick={() => pressCard()} class="w-[min(20rem,100vw-2rem)]">
       <Card.Header>
         <Card.Title>Ajouter une parcelle</Card.Title>
         <Card.Description>Dessinez-la sur la carte ou importez-la</Card.Description>

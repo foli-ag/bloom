@@ -1,23 +1,21 @@
-import { Editable as Seed } from "@foliag/seeds/editable"
+import type { JSX } from "@solidjs/web"
+import { useEditableContext } from "./use-editable.js"
 import { createSignal, omit, onSettled, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
-import { fieldFrame } from "../internal/field.js"
 
-export type EditableAreaProps = Omit<Seed.AreaProps, "class"> & {
+export type EditableAreaProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "class"> & {
   class?: string | undefined
 }
 
 /**
- * The value's box: the preview or the field, and the `Control` with its buttons at the end. At rest it is quiet, a pale
- * edge round the words and a pencil beside them that says they can be changed, with no hover needed. As editing starts
- * the box firms up into a field round the same words, which do not move, and the pencil gives way to a tick and a cross.
- * It takes the field's states as one control: the ring while the text has the focus, the invalid line, greyed when
- * disabled.
+ * The preview and input share the first column. The actions sit beside them, outside the field's
+ * border, so the focus ring always encloses exactly the part that has focus.
  *
  * Once its first frame is on the screen, it marks itself settled: buttons that appear from then on pop in, and a field
  * open from the start is simply there.
  */
 export function EditableArea(props: EditableAreaProps): Element {
+  const field = useEditableContext()
   const [settled, setSettled] = createSignal(false)
   // Zag starts once the page has settled too, and only then shows a field that is open from the start. Two frames on,
   // that field has been drawn without easing.
@@ -28,19 +26,18 @@ export function EditableArea(props: EditableAreaProps): Element {
     return () => cancelAnimationFrame(frame)
   })
   return (
-    <Seed.Area
+    <div
+      data-editable-area=""
+      data-invalid={field.props().invalid ? "" : undefined}
+      data-disabled={field.props().disabled ? "" : undefined}
+      data-focus={field().editing ? "" : undefined}
       {...omit(props, "class")}
       data-settled={settled() ? "" : undefined}
-      class={fieldFrame({ class: [area(), props.class] })}
+      class={area({ class: props.class })}
     />
   )
 }
 
-// The box at rest is the quiet edge on the page's ground, darker under the pointer. Editing (`data-focus`) it takes the
-// field's own edge and ground.
 const area = tv({
-  base: [
-    "group/area min-w-0 cursor-text",
-    "not-data-focus:border-border not-data-focus:bg-transparent not-data-focus:hover:border-strong",
-  ],
+  base: "@container group/area grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2",
 })

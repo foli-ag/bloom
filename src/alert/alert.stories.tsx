@@ -7,7 +7,7 @@ import { Alert } from "./index.js"
 
 function Offline(props: Partial<Alert.RootProps>) {
   return (
-    <div class="w-96">
+    <div class="w-[min(24rem,100vw-2rem)]">
       <Alert.Root tone="danger" {...props}>
         <Alert.Indicator />
         <Alert.Title>Enregistrement impossible</Alert.Title>
@@ -54,7 +54,7 @@ const news = {
 /** Each tone with its mark: the shape of the mark and the words say it, the color only adds to it */
 export const Tones: Story = {
   render: () => (
-    <div class="grid w-96 gap-3">
+    <div class="grid w-[min(24rem,100vw-2rem)] gap-3">
       <For each={["info", "success", "warning", "danger"] as const}>
         {(tone) => (
           <Alert.Root tone={tone}>
@@ -71,7 +71,7 @@ export const Tones: Story = {
 /** One line, with no title: the close button stays within the line's height */
 export const OneLine: Story = {
   render: () => (
-    <div class="w-96">
+    <div class="w-[min(24rem,100vw-2rem)]">
       <Alert.Root tone="success">
         <Alert.Indicator />
         <Alert.Description>Parcelle enregistrée.</Alert.Description>
@@ -87,7 +87,7 @@ export const OneLine: Story = {
 function Dismissible(props: { onOpenChange?: ((details: Alert.OpenChangeDetails) => void) | undefined }) {
   const [open, setOpen] = createSignal(true)
   return (
-    <div class="grid w-96">
+    <div class="grid w-[min(24rem,100vw-2rem)]">
       <Alert.Root
         tone="warning"
         open={open()}
@@ -129,7 +129,7 @@ export const TestItNeverTakesFocus: Story = {
   render: () => {
     const [shown, setShown] = createSignal(false)
     return (
-      <div class="grid w-96 gap-3">
+      <div class="grid w-[min(24rem,100vw-2rem)] gap-3">
         <Button onClick={() => setShown(true)}>Enregistrer</Button>
         <Show when={shown()}>
           <Alert.Root tone="danger" urgent>

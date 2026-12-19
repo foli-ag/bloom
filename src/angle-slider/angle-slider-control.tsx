@@ -1,9 +1,9 @@
-import { AngleSlider as Seed } from "@foliag/seeds/angle-slider"
+import { AngleSlider as Ark } from "#ark/angle-slider"
 import { omit, untrack, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { createFollowing, forwardRef, notePointer } from "../internal/pointer.js"
 
-export type AngleSliderControlProps = Omit<Seed.ControlProps, "class"> & {
+export type AngleSliderControlProps = Omit<Ark.ControlProps, "class"> & {
   class?: string | undefined
 }
 
@@ -16,7 +16,7 @@ export function AngleSliderControl(props: AngleSliderControlProps): Element {
   const rest = omit(props, "class")
   const [following, follow] = createFollowing()
   return (
-    <Seed.Control
+    <Ark.Control
       {...rest}
       ref={(element: HTMLElement) => {
         follow(element)

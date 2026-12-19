@@ -1,11 +1,11 @@
-import { Switch as Seed } from "@foliag/seeds/switch"
+import { Switch as Ark } from "#ark/switch"
 import type { JSX } from "@solidjs/web"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { choiceRow, drawnMark } from "../internal/choice.js"
 import { Mark, tick } from "../internal/icons.jsx"
 
-export type SwitchProps = Omit<Seed.RootProps, "children" | "class"> & {
+export type SwitchProps = Omit<Ark.RootProps, "children" | "class"> & {
   /** The words before the switch. They are its accessible name, so there is no default and no way to omit them. */
   children: JSX.Element
   /** Merged after the component's own classes, and wins over them */
@@ -26,18 +26,18 @@ export type SwitchProps = Omit<Seed.RootProps, "children" | "class"> & {
 export function Switch(props: SwitchProps): Element {
   const rest = omit(props, "children", "class")
   return (
-    <Seed.Root {...rest} class={choiceRow({ control: "trailing", class: props.class })}>
-      <Seed.Label>{props.children}</Seed.Label>
-      <Seed.Control class={control()}>
-        <Seed.Thumb class={thumb()}>
+    <Ark.Root {...rest} class={choiceRow({ control: "trailing", class: props.class })}>
+      <Ark.Label>{props.children}</Ark.Label>
+      <Ark.Control class={control()}>
+        <Ark.Thumb class={thumb()}>
           <Mark stroke-width={4} class="size-4">
             <path d={tick} pathLength="1" class={drawnMark({ shown: "checked" })} />
           </Mark>
-        </Seed.Thumb>
-      </Seed.Control>
+        </Ark.Thumb>
+      </Ark.Control>
       {/* A native checkbox says "checked" where a switch says "on", so the role is set */}
-      <Seed.HiddenInput role="switch" />
-    </Seed.Root>
+      <Ark.HiddenInput role="switch" />
+    </Ark.Root>
   )
 }
 
@@ -51,7 +51,7 @@ export function Switch(props: SwitchProps): Element {
 const control = tv({
   base: [
     "flex h-8 w-14 shrink-0 items-center rounded-full border-2 border-strong bg-raised px-0.5",
-    "transition-[color,background-color,border-color] duration-(--duration-smooth) ease-smooth group-hover/row:border-ink",
+    "transition-[color,background-color,border-color] duration-(--duration-control) ease-smooth group-hover/row:border-ink",
     "not-data-disabled:data-[state=checked]:border-primary-edge not-data-disabled:data-[state=checked]:bg-primary",
     "group-hover/row:not-data-disabled:not-data-readonly:data-[state=checked]:bg-primary-hover",
     "focus-ring data-invalid:[--color-focus:var(--color-danger-text)]",
@@ -61,11 +61,11 @@ const control = tv({
 })
 
 // The knob goes down with the finger in 90ms and comes back on the pop spring, as `motion-touch` has it, and crosses on
-// `--duration-travel`: the smooth spring, or at once under reduced motion.
+// `--duration-slide`: the smooth spring, or at once under reduced motion.
 const thumb = tv({
   base: [
     "grid size-6 place-items-center rounded-full bg-strong text-primary [scale:var(--choice-press,1)]",
-    "[transition:scale_var(--press-duration,var(--duration-pop))_var(--press-ease,var(--ease-pop)),translate_var(--duration-travel)_var(--ease-smooth),background-color_var(--duration-smooth)_var(--ease-smooth)]",
+    "[transition:scale_var(--press-duration,var(--duration-pop))_var(--press-ease,var(--ease-pop)),translate_var(--duration-slide)_var(--ease-smooth),background-color_var(--duration-control)_var(--ease-smooth)]",
     "data-[state=checked]:translate-x-6 rtl:data-[state=checked]:-translate-x-6 not-data-disabled:data-[state=checked]:bg-on-primary",
     "data-disabled:bg-disabled-ink data-disabled:text-disabled",
   ],

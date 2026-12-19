@@ -1,5 +1,5 @@
-import { Progress as Seed, useProgressContext } from "@foliag/seeds/progress"
-import { Presence } from "@foliag/seeds/presence"
+import { Progress as Ark, useProgressContext } from "#ark/progress"
+import { Presence } from "#ark/presence"
 import type { JSX } from "@solidjs/web"
 import { createMemo, For, omit, untrack, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
@@ -13,7 +13,7 @@ export interface ProgressValueDetails {
   percent: number
 }
 
-export type ProgressValueTextProps = Omit<Seed.ValueTextProps, "class" | "children"> & {
+export type ProgressValueTextProps = Omit<Ark.ValueTextProps, "class" | "children"> & {
   /**
    * The value as the farmer reads it, ``({ value }) => `${value} photos sur 12` ``. Without it, it shows the root's
    * `translations.value`, which a screen reader says.
@@ -45,9 +45,9 @@ export function ProgressValueText(props: ProgressValueTextProps): Element {
     return api().indeterminate ? "" : format({ value: api().value, percent: api().percent })
   }
   return (
-    <Seed.ValueText {...omit(props, "class", "children")} class={valueText({ class: props.class })}>
+    <Ark.ValueText {...omit(props, "class", "children")} class={valueText({ class: props.class })}>
       <Presence
-        as="span"
+        render={(p) => <span {...p()} />}
         present={tone() !== "primary"}
         lazyMount
         unmountOnExit
@@ -60,7 +60,7 @@ export function ProgressValueText(props: ProgressValueTextProps): Element {
         </For>
       </Presence>
       <span>{text()}</span>
-    </Seed.ValueText>
+    </Ark.ValueText>
   )
 }
 

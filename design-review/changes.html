@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bloom · Before and after</title>
+  <link rel="stylesheet" href="changes.css">
+  <script defer src="captures.js"></script>
+  <script defer src="changes.js"></script>
+</head>
+<body id="top">
+  <header class="wrap">
+    <a class="brand" href="#top"><svg aria-hidden="true" viewBox="0 0 36 36"><path fill="#79b84d" d="M16 33C4 33 0 26 0 15c11 0 16 6 16 18Z"/><path fill="#286137" d="M19 33C19 14 21 3 36 3c0 18-3 30-17 30Z"/><circle cx="11" cy="7" r="5" fill="#1c4029"/></svg>Bloom</a>
+    <nav aria-label="Page"><a href="#compare">Compare</a><a href="#workflows">Workflows</a><a href="#motion">Motion</a><a href="#checks">Checks</a></nav>
+  </header>
+  <main>
+    <section class="wrap hero">
+      <div>
+        <p class="kicker">Design update / Solid 2 + Ark UI</p>
+        <h1>Bloom, before<br>and after<span>.</span></h1>
+        <p class="lead">Less visual noise on a small screen. Strong edges where you type, a clear mark for what’s selected, and faster feedback under your thumb.</p>
+        <a class="primary" href="#compare">Compare the components <span aria-hidden="true">↓</span></a>
+      </div>
+      <svg class="landscape" role="img" aria-label="Rows of crops winding past a farm in the morning sun" viewBox="0 0 540 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="field"><path d="M0 308Q179 190 540 243V400H0Z"/></clipPath>
+          <pattern id="rows" width="17" height="17" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="8" height="17" fill="#b2cf68"/></pattern>
+          <g id="tree"><path d="M-2 0V-34H2V0" fill="#143e2c"/><ellipse cy="-45" rx="12" ry="34" fill="#1b5338"/></g>
+        </defs>
+        <rect width="540" height="400" fill="#e2ecda"/>
+        <circle cx="386" cy="105" r="57" fill="#ffc861"/>
+        <path d="M0 181Q106 112 228 162T540 134V400H0Z" fill="#a8c5a1"/>
+        <path d="M0 155Q100 154 244 206T540 159V400H0Z" fill="#599459"/>
+        <path d="M0 190Q151 229 302 197T540 184V400H0Z" fill="#81ad43"/>
+        <path d="M0 190Q151 229 302 197T540 184V400H0Z" fill="url(#rows)"/>
+        <use href="#tree" x="66" y="200"/><use href="#tree" transform="translate(94 204) scale(.8)"/>
+        <path d="M127 173L157 142L188 173V212H127Z" fill="#fff9e8"/><path d="M188 173H264V212H188Z" fill="#efdcb6"/>
+        <path d="M157 142H231L270 174H188Z" fill="#b95531"/><path d="M122 177L157 141L191 177" fill="none" stroke="#843928" stroke-width="6"/>
+        <path fill="#17452d" d="M146 211V184H168V211ZM202 181H215V195H202ZM232 181H245V195H232Z"/>
+        <use href="#tree" transform="translate(496 205) scale(1.45)"/><use href="#tree" x="462" y="208"/>
+        <path d="M0 198Q136 201 326 236T540 224V400H0Z" fill="#24583a"/>
+        <path d="M0 236Q190 191 358 221T540 251V400H0Z" fill="#dcdf87"/>
+        <path d="M0 308Q179 190 540 243V400H0Z" fill="#79b64b"/>
+        <g clip-path="url(#field)" fill="none" stroke="#285e39" stroke-width="21">
+          <path d="M-65 399Q35 305 221 257M-9 425Q80 319 248 252M77 425Q135 328 275 247M164 425Q198 318 303 244M252 425Q248 313 332 242M344 425Q302 306 361 242M440 425Q359 297 392 242M540 425Q417 294 425 242M640 425Q472 291 461 242M695 392Q517 282 499 242"/>
+        </g>
+        <path d="M76 78Q87 75 92 85Q98 74 111 74M128 56Q137 55 142 62Q148 53 157 54" fill="none" stroke="#214831" stroke-linecap="round" stroke-width="4"/>
+      </svg>
+    </section>
+    <div class="band">
+      <div class="wrap priorities">
+        <section><i class="swatch solid" aria-hidden="true">→</i><h2>Action</h2><p>Solid green and dark text draw the eye to the next step. Secondary actions use a neutral outline.</p></section>
+        <section><i class="swatch choice" aria-hidden="true">✓</i><h2>Selection</h2><p>A pale fill, a dark edge and a check distinguish an active filter from a button that saves.</p></section>
+        <section><i class="swatch success" aria-hidden="true">✓</i><h2>Confirmation</h2><p>A check and a verb confirm the result in Bloom’s familiar green. Stronger outlines flag problems.</p></section>
+      </div>
+    </div>
+    <section class="wrap block" id="compare">
+      <p class="kicker">01 / Components</p>
+      <h2>Compare the details</h2>
+      <p>Browse 42 components and four foundations. “Before” is the first Ark review, not the original Seeds library. The 320 px view combines dark mode with increased contrast. Some examples change state or layout to show a new option. Open any image for the full capture.</p>
+      <noscript>Enable JavaScript for the comparisons, or visit the <a href="index.html">original gallery</a>.</noscript>
+      <div class="controls">
+        <div class="picker"><button id="prev" aria-label="Previous example">←</button><select id="component" aria-label="Component or foundation"></select><button id="next" aria-label="Next example">→</button></div>
+        <div class="sizes" role="group" aria-label="Comparison viewport"></div>
+      </div>
+      <div id="note" aria-live="polite"></div>
+      <div class="pair" id="comparison"></div>
+      <a id="original" href="index.html">Read the original review ↗</a>
+      <details>
+        <summary>How to use the new options</summary>
+        <dl>
+          <dt><code>variant="compact"</code></dt>
+          <dd>Use on <code>Checkbox</code> or <code>RadioGroup.Root</code> to fit a title and description in a smaller choice card. The whole row stays interactive.</dd>
+          <dt><code>stackBelow={480}</code></dt>
+          <dd>Use on <code>Splitter.Root</code> to stack panes below 480 CSS pixels of available width. Leave <code>orientation</code> unset for automatic stacking.</dd>
+          <dt><code>sheetTitle="Culture"</code></dt>
+          <dd>Use on <code>Select.Positioner</code> to repeat the field name on a phone. Keep <code>Select.Label</code> as the accessible name.</dd>
+        </dl>
+      </details>
+    </section>
+    <section class="band" id="workflows">
+      <div class="wrap block">
+        <p class="kicker">02 / In context</p>
+        <h2>Five jobs on the farm</h2>
+        <p>These are screenshots of interactive French examples in Storybook, under <strong>Workflows / Farm</strong>. Each uses local sample data. No records are sent or deleted.</p>
+        <div class="jobs">
+          <div>
+            <div class="joblist" role="group" aria-label="Farm workflow"></div>
+            <div aria-live="polite" id="jobcopy"></div>
+            <div id="state" role="group" aria-label="Workflow state"></div>
+          </div>
+          <div class="preview">
+            <div class="sizes" role="group" aria-label="Workflow viewport"></div>
+            <div id="jobimage"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap block" id="motion">
+      <p class="kicker">03 / Timing</p>
+      <h2>Faster everyday feedback</h2>
+      <div class="timings">
+        <div><p>Press feedback still starts on the 90 ms clock. The release settles sooner. Dragging follows the pointer directly, and keyboard focus appears immediately.</p>
+          <p>Reduced motion removes travel and overshoot. Short color changes and fades still communicate state.</p>
+          <p class="aside">These are CSS durations, not measured input latency or a guarantee of frame rate.</p>
+        </div>
+        <table>
+          <thead><tr><th scope="col">Motion</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Press</th><td>90 ms</td><td>90 ms</td></tr>
+            <tr><th scope="row">Action color</th><td>450 ms</td><td>180 ms</td></tr>
+            <tr><th scope="row">Check / switch</th><td>450 ms</td><td>240 ms</td></tr>
+            <tr><th scope="row">Release</th><td>490 ms</td><td>280 ms</td></tr>
+            <tr><th scope="row">Tab indicator</th><td>450 ms</td><td>280 ms</td></tr>
+            <tr><th scope="row">Dropdown</th><td>450 ms</td><td>240 ms</td></tr>
+            <tr><th scope="row">Disclosure / dialog</th><td>450 ms</td><td>320 ms</td></tr>
+            <tr><th scope="row">Sheet</th><td>560 ms</td><td>400 ms</td></tr>
+            <tr><th scope="row">Standard exit</th><td>260 ms</td><td>200 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section id="checks">
+      <div class="wrap block">
+        <p class="kicker">04 / Engineering</p>
+        <h2>What changed underneath</h2>
+        <div class="facts">
+          <section><h3>Solid 2 + Ark</h3><p>Bloom now ships the required parts of a pinned upstream Ark build. Compound components and typed triggers remain. Some low-level props, DOM selectors and tree roles changed. A seven-component production build grew from 106.0 to 130.0 KiB gzip, including the Solid upgrade.</p></section>
+          <section><h3>Regression checks</h3><p>All 552 stories passed in Chromium with accessibility checks enabled. Interaction tests include native form reset, controlled numeric entry, keyboard scrolling, motion reversal and all five workflows.</p></section>
+          <section><h3>Still to verify</h3><p>Browser captures cannot establish readability in sunlight, screen-reader output or touch behavior on real phones. Check those, along with rapid menu reversals under load and Solid’s input diagnostics, before rollout.</p></section>
+        </div>
+        <a href="../ARK-REVIEW.md">Migration notes and bundle measurements ↗</a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a href="index.html">Original design review ↗</a><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

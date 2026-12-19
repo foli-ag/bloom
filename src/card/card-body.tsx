@@ -1,4 +1,4 @@
-import { Polymorphic } from "@foliag/seeds/polymorphic"
+import { Polymorphic } from "../internal/polymorphic.js"
 import type { JSX } from "@solidjs/web"
 import type { Element } from "solid-js"
 import { tv } from "../internal/variants.js"

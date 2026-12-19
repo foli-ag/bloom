@@ -1,4 +1,4 @@
-import { useSelectContext } from "@foliag/seeds/select"
+import { useSelectContext } from "#ark/select"
 import type { JSX } from "@solidjs/web"
 import type { Element } from "solid-js"
 import { ChipRoot, type ChipLookProps } from "../internal/chips.jsx"

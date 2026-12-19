@@ -1,5 +1,5 @@
 import { createSignal, For, untrack } from "solid-js"
-import { expect, userEvent, waitFor, within } from "storybook/test"
+import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 import type { Meta, StoryObj } from "storybook-solidjs-vite"
 import { Button } from "../button/index.js"
 import { settings, withSetting } from "../foundations/contrast.js"
@@ -12,7 +12,7 @@ const percent: Progress.RootProps["translations"] = {
 
 function Upload(props: Partial<Progress.RootProps>) {
   return (
-    <div class="w-80">
+    <div class="w-[min(20rem,100vw-2rem)]">
       <Progress.Root translations={percent} {...props}>
         <Progress.Label>Envoi des photos</Progress.Label>
         <Progress.ValueText />
@@ -28,7 +28,7 @@ const meta = {
   title: "Components/Progress",
   component: Upload,
   tags: ["autodocs"],
-  args: { defaultValue: 40 },
+  args: { value: 40 },
 } satisfies Meta<typeof Upload>
 
 export default meta
@@ -46,8 +46,29 @@ export const Playground: Story = {
     max: { control: "number" },
     tone: { control: "inline-radio", options: ["primary", "success", "warning", "danger"] },
     segmented: { control: "boolean" },
-    // Mount only, and `value` is what moves the bar here
     defaultValue: { table: { disable: true } },
+  },
+}
+
+export const TestDefaultValue: Story = {
+  name: "Test: Updating through the context",
+  args: { onValueChange: fn() },
+  render: (args) => (
+    <Progress.Root translations={percent} defaultValue={25} onValueChange={args.onValueChange}>
+      <Progress.Label>Envoi des photos</Progress.Label>
+      <Progress.Track>
+        <Progress.Range />
+      </Progress.Track>
+      <Progress.Context>{(api) => <Button onClick={() => api().setToMax()}>Terminer</Button>}</Progress.Context>
+    </Progress.Root>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement)
+    const bar = canvas.getByRole("progressbar")
+    expect(bar).toHaveAttribute("aria-valuenow", "25")
+    await userEvent.click(canvas.getByRole("button", { name: "Terminer" }))
+    await waitFor(() => expect(bar).toHaveAttribute("aria-valuenow", "100"))
+    expect(args.onValueChange).toHaveBeenLastCalledWith({ value: 100 })
   },
 }
 
@@ -71,10 +92,10 @@ function ToneSamples() {
     { tone: "danger", label: "Stockage plein", value: 98, words: "98 %" },
   ] as const
   return (
-    <div class="grid w-80 gap-6">
+    <div class="grid w-[min(20rem,100vw-2rem)] gap-6">
       <For each={samples}>
         {(sample) => (
-          <Progress.Root tone={sample.tone} defaultValue={sample.value} translations={storage}>
+          <Progress.Root tone={sample.tone} value={sample.value} translations={storage}>
             <Progress.Label>{sample.label}</Progress.Label>
             <Progress.ValueText>{() => sample.words}</Progress.ValueText>
             <Progress.Track>
@@ -86,7 +107,7 @@ function ToneSamples() {
       <div class="flex gap-4">
         <For each={samples}>
           {(sample) => (
-            <Progress.Root tone={sample.tone} defaultValue={sample.value} translations={storage} class="w-auto">
+            <Progress.Root tone={sample.tone} value={sample.value} translations={storage} class="w-auto">
               <Progress.Circle>
                 <Progress.Circle.Track />
                 <Progress.Circle.Range />
@@ -106,8 +127,8 @@ const steps: Progress.RootProps["translations"] = {
 /** Discrete progress, "3 of 5": one segment per step, the steps reached filled */
 export const Segmented: Story = {
   render: () => (
-    <div class="w-80">
-      <Progress.Root segmented defaultValue={3} max={5} translations={steps}>
+    <div class="w-[min(20rem,100vw-2rem)]">
+      <Progress.Root segmented value={3} max={5} translations={steps}>
         <Progress.Label>Inscription</Progress.Label>
         <Progress.ValueText>{({ value }) => `${value} / 5`}</Progress.ValueText>
         <Progress.Track>
@@ -122,7 +143,7 @@ export const Segmented: Story = {
 function SignUp(props: { tone?: Progress.Tone; start?: number }) {
   const [step, setStep] = createSignal(untrack(() => props.start) ?? 0)
   return (
-    <div class="grid w-80 gap-4">
+    <div class="grid w-[min(20rem,100vw-2rem)] gap-4">
       <Progress.Root segmented tone={props.tone} value={step()} max={5} translations={steps}>
         <Progress.Label>Inscription</Progress.Label>
         <Progress.ValueText>{({ value }) => `${value} / 5`}</Progress.ValueText>
@@ -152,7 +173,7 @@ export const SegmentedSteps: Story = {
 
 /** The changing segments, in the order their fills start */
 function startOrder(canvasElement: HTMLElement) {
-  const fills = [...canvasElement.querySelectorAll<HTMLElement>("[data-part=range] > span > span")]
+  const fills = [...canvasElement.querySelectorAll<HTMLElement>("[data-progress-range] > span > span")]
   return fills
     .map((fill, index) => {
       const transition = fill.getAnimations().find((animation) => animation.playState === "running")
@@ -173,7 +194,7 @@ export const TestSegmentsFillOneByOne: Story = {
     const canvas = within(canvasElement)
     const bar = canvas.getByRole("progressbar", { name: "Inscription" })
     expect(bar).toHaveAttribute("aria-valuetext", "Étape 3 sur 5")
-    const segments = canvasElement.querySelectorAll("[data-part=range] > span")
+    const segments = canvasElement.querySelectorAll("[data-progress-range] > span")
     expect(segments).toHaveLength(5)
     expect(document.getAnimations()).toEqual([])
     expect(canvasElement.querySelectorAll("[data-filled]")).toHaveLength(3)
@@ -214,7 +235,7 @@ export const TestSegmentsTurnRound: Story = {
     try {
       const canvas = within(canvasElement)
       await userEvent.click(canvas.getByRole("button", { name: "Fin" }))
-      const [first, second] = canvasElement.querySelectorAll<HTMLElement>("[data-part=range] > span > span")
+      const [first, second] = canvasElement.querySelectorAll<HTMLElement>("[data-progress-range] > span > span")
       if (!first || !second) throw new Error("No segments")
       const width = first.offsetWidth
       // The second segment a fifth of the way in, the first further on
@@ -283,7 +304,7 @@ export const TestTonesKeepTheirContrast: Story = {
   render: () => <ToneSamples />,
   play: async ({ canvasElement }) => {
     await settled()
-    const roots = [...canvasElement.querySelectorAll<HTMLElement>("[data-scope=progress][data-part=root]")]
+    const roots = [...canvasElement.querySelectorAll<HTMLElement>("[data-progress-root]")]
     for (const setting of settings) {
       withSetting(setting, () => {
         for (const root of roots.slice(0, 4)) {
@@ -304,7 +325,7 @@ export const TestToneMark: Story = {
   name: "Test: Tone mark",
   render: () => <ToneSamples />,
   play: ({ canvasElement }) => {
-    const values = canvasElement.querySelectorAll("[data-part=value-text]")
+    const values = canvasElement.querySelectorAll("[data-progress-value-text]")
     expect(values[0]!.querySelector("svg")).toBeNull()
     for (const value of [...values].slice(1)) {
       expect(value.querySelector("[aria-hidden=true] svg")).not.toBeNull()
@@ -329,7 +350,7 @@ export const TestLabelAndValue: Story = {
     expect(within(canvasElement).getByText("40 %")).toBeVisible()
     await settled()
     // The range spans the bar and slides out from behind its start, so what shows runs from the start to its end
-    const range = canvasElement.querySelector<HTMLElement>("[data-part=range]")!
+    const range = canvasElement.querySelector<HTMLElement>("[data-progress-range]")!
     const start = bar.getBoundingClientRect().left + bar.clientLeft
     expect((range.getBoundingClientRect().right - start) / bar.clientWidth).toBeCloseTo(0.4, 1)
   },
@@ -356,7 +377,7 @@ export const TestSending: Story = {
 function Sender() {
   const [sent, setSent] = createSignal(0)
   return (
-    <div class="grid w-80 gap-4">
+    <div class="grid w-[min(20rem,100vw-2rem)] gap-4">
       <Progress.Root
         value={sent()}
         max={4}
@@ -384,12 +405,12 @@ function Sender() {
  */
 export const TestNotKnown: Story = {
   name: "Test: Value not known",
-  args: { defaultValue: null },
+  args: { value: null },
   play: ({ canvasElement }) => {
     const bar = within(canvasElement).getByRole("progressbar", { name: "Envoi des photos" })
     expect(bar).not.toHaveAttribute("aria-valuenow")
     expect(bar).toHaveAttribute("aria-valuetext", "Envoi en cours")
-    const range = canvasElement.querySelector("[data-part=range]")!
+    const range = canvasElement.querySelector("[data-progress-range]")!
     expect(getComputedStyle(range).animationName).toBe("bloom-progress-slide")
   },
 }
@@ -398,7 +419,7 @@ export const TestNotKnown: Story = {
 export const TestRing: Story = {
   name: "Test: Ring",
   render: () => (
-    <Progress.Root defaultValue={75} translations={percent} class="inline-grid grid-cols-[auto_auto]">
+    <Progress.Root value={75} translations={percent} class="inline-grid grid-cols-[auto_auto]">
       <Progress.Circle size="lg">
         <Progress.Circle.Track />
         <Progress.Circle.Range />
@@ -421,7 +442,7 @@ export const TestSpinner: Story = {
   name: "Test: Spinner",
   globals: { motion: "reduced" },
   render: () => (
-    <Progress.Root defaultValue={null} translations={{ value: () => "Chargement des parcelles" }}>
+    <Progress.Root value={null} translations={{ value: () => "Chargement des parcelles" }}>
       <Progress.Circle>
         <Progress.Circle.Track />
         <Progress.Circle.Range />
@@ -478,7 +499,7 @@ export const TestSegmentedWithReducedMotion: Story = {
   globals: { motion: "reduced" },
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Suivante" }))
-    const fill = canvasElement.querySelector<HTMLElement>("[data-part=range] > span > span")!
+    const fill = canvasElement.querySelector<HTMLElement>("[data-progress-range] > span > span")!
     expect(getComputedStyle(fill).translate).toMatch(/^(none|0px)$/)
     await waitFor(() => expect(Number(getComputedStyle(fill).opacity)).toBeLessThan(1))
     await settled()
@@ -492,7 +513,7 @@ function Storage() {
   const tone = () => (used() >= 95 ? "danger" : used() >= 80 ? "warning" : "primary")
   const words = () => (used() >= 95 ? "Stockage plein" : used() >= 80 ? "Stockage presque plein" : "Stockage")
   return (
-    <div class="grid w-80 gap-4">
+    <div class="grid w-[min(20rem,100vw-2rem)] gap-4">
       <Progress.Root tone={tone()} value={used()} translations={storage}>
         <Progress.Label>{words()}</Progress.Label>
         <Progress.ValueText />
@@ -522,15 +543,15 @@ export const TestToneThatChanges: Story = {
   render: () => <Storage />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    const value = canvasElement.querySelector("[data-part=value-text]")!
+    const value = canvasElement.querySelector("[data-progress-value-text]")!
     expect(value.querySelector("svg")).toBeNull()
     await userEvent.click(canvas.getByRole("button", { name: "Remplir" }))
     await waitFor(() => expect(canvas.getByRole("progressbar", { name: "Stockage presque plein" })).toBeVisible())
-    const slot = value.querySelector<HTMLElement>("[data-scope=presence]")!
+    const slot = value.querySelector<HTMLElement>("[data-presence-root]")!
     // It grows into place from smaller, as something that appears does
     expect(slot.getAnimations().map((animation) => (animation as CSSTransition).transitionProperty)).toContain("scale")
     await settled()
     await userEvent.click(canvas.getByRole("button", { name: "Libérer" }))
-    await waitFor(() => expect(value.querySelector("[data-scope=presence]")).toBeNull())
+    await waitFor(() => expect(value.querySelector("[data-presence-root]")).toBeNull())
   },
 }

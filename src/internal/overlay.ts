@@ -83,7 +83,7 @@ export const sheetPanel = tv({
     "pointer-events-auto z-50 flex flex-col border-2 border-strong bg-raised text-ink shadow-overlay outline-none",
     "sm:max-h-[min(28rem,var(--available-height,28rem))] sm:max-w-[calc(100vw-2rem)] sm:min-w-(--reference-width)",
     "sm:origin-(--transform-origin) sm:rounded-card sm:presence-overlay [--presence-from:0_0]",
-    "max-sm:max-h-[85dvh] max-sm:rounded-t-card max-sm:border-x-0 max-sm:border-b-0",
+    "max-sm:max-h-[85dvh] max-sm:rounded-t-sheet max-sm:border-x-0 max-sm:border-b-0",
     "max-sm:pb-[env(safe-area-inset-bottom)] max-sm:presence-sheet",
   ],
   variants: {
@@ -105,7 +105,7 @@ export const sheetPanel = tv({
  */
 export const panelList = tv({
   base: [
-    "min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 outline-none",
+    "min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-color:var(--color-strong)_transparent] p-2 outline-none",
     "data-[state=closed]:animate-hold data-empty:invisible data-empty:absolute",
     "aria-busy:h-0 aria-busy:flex-none aria-busy:overflow-hidden aria-busy:p-0",
   ],
@@ -119,7 +119,8 @@ export const dropdownPanel = tv({
   base: [
     "z-50 flex flex-col overflow-hidden rounded-card border-2 border-strong bg-raised text-ink shadow-overlay",
     "origin-(--transform-origin) min-w-(--reference-width) max-w-[calc(100vw-2rem)]",
-    "max-h-[min(20rem,var(--available-height,20rem))]",
+    // Six standard 3rem rows plus 1rem padding and the two 2px borders.
+    "max-h-[min(calc(19rem+4px),var(--available-height,20rem))]",
     floatingPanel,
   ],
 })

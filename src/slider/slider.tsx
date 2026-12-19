@@ -1,10 +1,10 @@
-import { Slider as Seed, useSliderContext } from "@foliag/seeds/slider"
+import { Slider as Ark, useSliderContext } from "#ark/slider"
 import type { JSX } from "@solidjs/web"
 import { createMemo, createUniqueId, For, omit, Show, untrack, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { createFollowing, forwardRef, notePointer } from "../internal/pointer.js"
 
-export type RootProps = Omit<Seed.RootProps, "class"> & {
+export type RootProps = Omit<Ark.RootProps, "class"> & {
   /** Merged after the component's own classes, and wins over them */
   class?: string | undefined
 }
@@ -24,20 +24,20 @@ export type RootProps = Omit<Seed.RootProps, "class"> & {
  * </Slider.Root>
  */
 export function Root(props: RootProps): Element {
-  return <Seed.Root {...omit(props, "class")} class={root({ class: props.class })} />
+  return <Ark.Root {...omit(props, "class")} class={root({ class: props.class })} />
 }
 
-export type LabelProps = Omit<Seed.LabelProps, "class" | "children"> & {
+export type LabelProps = Omit<Ark.LabelProps, "class" | "children"> & {
   /** What the slider sets. It is the slider's accessible name, so there is no default. */
   children: JSX.Element
   class?: string | undefined
 }
 
 export function Label(props: LabelProps): Element {
-  return <Seed.Label {...omit(props, "class")} class={label({ class: props.class })} />
+  return <Ark.Label {...omit(props, "class")} class={label({ class: props.class })} />
 }
 
-export type ValueTextProps = Omit<Seed.ValueTextProps, "class" | "children"> & {
+export type ValueTextProps = Omit<Ark.ValueTextProps, "class" | "children"> & {
   /**
    * The value as the farmer reads it, with its unit, ``(value) => `${value[0]} %` ``. There is no default, because the
    * plain numbers joined by a comma, "20,70", read in French as one number with decimals.
@@ -49,13 +49,13 @@ export type ValueTextProps = Omit<Seed.ValueTextProps, "class" | "children"> & {
 export function ValueText(props: ValueTextProps): Element {
   const api = useSliderContext()
   return (
-    <Seed.ValueText {...omit(props, "class", "children")} class={valueText({ class: props.class })}>
+    <Ark.ValueText {...omit(props, "class", "children")} class={valueText({ class: props.class })}>
       {props.children(api().value)}
-    </Seed.ValueText>
+    </Ark.ValueText>
   )
 }
 
-export type ControlProps = Omit<Seed.ControlProps, "class"> & {
+export type ControlProps = Omit<Ark.ControlProps, "class"> & {
   /** One `Thumb` for each value, named. With none, there is one unnamed handle for each value. */
   children?: JSX.Element
   class?: string | undefined
@@ -75,15 +75,8 @@ export function Control(props: ControlProps): Element {
   // while one is dragged
   const count = createMemo(() => api().value.length)
   const positions = createMemo(() => Array.from({ length: count() }, (_, index) => index))
-  // Where the filled part starts and ends along the line, as zag works them out for the origin and the values
-  const extent = createMemo(() => {
-    const style = api().getRootProps().style as Record<string, string>
-    const from = Number.parseFloat(style["--slider-range-start"] ?? "0") / 100
-    const to = 1 - Number.parseFloat(style["--slider-range-end"] ?? "0") / 100
-    return { from, size: Math.max(0, to - from) }
-  })
   return (
-    <Seed.Control
+    <Ark.Control
       {...rest}
       ref={(element: HTMLElement) => {
         follow(element)
@@ -96,20 +89,17 @@ export function Control(props: ControlProps): Element {
       data-following={following() ? "" : undefined}
       class={control({ class: props.class })}
     >
-      <Seed.Track class={track()}>
-        <Seed.Range
-          class={range()}
-          style={{ left: "0", right: "0", "--slider-from": `${extent().from}`, "--slider-size": `${extent().size}` }}
-        />
-      </Seed.Track>
+      <Ark.Track class={track()}>
+        <Ark.Range class={range()} style={{ left: "0", right: "0" }} />
+      </Ark.Track>
       <Show when={props.children} fallback={<For each={positions()}>{(index) => <Thumb index={index} />}</For>}>
         {props.children}
       </Show>
-    </Seed.Control>
+    </Ark.Control>
   )
 }
 
-export type ThumbProps = Omit<Seed.ThumbProps, "class" | "children"> & {
+export type ThumbProps = Omit<Ark.ThumbProps, "class" | "children"> & {
   /**
    * What this handle sets, such as "Minimum". A screen reader says it before the slider's label, "Minimum, Humidité du
    * sol". Leave it out when the slider has one handle.
@@ -122,25 +112,27 @@ export function Thumb(props: ThumbProps): Element {
   const api = useSliderContext()
   const nameId = createUniqueId()
   return (
-    <span class={rail()} style={{ "--slider-at": `${api().getThumbPercent(props.index)}` }}>
-      <Seed.Thumb
-        {...omit(props, "class", "children")}
-        class={thumb({ class: props.class })}
-        // At the start of its rail, which moves it, centered on that point by its own translate. Zag centers it with a
-        // transform, which the scale of a held handle would scale too, pulling it 3.5px off its value.
-        style={{ "inset-inline-start": "0", transform: "none" }}
-        // The handle's name is its own words followed by the label. Said the other way round, both handles of a range
-        // would be named like the slider.
-        aria-labelledby={props.children ? `${nameId} ${api().getLabelProps().id}` : undefined}
-      >
-        <Show when={props.children}>
-          <span id={nameId} class="sr-only">
-            {props.children}
-          </span>
-        </Show>
-        <Seed.HiddenInput />
-      </Seed.Thumb>
-    </span>
+    <Show when={props.index < api().value.length}>
+      <span class={rail()} style={{ "--slider-at": `${api().getThumbPercent(props.index)}` }}>
+        <Ark.Thumb
+          {...omit(props, "class", "children")}
+          class={thumb({ class: props.class })}
+          // At the start of its rail, which moves it, centered on that point by its own translate. Zag centers it with a
+          // transform, which the scale of a held handle would scale too, pulling it 3.5px off its value.
+          style={{ "inset-inline-start": "0", transform: "none" }}
+          // The handle's name is its own words followed by the label. Said the other way round, both handles of a range
+          // would be named like the slider.
+          aria-labelledby={props.children ? `${nameId} ${api().getLabelProps().id}` : undefined}
+        >
+          <Show when={props.children}>
+            <span id={nameId} class="sr-only">
+              {props.children}
+            </span>
+          </Show>
+          <Ark.HiddenInput />
+        </Ark.Thumb>
+      </span>
+    </Show>
   )
 }
 
@@ -161,7 +153,8 @@ const valueText = tv({
 const control = tv({
   base: [
     "group/control relative col-span-2 flex h-12 w-full items-center data-disabled:cursor-not-allowed",
-    "data-pointer:[--focus-style:none]",
+    // The translated rails can extend beyond the control. Keep the 10px hit area around the end thumbs.
+    "overflow-clip [overflow-clip-margin:10px] data-pointer:[--focus-style:none]",
     "[--slider-glide:var(--duration-travel)] data-following:[--slider-glide:0s]",
   ],
 })
@@ -175,13 +168,13 @@ const track = tv({
   ],
 })
 
-// The filled part spans the whole line, and is moved to where it starts and shrunk to its length, which the compositor
-// does without laying anything out. Its ends are under a handle or cut round by the line, so the shrinking never shows.
+// Zag's range edges include the measured thumb inset (a percentage plus pixels). Clip the full-width fill
+// to those edges so that it travels with the thumbs, including on a resize, without parsing CSS lengths.
 const range = tv({
   base: [
-    "h-full origin-left bg-primary-edge rtl:origin-right",
-    "[translate:calc(var(--slider-from)*100%)_0] rtl:[translate:calc(var(--slider-from)*-100%)_0]",
-    "[scale:var(--slider-size)_1] transition-[translate,scale] duration-(--slider-glide) ease-smooth",
+    "h-full bg-primary-edge transition-[clip-path] duration-(--slider-glide) ease-smooth",
+    "[clip-path:inset(0_var(--slider-range-end)_0_var(--slider-range-start))]",
+    "rtl:[clip-path:inset(0_var(--slider-range-start)_0_var(--slider-range-end))]",
     "data-disabled:bg-disabled-ink data-invalid:bg-danger-text",
   ],
 })

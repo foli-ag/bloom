@@ -5,7 +5,7 @@ import { Editable } from "./index.js"
 
 function ParcelName(props: Partial<Editable.RootProps>) {
   return (
-    <form class="w-[min(24rem,90vw)]">
+    <form class="w-[min(30rem,90vw)]">
       <Editable.Root name="parcelle" placeholder="Nom de la parcelle" {...props}>
         <Editable.Label>Nom de la parcelle</Editable.Label>
         <Editable.Area>
@@ -75,7 +75,7 @@ export const Disabled: Story = {
  */
 export const PencilAlone: Story = {
   render: (args) => (
-    <div class="w-[min(24rem,90vw)]">
+    <div class="w-[min(30rem,90vw)]">
       <Editable.Root name="parcelle" aria-label="Nom de la parcelle" {...args}>
         <Editable.Area>
           <Editable.Input />
@@ -116,6 +116,7 @@ export const TestRenamingTheParcel: Story = {
     await userEvent.type(field, "Le Pré du Moulin{Enter}")
     await waitFor(() => expect(canvas.queryByRole("textbox")).toBeNull())
     expect(canvas.getByText("Le Pré du Moulin")).toBeVisible()
+    expect(new FormData(canvasElement.querySelector("form")!).get("parcelle")).toBe("Le Pré du Moulin")
     expect(args.onValueCommit).toHaveBeenLastCalledWith({ value: "Le Pré du Moulin" })
     await waitFor(() => expect(canvas.getByRole("button", { name: "Renommer" })).toHaveFocus())
   },
@@ -156,6 +157,7 @@ export const TestCancellingARename: Story = {
     await waitFor(() => expect(canvas.queryByRole("textbox")).toBeNull())
     expect(canvas.getByText("Les Grands Champs")).toBeVisible()
     expect(args.onValueCommit).not.toHaveBeenCalled()
+    expect(new FormData(canvasElement.querySelector("form")!).get("parcelle")).toBe("Les Grands Champs")
   },
 }
 
@@ -170,12 +172,12 @@ export const TestWithTheKeyboard: Story = {
     await userEvent.tab()
     const field = canvas.getByRole("textbox", { name: "Nom de la parcelle" })
     await waitFor(() => expect(field).toHaveFocus())
-    const box = field.parentElement!
-    expect(getComputedStyle(box).outlineStyle).toBe("solid")
+    expect(getComputedStyle(field).outlineStyle).toBe("solid")
 
     await userEvent.tab()
     expect(canvas.getByRole("button", { name: "Enregistrer" })).toHaveFocus()
-    expect(getComputedStyle(box).outlineStyle).toBe("none")
+    expect(getComputedStyle(field).outlineStyle).toBe("none")
+    expect(getComputedStyle(canvas.getByRole("button", { name: "Enregistrer" })).outlineStyle).toBe("solid")
     await userEvent.tab()
     expect(canvas.getByRole("button", { name: "Annuler" })).toHaveFocus()
     await userEvent.tab({ shift: true })
@@ -212,7 +214,23 @@ export const TestOnAPhone: Story = {
 export const TestEditingOnAPhone: Story = {
   name: "Test: Editing on a phone",
   args: { defaultEdit: true, defaultValue: "La Grande Pièce derrière le hangar" },
-  globals: { viewport: { value: "mobile2", isRotated: false } },
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const input = canvas.getByRole("textbox")
+    await waitFor(() => expect(input).toHaveFocus())
+    const field = input.getBoundingClientRect()
+    const save = canvas.getByRole("button", { name: "Enregistrer" }).getBoundingClientRect()
+    const cancel = canvas.getByRole("button", { name: "Annuler" }).getBoundingClientRect()
+    expect(save.left - field.right).toBeGreaterThanOrEqual(8)
+    expect(cancel.left - save.right).toBeGreaterThanOrEqual(8)
+    expect(cancel.right).toBeLessThanOrEqual(innerWidth)
+    for (const button of [save, cancel]) {
+      expect(button.width).toBeGreaterThanOrEqual(48)
+      expect(button.height).toBeGreaterThanOrEqual(48)
+      expect(button.top).toBeCloseTo(field.top, 0)
+    }
+  },
 }
 
 export const TestInDarkTheme: Story = {

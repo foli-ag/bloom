@@ -4,4 +4,4 @@ export {
   useTooltipContext,
   type UseTooltipProps,
   type UseTooltipReturn,
-} from "@foliag/seeds/tooltip"
+} from "#ark/tooltip"

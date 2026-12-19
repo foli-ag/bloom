@@ -1,9 +1,9 @@
-import { Progress as Seed, useProgressContext } from "@foliag/seeds/progress"
+import { Progress as Ark, useProgressContext } from "#ark/progress"
 import { createMemo, omit, Repeat, Show, untrack, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { useProgressLook } from "./progress-look.js"
 
-export type ProgressRangeProps = Omit<Seed.RangeProps, "class"> & {
+export type ProgressRangeProps = Omit<Ark.RangeProps, "class"> & {
   class?: string | undefined
 }
 
@@ -18,11 +18,11 @@ export function ProgressRange(props: ProgressRangeProps): Element {
   const look = useProgressLook()
   const segmented = () => look?.segmented() ?? false
   return (
-    <Seed.Range {...omit(props, "class", "children")} class={range({ segmented: segmented(), class: props.class })}>
+    <Ark.Range {...omit(props, "class", "children")} class={range({ segmented: segmented(), class: props.class })}>
       <Show when={segmented()} fallback={props.children}>
         <Segments />
       </Show>
-    </Seed.Range>
+    </Ark.Range>
   )
 }
 

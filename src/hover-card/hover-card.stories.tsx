@@ -5,10 +5,14 @@ import { HoverCard } from "./index.js"
 
 function Parcel(props: HoverCard.RootProps) {
   return (
-    <p class="p-16">
+    <p class="px-4 py-16 sm:px-16">
       Dernière intervention sur{" "}
       <HoverCard.Root openDelay={300} closeDelay={150} {...props}>
-        <HoverCard.Trigger as="a" href="#grands-champs" class="font-semibold text-primary-text underline focus-ring">
+        <HoverCard.Trigger
+          as="a"
+          href="#grands-champs"
+          class="inline-block font-semibold text-primary-text underline focus-ring"
+        >
           Les Grands Champs
         </HoverCard.Trigger>
         <HoverCard.Positioner>
@@ -91,11 +95,15 @@ export const TestWithAMouse: Story = {
       link.getBoundingClientRect().bottom,
     )
 
-    await userEvent.hover(details)
+    const rect = details.getBoundingClientRect()
+    await userEvent.pointer({
+      target: details,
+      coords: { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 },
+    })
     await new Promise((resolve) => setTimeout(resolve, 300))
     expect(details).toBeVisible()
 
-    await userEvent.unhover(details)
+    await userEvent.pointer({ target: document.body, coords: { clientX: 0, clientY: 0 } })
     await waitFor(() => expect(page.queryByText("Blé tendre, 12,4 ha, semé le 14 octobre")).toBeNull())
   },
 }

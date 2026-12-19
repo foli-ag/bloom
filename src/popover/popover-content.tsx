@@ -1,16 +1,16 @@
-import { Popover as Seed } from "@foliag/seeds/popover"
+import { Popover as Ark } from "#ark/popover"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { sheetPanel } from "../internal/overlay.js"
 
-export type PopoverContentProps = Omit<Seed.ContentProps, "class"> & {
+export type PopoverContentProps = Omit<Ark.ContentProps, "class"> & {
   class?: string | undefined
 }
 
 /** The panel, at most 24rem wide from 640px and a sheet on a phone. Its parts stack with even gaps, and a long one scrolls. */
 export function PopoverContent(props: PopoverContentProps): Element {
   return (
-    <Seed.Content {...omit(props, "class")} class={sheetPanel({ scroll: "panel", class: [content(), props.class] })} />
+    <Ark.Content {...omit(props, "class")} class={sheetPanel({ scroll: "panel", class: [content(), props.class] })} />
   )
 }
 

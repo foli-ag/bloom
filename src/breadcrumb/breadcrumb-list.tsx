@@ -29,6 +29,6 @@ export function BreadcrumbList(props: BreadcrumbListProps): Element {
 const list = tv({
   base: [
     "group/trail flex min-w-0 flex-wrap items-center",
-    "max-sm:trail-folded:flex-nowrap max-sm:trail-folded:[&>[data-part=item]:nth-last-child(n+3)]:hidden",
+    "max-[360px]:trail-folded:[&>[data-part=item]:not(:last-child)]:hidden max-sm:trail-folded:flex-nowrap max-sm:trail-folded:[&>[data-part=item]:nth-last-child(n+3)]:hidden",
   ],
 })

@@ -1,9 +1,9 @@
-import { Combobox as Seed } from "@foliag/seeds/combobox"
+import { Combobox as Ark } from "#ark/combobox"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { fieldFrame } from "../internal/field.js"
 
-export type ComboboxControlProps = Omit<Seed.ControlProps, "class"> & {
+export type ComboboxControlProps = Omit<Ark.ControlProps, "class"> & {
   class?: string | undefined
 }
 
@@ -14,7 +14,7 @@ export type ComboboxControlProps = Omit<Seed.ControlProps, "class"> & {
  */
 export function ComboboxControl(props: ComboboxControlProps): Element {
   return (
-    <Seed.Control
+    <Ark.Control
       {...omit(props, "class", "onClick")}
       onClick={(event: MouseEvent) => {
         const own = (props as { onClick?: unknown }).onClick

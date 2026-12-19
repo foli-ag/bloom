@@ -1,10 +1,10 @@
-import { Pagination as Seed } from "@foliag/seeds/pagination"
+import { Pagination as Ark } from "#ark/pagination"
 import type { JSX } from "@solidjs/web"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { useCompact } from "./pagination-look.js"
 
-export type PaginationItemProps = Omit<Seed.ItemProps, "class" | "children"> & {
+export type PaginationItemProps = Omit<Ark.ItemProps, "class" | "children"> & {
   /** What it shows, usually the page number. Its name is `translations.itemLabel`. */
   children: JSX.Element
   class?: string | undefined
@@ -13,7 +13,7 @@ export type PaginationItemProps = Omit<Seed.ItemProps, "class" | "children"> & {
 /** A page, a 48px square. The page shown is filled green and marked as current. It is hidden while compact. */
 export function PaginationItem(props: PaginationItemProps): Element {
   const compact = useCompact()
-  return <Seed.Item {...omit(props, "class")} class={item({ compact: compact(), class: props.class })} />
+  return <Ark.Item {...omit(props, "class")} class={item({ compact: compact(), class: props.class })} />
 }
 
 // A phone has no hover, so a page takes its hover look while it is pressed, as fast as it shrinks, as a `Button` does

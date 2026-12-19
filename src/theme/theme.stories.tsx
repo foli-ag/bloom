@@ -51,10 +51,12 @@ export const Rebrand: Story = {
           <Switch checked={branded()} onCheckedChange={(details) => setBranded(details.checked)}>
             Couleurs d'Acme
           </Switch>
-          <div class="flex flex-wrap gap-3">
+          <div class="grid gap-3 min-[440px]:flex min-[440px]:flex-wrap">
             <Button>Enregistrer</Button>
             <Button variant="soft">Brouillon</Button>
-            <Button variant="outline">Annuler</Button>
+            <Button tone="neutral" variant="outline">
+              Annuler
+            </Button>
           </div>
           <Checkbox defaultChecked>
             <Checkbox.Label>Agriculture biologique</Checkbox.Label>

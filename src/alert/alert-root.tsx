@@ -1,6 +1,5 @@
-import { usePresence } from "@foliag/seeds/presence"
 import type { JSX } from "@solidjs/web"
-import { createSignal, omit, Show, type Element } from "solid-js"
+import { createEffect, createSignal, omit, Show, untrack, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import type { StatusTone } from "../internal/icons.jsx"
 import { AlertContext } from "./alert-context.js"
@@ -54,9 +53,26 @@ export type AlertRootProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "class" | 
  */
 export function AlertRoot(props: AlertRootProps): Element {
   const rest = omit(props, "tone", "urgent", "open", "defaultOpen", "onOpenChange", "children", "class")
-  const [own, setOwn] = createSignal(props.defaultOpen ?? true)
+  const [own, setOwn] = createSignal(untrack(() => props.defaultOpen ?? true))
   const open = () => props.open ?? own()
-  const presence = usePresence(() => ({ present: open(), unmountOnExit: true, skipAnimationOnMount: true }))
+  // Keep the live region and its original DOM node until the folding animation has
+  // actually ended. A reopen during the fold reverses the transition in place.
+  const [present, setPresent] = createSignal(untrack(open))
+  createEffect(open, (shown) => {
+    if (shown) setPresent(true)
+    else {
+      // No end event is fired when the app disables animations or hides the page.
+      const frame = requestAnimationFrame(() => {
+        if (
+          !element
+            ?.getAnimations()
+            .some((animation) => "animationName" in animation && animation.animationName === "bloom-collapse-close")
+        )
+          setPresent(false)
+      })
+      return () => cancelAnimationFrame(frame)
+    }
+  })
   let element: HTMLElement | undefined
   const close = () => {
     if (element?.contains(element.ownerDocument.activeElement)) focusPast(element)
@@ -65,16 +81,20 @@ export function AlertRoot(props: AlertRootProps): Element {
   }
   return (
     <AlertContext value={{ tone: () => props.tone ?? "info", close }}>
-      <Show when={!presence().unmounted}>
+      <Show when={open() || present()}>
         <div
           {...rest}
           ref={(node: HTMLElement) => {
             element = node
-            presence().ref(node)
+            const finish = (event: AnimationEvent) => {
+              if (!open() && event.target === node && event.animationName === "bloom-collapse-close") setPresent(false)
+            }
+            node.addEventListener("animationend", finish)
+            node.addEventListener("animationcancel", finish)
           }}
           data-scope="alert"
           data-part="root"
-          data-state={presence().presenceProps["data-state"]}
+          data-state={open() ? undefined : "closed"}
           role={props.urgent ? "alert" : "status"}
           class="presence-collapse"
         >
@@ -113,8 +133,8 @@ const box = tv({
   ],
   variants: {
     tone: {
-      info: "border-info-text bg-info-soft [--alert-ink:var(--color-info-text)]",
-      success: "border-primary-edge bg-primary-soft [--alert-ink:var(--color-primary-text)]",
+      info: "border-transparent bg-info-soft [--alert-ink:var(--color-info-text)]",
+      success: "border-transparent bg-primary-soft [--alert-ink:var(--color-primary-text)]",
       warning: "border-warning-text bg-warning-soft [--alert-ink:var(--color-warning-text)]",
       danger: "border-danger-text bg-danger-soft [--alert-ink:var(--color-danger-text)]",
     },

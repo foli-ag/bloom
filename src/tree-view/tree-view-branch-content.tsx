@@ -1,9 +1,9 @@
-import { TreeView as Seed } from "@foliag/seeds/tree-view"
+import { TreeView as Ark } from "#ark/tree-view"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { disclosureContent } from "../internal/disclosure.js"
 
-export type TreeViewBranchContentProps = Omit<Seed.BranchContentProps, "class"> & {
+export type TreeViewBranchContentProps = Omit<Ark.NodeGroupContentProps, "class"> & {
   class?: string | undefined
 }
 
@@ -13,12 +13,16 @@ export type TreeViewBranchContentProps = Omit<Seed.BranchContentProps, "class"> 
  */
 export function TreeViewBranchContent(props: TreeViewBranchContentProps): Element {
   return (
-    <Seed.Branch.Content {...omit(props, "class", "children")} class={disclosureContent({ class: props.class })}>
+    <Ark.NodeGroupContent
+      role="presentation"
+      {...omit(props, "class", "children")}
+      class={disclosureContent({ class: props.class })}
+    >
       {/* What folds, which clips while it moves, around the rows */}
       <div>
         <div class={rows()}>{props.children}</div>
       </div>
-    </Seed.Branch.Content>
+    </Ark.NodeGroupContent>
   )
 }
 

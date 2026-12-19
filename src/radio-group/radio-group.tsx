@@ -1,4 +1,4 @@
-import { RadioGroup as Seed } from "@foliag/seeds/radio-group"
+import { RadioGroup as Ark } from "#ark/radio-group"
 import type { JSX } from "@solidjs/web"
 import { type Accessor, createContext, createUniqueId, omit, useContext, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
@@ -11,15 +11,15 @@ import {
   choiceWords,
 } from "../internal/choice.js"
 
-type Variant = "row" | "card"
+type Variant = "row" | "compact" | "card"
 
 // The root's look, read by its items. A context and not a class on the root, so a group inside another one's item
 // takes its own look.
 const RootVariant = /* @__PURE__ */ createContext<Accessor<Variant>>(() => "row")
 
-export type RootProps = Omit<Seed.RootProps, "class"> & {
+export type RootProps = Omit<Ark.RootProps, "class"> & {
   /**
-   * How the choices are drawn. `row`, the default: a circle and its words, one row each. `card`: tiles, for choices
+   * How the choices are drawn. `row`, the default: a circle and its words, one row each. `compact`: a short tile with optional leading media. `card`: tiles, for choices
    * that deserve more than a line, with a mark or a picture, a title and a sentence each. Tiles sit side by side in a
    * grid that becomes one column on a phone, unless `orientation="vertical"` stacks them.
    */
@@ -52,7 +52,7 @@ export function Root(props: RootProps): Element {
   const variant = () => props.variant ?? "row"
   return (
     <RootVariant value={variant}>
-      <Seed.Root
+      <Ark.Root
         {...omit(props, "class", "variant", "orientation")}
         // Tiles go side by side unless the app stacks them
         orientation={props.orientation ?? (variant() === "card" ? "horizontal" : undefined)}
@@ -62,17 +62,17 @@ export function Root(props: RootProps): Element {
   )
 }
 
-export type LabelProps = Omit<Seed.LabelProps, "class" | "children"> & {
+export type LabelProps = Omit<Ark.LabelProps, "class" | "children"> & {
   /** What the farmer is choosing. It is the group's accessible name, so there is no default. */
   children: JSX.Element
   class?: string | undefined
 }
 
 export function Label(props: LabelProps): Element {
-  return <Seed.Label {...omit(props, "class")} class={label({ class: props.class })} />
+  return <Ark.Label {...omit(props, "class")} class={label({ class: props.class })} />
 }
 
-export type ItemProps = Omit<Seed.ItemProps, "class" | "children"> & {
+export type ItemProps = Omit<Ark.ItemProps, "class" | "children"> & {
   /**
    * The choice's words, which are its accessible name: plain words, or an `Item.Text` with an `Item.Description` under
    * it, and in a tile an `Item.Media` above them. With a description, put the title in `Item.Text`, so the choice is
@@ -92,20 +92,22 @@ function ItemRoot(props: ItemProps): Element {
   const variant = useContext(RootVariant)
   const descriptionId = createUniqueId()
   return (
-    <Seed.Item
+    <Ark.Item
       {...rest}
-      class={variant() === "card" ? choiceTile({ class: props.class }) : choiceRow({ class: props.class })}
+      class={
+        variant() !== "row" ? choiceTile({ variant: variant(), class: props.class }) : choiceRow({ class: props.class })
+      }
     >
-      <Seed.Item.Control class={control({ variant: variant() })} />
+      <Ark.ItemControl class={control({ variant: variant() })} />
       <ChoiceDescriptionId value={descriptionId}>
         <span class={choiceWords({ variant: variant() })}>{props.children}</span>
       </ChoiceDescriptionId>
-      <Seed.Item.HiddenInput aria-describedby={descriptionId} />
-    </Seed.Item>
+      <Ark.ItemHiddenInput aria-describedby={descriptionId} />
+    </Ark.Item>
   )
 }
 
-export type ItemTextProps = Omit<Seed.ItemTextProps, "class" | "children"> & {
+export type ItemTextProps = Omit<Ark.ItemTextProps, "class" | "children"> & {
   /** The choice's title. It is the radio's accessible name. */
   children: JSX.Element
   class?: string | undefined
@@ -113,7 +115,7 @@ export type ItemTextProps = Omit<Seed.ItemTextProps, "class" | "children"> & {
 
 /** The title of a choice that has a description under it. The radio is named by it alone. */
 function ItemText(props: ItemTextProps): Element {
-  return <Seed.Item.Text {...omit(props, "class")} class={props.class} />
+  return <Ark.ItemText {...omit(props, "class")} class={props.class} />
 }
 
 export type ItemDescriptionProps = JSX.HTMLAttributes<HTMLSpanElement> & {
@@ -168,6 +170,7 @@ const root = tv({
   variants: {
     variant: {
       row: "flex data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:flex-wrap data-[orientation=horizontal]:gap-x-6 data-[orientation=vertical]:flex-col",
+      compact: "grid gap-2",
       card: "grid gap-3 data-[orientation=horizontal]:grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))]",
     },
   },
@@ -199,6 +202,7 @@ const control = tv({
     variant: {
       row: ["focus-ring data-invalid:[--color-focus:var(--color-danger-text)]"],
       card: "col-start-2 row-start-1",
+      compact: "col-start-2 row-start-1 self-center",
     },
   },
 })

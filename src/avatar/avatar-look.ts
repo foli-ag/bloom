@@ -45,7 +45,7 @@ export const avatarTile = tv({
 })
 
 /**
- * An entry of an `AvatarGroup`: it tucks under the one before it by a quarter of its width (`--avatar-overlap`), and
+ * An entry of an `AvatarGroup`: it tucks under the one before it by up to a quarter of its width (`--avatar-overlap`), and
  * sits under it too, so the first face shows whole and each next one peeks out from behind. The order of the list is
  * the order on screen, and a screen reader reads it from the first. Where `sibling-index()` is not known, the later
  * avatars sit on top instead, still apart by their ring.

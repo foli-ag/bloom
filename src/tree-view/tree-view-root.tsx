@@ -1,10 +1,10 @@
-import { TreeView as Seed, type TreeNode } from "@foliag/seeds/tree-view"
+import { TreeView as Ark, type TreeNode } from "#ark/tree-view"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { translations } from "./use-tree-view.js"
 
 export type TreeViewRootProps<T extends TreeNode = TreeNode> = Omit<
-  Seed.RootProps<T>,
+  Ark.RootProps<T>,
   "as" | "class" | "translations"
 > & {
   /** Merged after the component's own classes, and wins over them */
@@ -42,8 +42,8 @@ export type TreeViewRootProps<T extends TreeNode = TreeNode> = Omit<
  */
 export function TreeViewRoot<T extends TreeNode = TreeNode>(props: TreeViewRootProps<T>): Element {
   return (
-    <Seed.Root<T>
-      {...(omit(props, "class") as Seed.RootProps<T>)}
+    <Ark.Root<T>
+      {...(omit(props, "class") as Ark.RootProps<T>)}
       translations={translations}
       class={root({ class: props.class })}
     />

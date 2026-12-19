@@ -1,9 +1,9 @@
-import { Select as Seed } from "@foliag/seeds/select"
+import { Select as Ark } from "#ark/select"
 import { omit, type Element } from "solid-js"
 import { useListLoading } from "../internal/list-loading.jsx"
 import { panelList } from "../internal/overlay.js"
 
-export type SelectContentProps = Omit<Seed.ContentProps, "class"> & {
+export type SelectContentProps = Omit<Ark.ContentProps, "class"> & {
   class?: string | undefined
 }
 
@@ -14,10 +14,12 @@ export type SelectContentProps = Omit<Seed.ContentProps, "class"> & {
 export function SelectContent(props: SelectContentProps): Element {
   const loading = useListLoading()
   return (
-    <Seed.Content
-      {...omit(props, "class")}
+    <Ark.Content
+      {...omit(props, "class", "children")}
       aria-busy={loading() ? "true" : undefined}
       class={panelList({ class: props.class })}
-    />
+    >
+      <Ark.List aria-busy={loading() ? "true" : undefined}>{props.children}</Ark.List>
+    </Ark.Content>
   )
 }

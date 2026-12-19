@@ -1,11 +1,20 @@
-import type { ValidComponent } from "@foliag/seeds/polymorphic"
-import { Steps as Seed, useStepsContext, useStepsItemContext } from "@foliag/seeds/steps"
+import { part, type ArkProps, type ValidComponent } from "../internal/polymorphic.js"
+import { COMPLETE } from "@zag-js/steps"
+import { Steps as Ark, useStepsContext, useStepsItemContext } from "#ark/steps"
 import type { JSX } from "@solidjs/web"
-import { createMemo, omit, type Element } from "solid-js"
+import { createMemo, omit, untrack, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { Mark, tick } from "../internal/icons.jsx"
 
-export type RootProps = Omit<Seed.RootProps, "class"> & {
+export type RootProps = Omit<Ark.RootProps, "class" | "items"> & {
+  count: number
+  step?: number
+  defaultStep?: number
+  onStepChange?: (details: { step: number }) => void
+  onStepComplete?: () => void
+  isStepValid?: (index: number) => boolean
+  isStepSkippable?: (index: number) => boolean
+  onStepInvalid?: (details: { step: number; action: "next" | "set"; targetStep?: number }) => void
   /** Merged after the component's own classes, and wins over them */
   class?: string | undefined
 }
@@ -34,19 +43,64 @@ export type RootProps = Omit<Seed.RootProps, "class"> & {
  * </Steps.Root>
  */
 export function Root(props: RootProps): Element {
-  return <Seed.Root {...omit(props, "class")} class={root({ class: props.class })} />
+  const key = (step: number) => (step === props.count ? COMPLETE : String(step))
+  const initialStep = untrack(() => props.defaultStep ?? 0)
+  const items = createMemo(() =>
+    Array.from({ length: props.count }, (_, i) => ({
+      value: String(i),
+      completed: i < (props.step ?? initialStep),
+      hidden: props.isStepSkippable?.(i) ?? false,
+      invalid: props.isStepValid?.(i) === false,
+    })),
+  )
+  return (
+    <Ark.Root
+      {...omit(
+        props,
+        "count",
+        "step",
+        "defaultStep",
+        "onStepChange",
+        "onStepComplete",
+        "isStepValid",
+        "isStepSkippable",
+        "onStepInvalid",
+        "class",
+      )}
+      items={items()}
+      value={props.step === undefined ? props.value : key(props.step)}
+      defaultValue={props.defaultStep === undefined ? props.defaultValue : key(props.defaultStep)}
+      onComplete={(details) => {
+        props.onComplete?.(details)
+        props.onStepComplete?.()
+      }}
+      onNavigationBlocked={(details) => {
+        props.onNavigationBlocked?.(details)
+        if (details.reason !== "invalid") return
+        const step = Number(details.value)
+        const targetStep = details.targetValue === COMPLETE ? props.count : Number(details.targetValue)
+        props.onStepInvalid?.(targetStep === step + 1 ? { step, action: "next" } : { step, action: "set", targetStep })
+      }}
+      onValueChange={(details) => {
+        props.onValueChange?.(details)
+        props.onStepChange?.({ step: details.value === COMPLETE ? props.count : Number(details.value) })
+      }}
+      class={root({ class: props.class })}
+    />
+  )
 }
 
-export type ListProps = Omit<Seed.ListProps, "class"> & {
+export type ListProps = Omit<Ark.ListProps, "class"> & {
   class?: string | undefined
 }
 
 /** Holds the steps, in order */
 export function List(props: ListProps): Element {
-  return <Seed.List {...omit(props, "class")} class={list({ class: props.class })} />
+  return <Ark.List {...omit(props, "class")} class={list({ class: props.class })} />
 }
 
-export type ItemProps = Omit<Seed.ItemProps, "class" | "children"> & {
+export type ItemProps = Omit<Ark.ItemProps, "value" | "class" | "children"> & {
+  index: number
   /** The step's name, such as "Parcelle". It is the name of its button, so it is required. */
   children: JSX.Element
   class?: string | undefined
@@ -58,21 +112,22 @@ export type ItemProps = Omit<Seed.ItemProps, "class" | "children"> & {
  */
 export function Item(props: ItemProps): Element {
   return (
-    <Seed.Item
-      {...omit(props, "class", "children")}
+    <Ark.Item
+      {...omit(props, "class", "children", "index")}
+      value={String(props.index)}
       class={item({ class: props.class })}
       // Zag marks the current step's wrapper, inside the tab list, where only tabs may be. Its tab says it is the
       // current one, as selected.
       aria-current={false}
     >
-      <Seed.Item.Trigger class={trigger()}>
-        <Seed.Indicator as="span" class={indicator()}>
+      <Ark.Trigger class={trigger()}>
+        <Ark.Indicator class={indicator()}>
           <StepMark />
-        </Seed.Indicator>
+        </Ark.Indicator>
         <span class="min-w-0">{props.children}</span>
-      </Seed.Item.Trigger>
-      <Seed.Separator class={separator()} />
-    </Seed.Item>
+      </Ark.Trigger>
+      <Ark.Separator class={separator()} />
+    </Ark.Item>
   )
 }
 
@@ -95,9 +150,7 @@ function StepMark(): Element {
   )
 }
 
-export type ContentProps = Omit<Seed.ContentProps, "class"> & {
-  class?: string | undefined
-}
+export type ContentProps = Omit<Ark.ContentProps, "value" | "class"> & { index: number; class?: string | undefined }
 
 /**
  * What the step at `index` asks for, shown while it is current. It fades in as the farmer moves to it, drifting in from
@@ -105,17 +158,24 @@ export type ContentProps = Omit<Seed.ContentProps, "class"> & {
  */
 export function Content(props: ContentProps): Element {
   const from = useArrival()
-  return <Seed.Content {...omit(props, "class")} data-from={from()} class={content({ class: props.class })} />
+  return (
+    <Ark.Content
+      {...omit(props, "class", "index")}
+      value={String(props.index)}
+      data-from={from()}
+      class={content({ class: props.class })}
+    />
+  )
 }
 
-export type CompletedContentProps = Omit<Seed.CompletedContentProps, "class"> & {
+export type CompletedContentProps = Omit<Ark.CompletedContentProps, "class"> & {
   class?: string | undefined
 }
 
 /** Shown once the last step is done, such as a confirmation. It comes in as the next step would. */
 export function CompletedContent(props: CompletedContentProps): Element {
   const from = useArrival()
-  return <Seed.CompletedContent {...omit(props, "class")} data-from={from()} class={content({ class: props.class })} />
+  return <Ark.CompletedContent {...omit(props, "class")} data-from={from()} class={content({ class: props.class })} />
 }
 
 /**
@@ -125,22 +185,22 @@ export function CompletedContent(props: CompletedContentProps): Element {
 function useArrival(): () => "before" | "after" | undefined {
   const api = useStepsContext()
   const move = createMemo<{ step: number; from?: "before" | "after" }>((last) => {
-    const step = api().value
+    const step = api().value === COMPLETE ? api().count : api().index
     if (last === undefined || step === last.step) return last ?? { step }
     return { step, from: step > last.step ? "before" : "after" }
   })
   return () => move().from
 }
 
-export type NextProps<As extends ValidComponent = "button"> = Seed.Trigger.NextProps<As>
+export type NextProps<As extends ValidComponent = "button"> = ArkProps<As, Ark.NextTriggerProps>
 
 /** Goes to the next step, or past the last one to the completed content. It is disabled once there. */
-export const Next: typeof Seed.Trigger.Next = Seed.Trigger.Next
+export const Next = /* @__PURE__ */ part(Ark.NextTrigger)
 
-export type PrevProps<As extends ValidComponent = "button"> = Seed.Trigger.PrevProps<As>
+export type PrevProps<As extends ValidComponent = "button"> = ArkProps<As, Ark.PrevTriggerProps>
 
 /** Goes back a step. It is disabled on the first one. */
-export const Prev: typeof Seed.Trigger.Prev = Seed.Trigger.Prev
+export const Prev = /* @__PURE__ */ part(Ark.PrevTrigger)
 
 const root = tv({ base: "grid gap-6" })
 

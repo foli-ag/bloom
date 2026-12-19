@@ -1,4 +1,4 @@
-import { PasswordInput as Seed } from "@foliag/seeds/password-input"
+import { PasswordInput as Ark } from "#ark/password-input"
 
 export {
   PasswordInputControl as Control,
@@ -15,9 +15,9 @@ export {
   PasswordInputRootProvider as RootProvider,
   type PasswordInputRootProviderProps as RootProviderProps,
 } from "./password-input-root-provider.jsx"
-export type ContextProps = Seed.ContextProps
-export type VisibilityChangeDetails = Seed.VisibilityChangeDetails
+export type ContextProps = Ark.ContextProps
+export type VisibilityChangeDetails = Ark.VisibilityChangeDetails
 
-// Seeds' own, with no look. The button renders as a `Button`.
-export const Trigger: typeof Seed.Trigger = Seed.Trigger
-export const Context: typeof Seed.Context = Seed.Context
+// Ark's own, with no look. The button renders as a `Button`.
+export * as Trigger from "./password-input-trigger.js"
+export const Context: typeof Ark.Context = Ark.Context

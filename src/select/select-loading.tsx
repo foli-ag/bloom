@@ -12,7 +12,7 @@ export interface SelectLoadingProps {
 
 /**
  * Rows of skeleton bars where the options will be, shown while the `Root` is `loading`, in the `Positioner` after the
- * `Content`. A part seeds does not have, and a part rather than a look of the list, because its words, said to a screen
+ * `Content`. A part Ark does not have, and a part rather than a look of the list, because its words, said to a screen
  * reader as the list opens on nothing yet, are the app's, and a listbox may hold only options.
  */
 export function SelectLoading(props: SelectLoadingProps): Element {

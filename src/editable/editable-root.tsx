@@ -1,12 +1,9 @@
-import { Editable as Seed } from "@foliag/seeds/editable"
-import { omit, type Element } from "solid-js"
-import { fieldRoot } from "../internal/field.js"
-import { translations } from "./use-editable.js"
+import type { Element } from "solid-js"
+import { omit } from "solid-js"
+import { useEditable, type UseEditableProps } from "./use-editable.js"
+import { EditableRootProvider, type EditableRootProviderProps } from "./editable-root-provider.jsx"
 
-export type EditableRootProps = Omit<Seed.RootProps, "class" | "translations"> & {
-  /** Merged after the component's own classes, and wins over them */
-  class?: string | undefined
-}
+export type EditableRootProps = UseEditableProps & Omit<EditableRootProviderProps, "value" | keyof UseEditableProps>
 
 /**
  * A value read as text that the farmer changes in place, such as the name of a parcel. A press on the words, or on the
@@ -33,5 +30,30 @@ export type EditableRootProps = Omit<Seed.RootProps, "class" | "translations"> &
  * </Editable.Root>
  */
 export function EditableRoot(props: EditableRootProps): Element {
-  return <Seed.Root {...omit(props, "class")} translations={translations} class={fieldRoot({ class: props.class })} />
+  const api = useEditable(props)
+  const rest = omit(
+    props,
+    "value",
+    "defaultValue",
+    "edit",
+    "defaultEdit",
+    "activationMode",
+    "submitMode",
+    "ids",
+    "finalFocusEl",
+    "onEditChange",
+    "onValueChange",
+    "onValueCommit",
+    "onValueRevert",
+    "name",
+    "form",
+    "placeholder",
+    "maxLength",
+    "readOnly",
+    "disabled",
+    "required",
+    "invalid",
+    "aria-label",
+  )
+  return <EditableRootProvider {...rest} value={api} />
 }

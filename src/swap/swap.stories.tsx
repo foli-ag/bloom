@@ -5,13 +5,13 @@ import { Button } from "../button/index.js"
 import { settled } from "../foundations/settled.js"
 import { Swap } from "./index.js"
 
-function SaveButton(props: { saved?: boolean }) {
+function SaveButton(props: { saved?: boolean; confirmation?: string }) {
   const [saved, setSaved] = createSignal(untrack(() => props.saved) ?? false)
   return (
     <Button variant={saved() ? "soft" : "solid"} onClick={() => setSaved(!saved())}>
       <Swap.Root swap={saved()}>
         <Swap.Indicator type="off">Enregistrer l'intervention</Swap.Indicator>
-        <Swap.Indicator type="on">Intervention enregistrée</Swap.Indicator>
+        <Swap.Indicator type="on">{props.confirmation ?? "Intervention enregistrée"}</Swap.Indicator>
       </Swap.Root>
     </Button>
   )
@@ -20,7 +20,7 @@ function SaveButton(props: { saved?: boolean }) {
 /** The "off" and the "on" indicator */
 function indicators(canvasElement: HTMLElement) {
   return (["off", "on"] as const).map(
-    (type) => canvasElement.querySelector<HTMLElement>(`[data-part=indicator][data-type=${type}]`)!,
+    (type) => canvasElement.querySelector<HTMLElement>(`[data-swap-indicator][data-type=${type}]`)!,
   )
 }
 
@@ -42,6 +42,26 @@ type Story = StoryObj<typeof meta>
  * ones fade out, and the button keeps its width. The swap follows the button, so the Controls panel has nothing to set.
  */
 export const Playground: Story = {}
+
+export const TestLongConfirmation: Story = {
+  name: "Test: Long confirmation on a narrow phone",
+  render: () => (
+    <div class="grid w-72">
+      <SaveButton confirmation="Intervention enregistrée sur ce téléphone, en attente de synchronisation" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole("button")
+    await document.fonts.ready
+    const box = button.getBoundingClientRect()
+    await userEvent.click(button)
+    await settled()
+    expect(button).toHaveAccessibleName("Intervention enregistrée sur ce téléphone, en attente de synchronisation")
+    expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth)
+    expect(button.getBoundingClientRect().height).toBeCloseTo(box.height, 0)
+    expect(button.getBoundingClientRect().width).toBeCloseTo(box.width, 0)
+  },
+}
 
 /**
  * The button's words change once the intervention is saved. The new words pop in where the old ones fade out, and the
@@ -116,7 +136,7 @@ export const TestWithReducedMotion: Story = {
   globals: { motion: "reduced" },
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole("button"))
-    const on = canvasElement.querySelector<HTMLElement>("[data-part=indicator][data-type=on]")!
+    const on = canvasElement.querySelector<HTMLElement>("[data-swap-indicator][data-type=on]")!
     await waitFor(() => expect(on).toHaveAttribute("data-state", "open"))
     await new Promise(requestAnimationFrame)
     expect(getComputedStyle(on).scale).toBe("1")

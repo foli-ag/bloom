@@ -1,9 +1,9 @@
-import { Select as Seed } from "@foliag/seeds/select"
+import { Select as Ark } from "#ark/select"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { fieldFrame } from "../internal/field.js"
 
-export type SelectControlProps = Omit<Seed.ControlProps, "class"> & {
+export type SelectControlProps = Omit<Ark.ControlProps, "class"> & {
   class?: string | undefined
 }
 
@@ -13,7 +13,7 @@ export type SelectControlProps = Omit<Seed.ControlProps, "class"> & {
  * list, and only a chip's cross takes a choice out. The field is 48px tall with one line, and grows a line at a time.
  */
 export function SelectControl(props: SelectControlProps): Element {
-  return <Seed.Control {...omit(props, "class")} class={fieldFrame({ class: [control(), props.class] })} />
+  return <Ark.Control {...omit(props, "class")} class={fieldFrame({ class: [control(), props.class] })} />
 }
 
 // Room at the end for the chevron, which the trigger draws there

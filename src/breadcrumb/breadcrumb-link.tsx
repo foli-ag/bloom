@@ -1,4 +1,4 @@
-import { Polymorphic, type PolymorphicProps, type ValidComponent } from "@foliag/seeds/polymorphic"
+import { Polymorphic, type PolymorphicProps, type ValidComponent } from "../internal/polymorphic.js"
 import type { JSX } from "@solidjs/web"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
@@ -41,6 +41,6 @@ const link = tv({
     "text-primary-text underline decoration-2 underline-offset-4",
     "[&[href]]:pressable [&[href]]:motion-press hover:[&[href]]:bg-primary-soft pressing:[&[href]]:bg-primary-soft",
     "focus-ring",
-    "aria-[current=page]:text-ink aria-[current=page]:no-underline",
+    "aria-[current=page]:text-ink aria-[current=page]:no-underline aria-[current=page]:max-w-full aria-[current=page]:whitespace-normal aria-[current=page]:wrap-anywhere",
   ],
 })

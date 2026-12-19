@@ -1,8 +1,8 @@
-import { Splitter as Seed } from "@foliag/seeds/splitter"
+import { Splitter as Ark } from "#ark/splitter"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 
-export type SplitterResizeTriggerProps = Omit<Seed.ResizeTriggerProps, "class" | "aria-label"> & {
+export type SplitterResizeTriggerProps = Omit<Ark.ResizeTriggerProps, "class" | "aria-label"> & {
   /**
    * What the split sets, such as "Largeur de la carte". A separator takes no name from what it holds, so it is
    * required.
@@ -16,7 +16,7 @@ export type SplitterResizeTriggerProps = Omit<Seed.ResizeTriggerProps, "class" |
  * so a finger or a shaky pointer finds it. It darkens under the pointer and while dragged.
  */
 export function SplitterResizeTrigger(props: SplitterResizeTriggerProps): Element {
-  return <Seed.ResizeTrigger {...omit(props, "class")} class={trigger({ class: props.class })} />
+  return <Ark.ResizeTrigger {...omit(props, "class")} class={trigger({ class: props.class })} />
 }
 
 const trigger = tv({

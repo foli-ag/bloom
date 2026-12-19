@@ -1,9 +1,9 @@
-import { Clipboard as Seed } from "@foliag/seeds/clipboard"
+import { Clipboard as Ark } from "#ark/clipboard"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { fieldBox } from "../internal/field.js"
 
-export type ClipboardInputProps = Omit<Seed.InputProps, "class"> & {
+export type ClipboardInputProps = Omit<Ark.InputProps, "class"> & {
   class?: string | undefined
 }
 
@@ -12,7 +12,7 @@ export type ClipboardInputProps = Omit<Seed.InputProps, "class"> & {
  * page's own ground, as nothing can be typed into it.
  */
 export function ClipboardInput(props: ClipboardInputProps): Element {
-  return <Seed.Input {...omit(props, "class")} class={fieldBox({ class: [input(), props.class] })} />
+  return <Ark.Input {...omit(props, "class")} class={fieldBox({ class: [input(), props.class] })} />
 }
 
 const input = tv({ base: "min-w-0 truncate bg-surface px-4 py-2 hover:border-strong" })

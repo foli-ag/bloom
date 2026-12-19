@@ -1,9 +1,9 @@
-import { Select as Seed } from "@foliag/seeds/select"
+import { Select as Ark } from "#ark/select"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { fieldBox } from "../internal/field.js"
 
-export type SelectTriggerProps = Omit<Seed.TriggerProps, "class"> & {
+export type SelectTriggerProps = Omit<Ark.TriggerProps, "class"> & {
   class?: string | undefined
 }
 
@@ -15,14 +15,14 @@ export type SelectTriggerProps = Omit<Seed.TriggerProps, "class"> & {
  * along the field's edge.
  */
 export function SelectTrigger(props: SelectTriggerProps): Element {
-  return <Seed.Trigger {...omit(props, "class")} class={fieldBox({ class: [trigger(), props.class] })} />
+  return <Ark.Trigger {...omit(props, "class")} class={fieldBox({ class: [trigger(), props.class] })} />
 }
 
 const trigger = tv({
   base: [
     "flex pressable items-center justify-between gap-3 px-4 py-2 text-start data-placeholder-shown:text-muted",
-    "[[data-part=control]>&]:absolute [[data-part=control]>&]:inset-0 [[data-part=control]>&]:min-h-0",
-    "[[data-part=control]>&]:rounded-[calc(var(--radius-control)-2px)] [[data-part=control]>&]:border-0",
-    "[[data-part=control]>&]:bg-transparent [[data-part=control]>&]:shadow-none",
+    "[[data-select-control]>&]:absolute [[data-select-control]>&]:inset-0 [[data-select-control]>&]:min-h-0",
+    "[[data-select-control]>&]:rounded-[calc(var(--radius-control)-2px)] [[data-select-control]>&]:border-0",
+    "[[data-select-control]>&]:bg-transparent [[data-select-control]>&]:shadow-none",
   ],
 })

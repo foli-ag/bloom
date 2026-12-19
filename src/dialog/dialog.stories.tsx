@@ -69,12 +69,10 @@ type Story = StoryObj<typeof meta>
  * A question that interrupts, as a card in the middle of the screen from 640px. Its props are in the Controls panel.
  */
 export const Playground: Story = {
-  args: { role: "alertdialog", modal: true, closeOnEscape: true, restoreFocus: true },
+  args: { role: "alertdialog", modal: true },
   argTypes: {
     role: { control: "inline-radio", options: ["dialog", "alertdialog"] },
     modal: { control: "boolean" },
-    closeOnEscape: { control: "boolean" },
-    restoreFocus: { control: "boolean" },
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
     phone: { control: "inline-radio", options: ["sheet", "full-screen"] },
   },
@@ -113,7 +111,7 @@ export const TestAsAnAlertDialog: Story = {
     await userEvent.keyboard("{Escape}")
     await waitFor(() => expect(page.queryByRole("alertdialog")).toBeNull())
     await waitFor(() => expect(trigger).toHaveFocus())
-    expect(args.onOpenChange).toHaveBeenLastCalledWith({ open: false })
+    expect(args.onOpenChange).toHaveBeenLastCalledWith(expect.objectContaining({ open: false }))
 
     await userEvent.click(trigger)
     await userEvent.click(await page.findByRole("button", { name: "Supprimer" }))
@@ -150,7 +148,7 @@ export const TestOnAPhone: Story = {
   },
 }
 
-const grabber = () => document.querySelector<HTMLElement>('[data-scope="drawer"][data-part="grabber"]')
+const grabber = () => document.querySelector<HTMLElement>("[data-drawer-grabber]")
 
 /**
  * On a phone the sheet has the drawer's grabber. Swiped down a little it settles back, swiped far enough it goes on
@@ -180,7 +178,7 @@ export const TestSwipedAwayOnAPhone: Story = {
     expect(tops[0]).toBeGreaterThan(top + 100)
     expect(tops).toEqual([...tops].sort((a, b) => a - b))
     await waitFor(() => expect(page.queryByRole("alertdialog")).toBeNull())
-    expect(args.onOpenChange).toHaveBeenLastCalledWith({ open: false })
+    expect(args.onOpenChange).toHaveBeenLastCalledWith(expect.objectContaining({ open: false }))
   },
 }
 
@@ -450,7 +448,7 @@ export const TestFullScreenOnAPhone: Story = {
 
     await userEvent.keyboard("{Escape}")
     await waitFor(() => expect(page.queryByRole("dialog")).toBeNull())
-    expect(args.onOpenChange).toHaveBeenLastCalledWith({ open: false })
+    expect(args.onOpenChange).toHaveBeenLastCalledWith(expect.objectContaining({ open: false }))
   },
 }
 

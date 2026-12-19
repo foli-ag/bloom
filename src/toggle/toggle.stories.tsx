@@ -108,7 +108,7 @@ export const TestWithAMarkWhileNotPressed: Story = {
     const canvas = within(canvasElement)
     await document.fonts.ready
     const toggle = canvas.getByRole("button", { name: "Parcelles irriguées" })
-    const mark = canvasElement.querySelector("[data-part=indicator]")!
+    const mark = canvasElement.querySelector("[data-toggle-indicator]")!
     const words = document.createRange()
     words.selectNodeContents(canvas.getByText("Parcelles irriguées").lastChild!)
     // From the toggle's edges to the mark on one side and to the words on the other

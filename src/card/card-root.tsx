@@ -1,4 +1,4 @@
-import { Polymorphic, type PolymorphicProps, type ValidComponent } from "@foliag/seeds/polymorphic"
+import { Polymorphic, type PolymorphicProps, type ValidComponent } from "../internal/polymorphic.js"
 import type { JSX } from "@solidjs/web"
 import { createSignal, createUniqueId, omit, onSettled, untrack, type Element } from "solid-js"
 import { tv, type VariantProps } from "../internal/variants.js"
@@ -89,6 +89,8 @@ export function CardRoot<As extends ValidComponent = "div">(props: CardRootProps
 const root = tv({
   base: [
     "relative flex min-w-0 flex-col gap-4 p-5 text-start text-base font-medium tracking-body",
+    "[&:is(a[href],button)_[data-part=title]]:underline [&:is(a[href],button)_[data-part=title]]:decoration-primary-edge",
+    "[&:is(a[href],button)_[data-part=title]]:underline-offset-4",
     "[&:is(a[href],button)]:pressable [&:is(a[href],button)]:motion-press [&:is(a[href],button)]:focus-ring",
     "[&:is(a[href],button)]:pressing:scale-[calc(1-(1-var(--press-scale))/2)]",
     "[&:is(a[href],button)]:hover:border-ink [&:is(a[href],button)]:pressing:border-ink",

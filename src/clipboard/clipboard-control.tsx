@@ -1,14 +1,14 @@
-import { Clipboard as Seed } from "@foliag/seeds/clipboard"
+import { Clipboard as Ark } from "#ark/clipboard"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 
-export type ClipboardControlProps = Omit<Seed.ControlProps, "class"> & {
+export type ClipboardControlProps = Omit<Ark.ControlProps, "class"> & {
   class?: string | undefined
 }
 
 /** A row holding the value and the button. Under 360px the button drops below at full width. */
 export function ClipboardControl(props: ClipboardControlProps): Element {
-  return <Seed.Control {...omit(props, "class")} class={control({ class: props.class })} />
+  return <Ark.Control {...omit(props, "class")} class={control({ class: props.class })} />
 }
 
 const control = tv({

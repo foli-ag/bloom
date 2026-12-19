@@ -1,8 +1,8 @@
-import { Carousel as Seed, useCarouselContext } from "@foliag/seeds/carousel"
+import { Carousel as Ark, useCarouselContext } from "#ark/carousel"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 
-export type CarouselIndicatorProps = Omit<Seed.IndicatorProps, "class" | "children"> & {
+export type CarouselIndicatorProps = Omit<Ark.IndicatorProps, "class" | "children"> & {
   class?: string | undefined
 }
 
@@ -13,7 +13,7 @@ export type CarouselIndicatorProps = Omit<Seed.IndicatorProps, "class" | "childr
 export function CarouselIndicator(props: CarouselIndicatorProps): Element {
   const api = useCarouselContext()
   return (
-    <Seed.Indicator
+    <Ark.Indicator
       {...omit(props, "class")}
       aria-current={api().page === props.index ? "true" : undefined}
       class={indicator({ class: props.class })}

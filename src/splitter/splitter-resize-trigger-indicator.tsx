@@ -1,14 +1,14 @@
-import { Splitter as Seed } from "@foliag/seeds/splitter"
+import { Splitter as Ark } from "#ark/splitter"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 
-export type SplitterResizeTriggerIndicatorProps = Omit<Seed.ResizeTriggerIndicatorProps, "class" | "children"> & {
+export type SplitterResizeTriggerIndicatorProps = Omit<Ark.ResizeTriggerIndicatorProps, "class" | "children"> & {
   class?: string | undefined
 }
 
 /** The grip on the bar, a pill with the edge color that reaches 3:1, turning green while dragged */
 export function SplitterResizeTriggerIndicator(props: SplitterResizeTriggerIndicatorProps): Element {
-  return <Seed.ResizeTrigger.Indicator {...omit(props, "class")} class={indicator({ class: props.class })} />
+  return <Ark.ResizeTriggerIndicator {...omit(props, "class")} class={indicator({ class: props.class })} />
 }
 
 const indicator = tv({

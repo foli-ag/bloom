@@ -1,5 +1,5 @@
-import { Clipboard as Seed } from "@foliag/seeds/clipboard"
-import type { ValidComponent } from "@foliag/seeds/polymorphic"
+import { Clipboard as Ark } from "#ark/clipboard"
+import { part, type ArkProps, type ValidComponent } from "../internal/polymorphic.js"
 
 export { ClipboardControl as Control, type ClipboardControlProps as ControlProps } from "./clipboard-control.jsx"
 export {
@@ -17,11 +17,11 @@ export {
   ClipboardValueText as ValueText,
   type ClipboardValueTextProps as ValueTextProps,
 } from "./clipboard-value-text.jsx"
-export type ContextProps = Seed.ContextProps
-export type TriggerProps<As extends ValidComponent = "button"> = Seed.TriggerProps<As>
-export type CopyStatusDetails = Seed.CopyStatusDetails
-export type ValueChangeDetails = Seed.ValueChangeDetails
+export type ContextProps = Ark.ContextProps
+export type TriggerProps<As extends ValidComponent = "button"> = ArkProps<As, Ark.TriggerProps>
+export type CopyStatusDetails = Ark.CopyStatusDetails
+export type ValueChangeDetails = Ark.ValueChangeDetails
 
-// Seeds' own, with no look. The trigger renders as a `Button`.
-export const Trigger: typeof Seed.Trigger = Seed.Trigger
-export const Context: typeof Seed.Context = Seed.Context
+// Ark's own, with no look. The trigger renders as a `Button`.
+export const Trigger = /* @__PURE__ */ part(Ark.Trigger)
+export const Context: typeof Ark.Context = Ark.Context

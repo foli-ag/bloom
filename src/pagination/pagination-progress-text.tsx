@@ -1,4 +1,4 @@
-import { usePaginationContext } from "@foliag/seeds/pagination"
+import { usePaginationContext } from "#ark/pagination"
 import type { JSX } from "@solidjs/web"
 import { createEffect, createSignal, For, untrack, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
@@ -17,7 +17,7 @@ export interface PaginationProgressTextProps {
 }
 
 /**
- * Where the farmer is among the pages, "3 / 12", between the triggers of a compact pagination, a part seeds does not
+ * Where the farmer is among the pages, "3 / 12", between the triggers of a compact pagination, a part Ark does not
  * have. A screen reader hears it when it changes, as the triggers do not say where they led.
  *
  * As the page changes, the old position rolls out and the new one rolls in, a few pixels the way the farmer went: up
@@ -88,7 +88,7 @@ export function PaginationProgressText(props: PaginationProgressTextProps): Elem
 // new one comes from, half the enter distance, below for the next page and above for the one before.
 const text = tv({
   base: [
-    "inline-grid min-w-0 place-items-center text-center text-base font-semibold tracking-body text-ink tabular-nums",
+    "inline-grid min-w-0 place-items-center text-center text-base font-semibold tracking-body text-ink tabular-nums whitespace-nowrap",
     "[--roll:calc(var(--enter-distance)*0.5)] data-[direction=previous]:[--roll:calc(var(--enter-distance)*-0.5)]",
   ],
   variants: {

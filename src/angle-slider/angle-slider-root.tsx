@@ -1,8 +1,8 @@
-import { AngleSlider as Seed } from "@foliag/seeds/angle-slider"
+import { AngleSlider as Ark } from "#ark/angle-slider"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 
-export type AngleSliderRootProps = Omit<Seed.RootProps, "class"> & {
+export type AngleSliderRootProps = Omit<Ark.RootProps, "class"> & {
   /** Merged after the component's own classes, and wins over them */
   class?: string | undefined
 }
@@ -29,7 +29,7 @@ export type AngleSliderRootProps = Omit<Seed.RootProps, "class"> & {
  * </AngleSlider.Root>
  */
 export function AngleSliderRoot(props: AngleSliderRootProps): Element {
-  return <Seed.Root {...omit(props, "class")} class={root({ class: props.class })} />
+  return <Ark.Root {...omit(props, "class")} class={root({ class: props.class })} />
 }
 
 export const root = tv({ base: "grid w-fit grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3" })

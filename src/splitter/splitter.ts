@@ -1,4 +1,4 @@
-import { Splitter as Seed } from "@foliag/seeds/splitter"
+import { Splitter as Ark } from "#ark/splitter"
 import { SplitterResizeTrigger } from "./splitter-resize-trigger.jsx"
 import { SplitterResizeTriggerIndicator } from "./splitter-resize-trigger-indicator.jsx"
 
@@ -10,17 +10,17 @@ export {
   SplitterRootProvider as RootProvider,
   type SplitterRootProviderProps as RootProviderProps,
 } from "./splitter-root-provider.jsx"
-export type ContextProps = Seed.ContextProps
-export type ExpandCollapseDetails = Seed.ExpandCollapseDetails
-export type PanelData = Seed.PanelData
-export type PanelSize = Seed.PanelSize
-export type ResizeDetails = Seed.ResizeDetails
-export type ResizeEndDetails = Seed.ResizeEndDetails
-export type ResizeTriggerId = Seed.ResizeTriggerId
+export type ContextProps = Ark.ContextProps
+export type ExpandCollapseDetails = Ark.ExpandCollapseDetails
+export type PanelData = Ark.PanelData
+export type PanelSize = import("@zag-js/splitter").PanelSize
+export type ResizeDetails = Ark.ResizeDetails
+export type ResizeEndDetails = Ark.ResizeEndDetails
+export type ResizeTriggerId = import("@zag-js/splitter").ResizeTriggerId
 
 export const ResizeTrigger = /* @__PURE__ */ Object.assign(SplitterResizeTrigger, {
   Indicator: SplitterResizeTriggerIndicator,
 })
 
-// Seeds' own, with no look
-export const Context: typeof Seed.Context = Seed.Context
+// Ark's own, with no look
+export const Context: typeof Ark.Context = Ark.Context

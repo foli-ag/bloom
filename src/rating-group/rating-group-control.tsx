@@ -1,11 +1,11 @@
-import { RatingGroup as Seed, useRatingGroupContext } from "@foliag/seeds/rating-group"
+import { RatingGroup as Ark, useRatingGroupContext } from "#ark/rating-group"
 import type { JSX } from "@solidjs/web"
 import { For, omit, Show, untrack, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { forwardRef, notePointer } from "../internal/pointer.js"
 import { RatingGroupItem } from "./rating-group-item.jsx"
 
-export type RatingGroupControlProps = Omit<Seed.ControlProps, "class"> & {
+export type RatingGroupControlProps = Omit<Ark.ControlProps, "class"> & {
   /** An `Item` for each mark. With none, it holds one star for each of the root's `count`. */
   children?: JSX.Element
   class?: string | undefined
@@ -16,7 +16,7 @@ export function RatingGroupControl(props: RatingGroupControlProps): Element {
   const api = useRatingGroupContext()
   const rest = omit(props, "class", "children")
   return (
-    <Seed.Control
+    <Ark.Control
       {...rest}
       class={control({ class: props.class })}
       ref={(element: HTMLElement) => {
@@ -33,7 +33,7 @@ export function RatingGroupControl(props: RatingGroupControlProps): Element {
       >
         {props.children}
       </Show>
-    </Seed.Control>
+    </Ark.Control>
   )
 }
 

@@ -1,10 +1,10 @@
-import { Carousel as Seed } from "@foliag/seeds/carousel"
+import { Carousel as Ark } from "#ark/carousel"
 import { omit, untrack, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { forwardRef } from "../internal/pointer.js"
 import { useCarouselPeek } from "./carousel-look.js"
 
-export type CarouselGroupProps = Omit<Seed.GroupProps, "class"> & {
+export type CarouselGroupProps = Omit<Ark.ViewportProps, "class"> & {
   class?: string | undefined
 }
 
@@ -19,10 +19,11 @@ export type CarouselGroupProps = Omit<Seed.GroupProps, "class"> & {
  */
 export function CarouselGroup(props: CarouselGroupProps): Element {
   const rest = omit(props, "class")
-  const peek = useCarouselPeek()
+  const { peek, padding } = useCarouselPeek()
   return (
-    <Seed.Group
+    <Ark.Viewport
       tabindex={0}
+      style={{ "--slide-padding": peek() ? undefined : padding() }}
       {...rest}
       ref={(element: HTMLElement) => {
         stillUnderReducedMotion(element)
@@ -67,7 +68,10 @@ const group = tv({
         "[--peek:2rem] [--peek-gap:max(var(--slide-spacing),0.75rem)] gap-(--peek-gap)! scroll-px-(--peek)",
         "[--slide-item-size:calc((100%_-_2*var(--peek))/var(--slides-per-page)_-_var(--peek-gap)*(var(--slides-per-page)_-_1)/var(--slides-per-page))]",
       ],
-      false: "",
+      false: [
+        "data-[orientation=horizontal]:px-(--slide-padding) data-[orientation=horizontal]:scroll-px-(--slide-padding)",
+        "data-[orientation=vertical]:py-(--slide-padding) data-[orientation=vertical]:scroll-py-(--slide-padding)",
+      ],
     },
   },
   defaultVariants: { peek: false },

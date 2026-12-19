@@ -13,7 +13,7 @@ export const fieldLabel = tv({
  * and a ring has to be there at once anyway.
  */
 export const fieldTransition =
-  "transition-[border-color,background-color,color,box-shadow] duration-(--duration-smooth) ease-smooth"
+  "transition-[border-color,background-color,color,box-shadow] duration-(--duration-color) ease-smooth"
 
 /**
  * The box a farmer types in or opens: an input, a select's trigger, a combobox's input. 48px tall with a 2px edge
@@ -43,7 +43,7 @@ export const fieldBox = tv({
 
 /**
  * The field's box drawn around an input and the parts beside it, a mark, a unit, a button, as one control: an `Input`
- * with `Input.Start` or `Input.End`, a `NumberInput` stepper, an `Editable`'s area. The input inside has no edge of its
+ * with `Input.Start` or `Input.End`, a `NumberInput` stepper. The input inside has no edge of its
  * own and the box takes its states, from the input or from zag's `data-*` on the box itself: darker under the pointer,
  * the ring while the input has the focus, the second line while it is invalid, greyed while it is disabled.
  *

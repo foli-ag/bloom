@@ -1,9 +1,9 @@
-import { Combobox as Seed } from "@foliag/seeds/combobox"
+import { Combobox as Ark } from "#ark/combobox"
 import { omit, type Element } from "solid-js"
 import { useListLoading } from "../internal/list-loading.jsx"
 import { panelList } from "../internal/overlay.js"
 
-export type ComboboxContentProps = Omit<Seed.ContentProps, "class"> & {
+export type ComboboxContentProps = Omit<Ark.ContentProps, "class"> & {
   class?: string | undefined
 }
 
@@ -14,10 +14,14 @@ export type ComboboxContentProps = Omit<Seed.ContentProps, "class"> & {
 export function ComboboxContent(props: ComboboxContentProps): Element {
   const loading = useListLoading()
   return (
-    <Seed.Content
-      {...omit(props, "class")}
+    <Ark.Content
+      {...omit(props, "class", "children")}
       aria-busy={loading() ? "true" : undefined}
-      class={panelList({ class: props.class })}
-    />
+      class="flex min-h-0 flex-col data-empty:invisible data-empty:absolute data-[state=closed]:animate-hold"
+    >
+      <Ark.List aria-busy={loading() ? "true" : undefined} class={panelList({ class: props.class })}>
+        {props.children}
+      </Ark.List>
+    </Ark.Content>
   )
 }

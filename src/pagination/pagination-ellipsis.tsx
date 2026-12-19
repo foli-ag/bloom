@@ -1,10 +1,10 @@
-import { Pagination as Seed } from "@foliag/seeds/pagination"
+import { Pagination as Ark } from "#ark/pagination"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { Mark } from "../internal/icons.jsx"
 import { useCompact } from "./pagination-look.js"
 
-export type PaginationEllipsisProps = Omit<Seed.EllipsisProps, "class" | "children"> & {
+export type PaginationEllipsisProps = Omit<Ark.EllipsisProps, "class" | "children"> & {
   class?: string | undefined
 }
 
@@ -12,11 +12,11 @@ export type PaginationEllipsisProps = Omit<Seed.EllipsisProps, "class" | "childr
 export function PaginationEllipsis(props: PaginationEllipsisProps): Element {
   const compact = useCompact()
   return (
-    <Seed.Ellipsis {...omit(props, "class")} class={ellipsis({ compact: compact(), class: props.class })}>
+    <Ark.Ellipsis {...omit(props, "class")} class={ellipsis({ compact: compact(), class: props.class })}>
       <Mark class="size-5">
         <path d="M5 12h.01M12 12h.01M19 12h.01" />
       </Mark>
-    </Seed.Ellipsis>
+    </Ark.Ellipsis>
   )
 }
 

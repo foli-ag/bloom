@@ -7,7 +7,7 @@ const meta = {
   title: "Components/Separator",
   component: Separator,
   tags: ["autodocs"],
-  decorators: [(Story) => <div class="grid w-80 gap-4">{Story()}</div>],
+  decorators: [(Story) => <div class="grid w-[min(20rem,100vw-2rem)] gap-4">{Story()}</div>],
 } satisfies Meta<typeof Separator>
 
 export default meta
@@ -27,10 +27,10 @@ export const WithWords: Story = {
   render: () => (
     <>
       <Button tone="neutral" variant="outline" block>
-        Continuer avec un code reçu par SMS
+        Recevoir un code par SMS
       </Button>
       <Separator>ou</Separator>
-      <Button block>Se connecter avec un mot de passe</Button>
+      <Button block>Utiliser un mot de passe</Button>
     </>
   ),
 }

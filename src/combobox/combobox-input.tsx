@@ -1,10 +1,10 @@
-import { Combobox as Seed, useComboboxContext } from "@foliag/seeds/combobox"
+import { Combobox as Ark, useComboboxContext } from "#ark/combobox"
 import { omit, untrack, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { fieldFrameInput } from "../internal/field.js"
 import { forwardRef } from "../internal/pointer.js"
 
-export type ComboboxInputProps = Omit<Seed.InputProps, "class"> & {
+export type ComboboxInputProps = Omit<Ark.InputProps, "class"> & {
   class?: string | undefined
 }
 
@@ -16,7 +16,7 @@ export function ComboboxInput(props: ComboboxInputProps): Element {
   const api = useComboboxContext()
   const rest = omit(props, "class", "ref")
   return (
-    <Seed.Input
+    <Ark.Input
       {...rest}
       ref={(input: HTMLInputElement) => {
         input.addEventListener("keydown", (event) => {

@@ -1,4 +1,4 @@
-import { Checkbox as Seed } from "@foliag/seeds/checkbox"
+import { Checkbox as Ark } from "#ark/checkbox"
 import type { JSX } from "@solidjs/web"
 import { createUniqueId, omit, useContext, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
@@ -13,7 +13,7 @@ import {
 } from "../internal/choice.js"
 import { Mark, tick } from "../internal/icons.jsx"
 
-export type CheckboxProps = Omit<Seed.RootProps, "children" | "class"> & {
+export type CheckboxProps = Omit<Ark.RootProps, "children" | "class"> & {
   /**
    * The words next to the box, which are its accessible name, so there is no default and no way to omit them: plain
    * words, or a `Checkbox.Label` with a `Checkbox.Description` under it, and in a tile a `Checkbox.Media` above them.
@@ -22,11 +22,11 @@ export type CheckboxProps = Omit<Seed.RootProps, "children" | "class"> & {
    */
   children: JSX.Element
   /**
-   * How it is drawn. `row`, the default: a box and its words as one row. `card`: a tile, for a choice that deserves
+   * How it is drawn. `row`, the default: a box and its words as one row. `compact`: a short tile with optional leading media. `card`: a tile, for a choice that deserves
    * more than a line, with a mark or a picture, a title and a sentence. Lay tiles out in a grid of the app's, such as
    * `grid gap-3 sm:grid-cols-2`, so they become one column on a phone.
    */
-  variant?: "row" | "card" | undefined
+  variant?: "row" | "compact" | "card" | undefined
   /** Merged after the component's own classes, and wins over them */
   class?: string | undefined
 }
@@ -50,25 +50,27 @@ function CheckboxRoot(props: CheckboxProps): Element {
   const descriptionId = createUniqueId()
   const variant = () => props.variant ?? "row"
   return (
-    <Seed.Root
+    <Ark.Root
       {...rest}
-      class={variant() === "card" ? choiceTile({ class: props.class }) : choiceRow({ class: props.class })}
+      class={
+        variant() !== "row" ? choiceTile({ variant: variant(), class: props.class }) : choiceRow({ class: props.class })
+      }
     >
-      <Seed.Control class={control({ variant: variant() })}>
+      <Ark.Control class={control({ variant: variant() })}>
         <Mark stroke-width={3.5} class="size-5">
           <path d={tick} pathLength="1" class={drawnMark({ shown: "checked" })} />
           <path d="M6 12h12" pathLength="1" class={drawnMark({ shown: "indeterminate" })} />
         </Mark>
-      </Seed.Control>
+      </Ark.Control>
       <ChoiceDescriptionId value={descriptionId}>
         <span class={choiceWords({ variant: variant() })}>{props.children}</span>
       </ChoiceDescriptionId>
-      <Seed.HiddenInput aria-describedby={descriptionId} />
-    </Seed.Root>
+      <Ark.HiddenInput aria-describedby={descriptionId} />
+    </Ark.Root>
   )
 }
 
-export type LabelProps = Omit<Seed.LabelProps, "class" | "children"> & {
+export type LabelProps = Omit<Ark.LabelProps, "class" | "children"> & {
   /** The choice's title. It is the checkbox's accessible name. */
   children: JSX.Element
   class?: string | undefined
@@ -76,7 +78,7 @@ export type LabelProps = Omit<Seed.LabelProps, "class" | "children"> & {
 
 /** The title of a choice that has a description under it. The box is named by it alone. */
 function Label(props: LabelProps): Element {
-  return <Seed.Label {...omit(props, "class")} class={props.class} />
+  return <Ark.Label {...omit(props, "class")} class={props.class} />
 }
 
 export type DescriptionProps = JSX.HTMLAttributes<HTMLSpanElement> & {
@@ -142,6 +144,7 @@ const control = tv({
     variant: {
       row: ["focus-ring data-invalid:[--color-focus:var(--color-danger-text)]"],
       card: "col-start-2 row-start-1",
+      compact: "col-start-2 row-start-1 self-center",
     },
   },
 })

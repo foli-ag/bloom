@@ -1,10 +1,10 @@
-import { Clipboard as Seed, useClipboardContext } from "@foliag/seeds/clipboard"
+import { Clipboard as Ark, useClipboardContext } from "#ark/clipboard"
 import type { JSX } from "@solidjs/web"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { Mark, tick } from "../internal/icons.jsx"
 
-export type ClipboardIndicatorProps = Omit<Seed.IndicatorProps<"span">, "class" | "children" | "copied" | "as"> & {
+export type ClipboardIndicatorProps = Omit<Ark.IndicatorProps, "class" | "children" | "copied" | "as"> & {
   /** The trigger's words, such as "Copier". They are its name, so they are required. */
   children: JSX.Element
   /** The words that replace them for a moment after a copy, such as "Copié" */
@@ -22,7 +22,7 @@ export type ClipboardIndicatorProps = Omit<Seed.IndicatorProps<"span">, "class" 
 export function ClipboardIndicator(props: ClipboardIndicatorProps): Element {
   const api = useClipboardContext()
   const copied = () => api().copied
-  // Seeds swaps its children for `copied` after a copy. Both are these same nodes, built once, so nothing is rebuilt and
+  // Ark swaps its children for `copied` after a copy. Both are these same nodes, built once, so nothing is rebuilt and
   // every change below is a transition that can turn round half way.
   const content = (
     <>
@@ -46,14 +46,13 @@ export function ClipboardIndicator(props: ClipboardIndicatorProps): Element {
     </>
   )
   return (
-    <Seed.Indicator
-      as="span"
+    <Ark.Indicator
       {...omit(props, "class", "children", "copied")}
       copied={content}
       class={indicator({ class: props.class })}
     >
       {content}
-    </Seed.Indicator>
+    </Ark.Indicator>
   )
 }
 
@@ -85,6 +84,6 @@ const copiedLook = tv({
 const drawn = tv({
   base: [
     "[stroke-dasharray:1] [stroke-dashoffset:1] transition-[stroke-dashoffset] duration-0 delay-(--duration-exit) ease-smooth",
-    "in-data-copied:[stroke-dashoffset:0] in-data-copied:duration-(--duration-smooth) in-data-copied:delay-0",
+    "in-data-copied:[stroke-dashoffset:0] in-data-copied:duration-(--duration-slide) in-data-copied:delay-0",
   ],
 })

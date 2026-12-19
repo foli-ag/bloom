@@ -62,7 +62,7 @@ export const Count: Story = {
 /** In a row of a list, after the words it qualifies */
 export const InAList: Story = {
   render: () => (
-    <ul class="grid w-80 divide-y-2 divide-border rounded-card border-2 border-border bg-raised">
+    <ul class="grid w-[min(20rem,100vw-2rem)] divide-y-2 divide-border rounded-card border-2 border-border bg-raised">
       <For
         each={
           [

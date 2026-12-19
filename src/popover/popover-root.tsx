@@ -1,8 +1,9 @@
-import { Popover as Seed } from "@foliag/seeds/popover"
-import type { Element } from "solid-js"
+import { Popover as Ark } from "#ark/popover"
+import { dismissal, type CloseOptions } from "../internal/dismissal.js"
+import { omit, type Element } from "solid-js"
 import { translations } from "./use-popover.js"
 
-export type PopoverRootProps = Omit<Seed.RootProps, "lazyMount" | "unmountOnExit" | "translations">
+export type PopoverRootProps = CloseOptions & Omit<Ark.RootProps, "lazyMount" | "unmountOnExit" | "translations">
 
 /**
  * A few words or a small task next to what it is about, such as how a figure was worked out. It hangs off its
@@ -28,5 +29,11 @@ export type PopoverRootProps = Omit<Seed.RootProps, "lazyMount" | "unmountOnExit
 export function PopoverRoot(props: PopoverRootProps): Element {
   // The content stays mounted, hidden: zag looks for the title and the description that name the popover once, as
   // the root is created, and would find neither in content mounted later
-  return <Seed.Root {...props} translations={translations} />
+  return (
+    <Ark.Root
+      {...omit(props, "closeOnEscape", "closeOnInteractOutside")}
+      dismissable={dismissal(props)}
+      translations={translations}
+    />
+  )
 }

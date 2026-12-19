@@ -1,4 +1,5 @@
-import { Editable as Seed } from "@foliag/seeds/editable"
+import { useEditableContext, type UseEditableReturn } from "./use-editable.js"
+import type { Element } from "solid-js"
 
 export { EditableArea as Area, type EditableAreaProps as AreaProps } from "./editable-area.jsx"
 export { EditableControl as Control, type EditableControlProps as ControlProps } from "./editable-control.jsx"
@@ -10,12 +11,11 @@ export {
   EditableRootProvider as RootProvider,
   type EditableRootProviderProps as RootProviderProps,
 } from "./editable-root-provider.jsx"
-export type ContextProps = Seed.ContextProps
-export type ActivationMode = Seed.ActivationMode
-export type EditChangeDetails = Seed.EditChangeDetails
-export type SubmitMode = Seed.SubmitMode
-export type ValueChangeDetails = Seed.ValueChangeDetails
+export type ContextProps = { children: (api: UseEditableReturn) => Element }
+export type { ActivationMode, EditChangeDetails, SubmitMode, ValueChangeDetails } from "./use-editable.js"
 
 // The buttons at the end of the area's box: a pencil, a tick and a cross, named by their words
 export * as Trigger from "./editable-trigger.js"
-export const Context: typeof Seed.Context = Seed.Context
+export function Context(props: ContextProps) {
+  return props.children(useEditableContext())
+}

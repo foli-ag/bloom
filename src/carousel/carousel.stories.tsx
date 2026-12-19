@@ -132,9 +132,9 @@ export const TestWithReducedMotion: Story = {
   globals: { motion: "reduced" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    const group = canvasElement.querySelector<HTMLElement>("[data-scope=carousel][data-part=item-group]")!
+    const group = canvasElement.querySelector<HTMLElement>("[data-carousel-viewport]")!
     // Out of view, it is hidden from a screen reader
-    const second = canvasElement.querySelectorAll<HTMLElement>("[data-scope=carousel][data-part=item]")[1]!
+    const second = canvasElement.querySelectorAll<HTMLElement>("[data-carousel-item]")[1]!
     await canvas.findByRole("group", { name: "1 sur 4" })
     await userEvent.click(canvas.getByRole("button", { name: "Suivante" }))
     // A glide takes about 300ms; two frames later it would have barely started
@@ -170,8 +170,8 @@ export const PeekOnAPhone: Story = {
 }
 
 function slides(canvasElement: HTMLElement) {
-  const group = canvasElement.querySelector<HTMLElement>("[data-scope=carousel][data-part=item-group]")!
-  const items = [...canvasElement.querySelectorAll<HTMLElement>("[data-scope=carousel][data-part=item]")]
+  const group = canvasElement.querySelector<HTMLElement>("[data-carousel-viewport]")!
+  const items = [...canvasElement.querySelectorAll<HTMLElement>("[data-carousel-item]")]
   const row = group.getBoundingClientRect()
   /** How much of a slide shows inside the row */
   const showing = (index: number) => {
@@ -210,7 +210,8 @@ export const TestPeek: Story = {
     await waitFor(() => expect(canvas.getByText("4 sur 4")).toBeVisible())
     await settled()
     ;({ row, items } = slides(canvasElement))
-    expect(items[3]!.getBoundingClientRect().right).toBeCloseTo(row.right, 0)
+    // Native smooth scrolling can outlast the CSS feedback on the button.
+    await waitFor(() => expect(items[3]!.getBoundingClientRect().right).toBeCloseTo(row.right, 0))
   },
 }
 

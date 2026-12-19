@@ -11,7 +11,7 @@ export interface DialogActionsProps {
 }
 
 /**
- * The dialog's buttons, a part seeds does not have. On a phone they stack at full width, the main one at the bottom
+ * The dialog's buttons, a part Ark does not have. On a phone they stack at full width, the main one at the bottom
  * where the thumb rests. From 640px they sit in a row at the end, the main one last. In a dialog long enough to scroll
  * they stay in reach at its foot, and what scrolls passes under them. In a dialog that takes the whole screen of a phone
  * they sit at the foot of the screen even when the rest is short.

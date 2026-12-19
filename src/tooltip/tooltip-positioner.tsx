@@ -1,10 +1,10 @@
-import { Tooltip as Seed } from "@foliag/seeds/tooltip"
+import { Tooltip as Ark } from "#ark/tooltip"
 import { Portal } from "@solidjs/web"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { floatingPositioner } from "../internal/overlay.js"
 
-export type TooltipPositionerProps = Omit<Seed.PositionerProps, "class"> & {
+export type TooltipPositionerProps = Omit<Ark.PositionerProps, "class"> & {
   /** Merged after the component's own classes, and wins over them */
   class?: string | undefined
 }
@@ -16,7 +16,7 @@ export type TooltipPositionerProps = Omit<Seed.PositionerProps, "class"> & {
 export function TooltipPositioner(props: TooltipPositionerProps): Element {
   return (
     <Portal>
-      <Seed.Positioner
+      <Ark.Positioner
         {...omit(props, "class")}
         class={floatingPositioner({ holds: "content", class: [positioner(), props.class] })}
       />

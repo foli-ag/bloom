@@ -1,10 +1,10 @@
-import { Tabs as Seed } from "@foliag/seeds/tabs"
+import { Tabs as Ark } from "#ark/tabs"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { pill, pillMiddle } from "../internal/choice.js"
 import { useTabsVariant } from "./tabs-variant.js"
 
-export type TabsIndicatorProps = Omit<Seed.IndicatorProps, "class" | "children"> & {
+export type TabsIndicatorProps = Omit<Ark.IndicatorProps, "class" | "children"> & {
   class?: string | undefined
 }
 
@@ -16,12 +16,17 @@ export type TabsIndicatorProps = Omit<Seed.IndicatorProps, "class" | "children">
 export function TabsIndicator(props: TabsIndicatorProps): Element {
   const variant = useTabsVariant()
   return (
-    <Seed.Indicator
+    <Ark.Indicator
       {...omit(props, "class")}
+      style={{
+        "transition-property": "var(--transition-property)",
+        "transition-duration": "var(--transition-duration)",
+        "transition-timing-function": "var(--transition-timing-function)",
+      }}
       class={variant() === "segmented" ? segmentedPill({ class: props.class }) : indicator({ class: props.class })}
     >
       <span class={variant() === "segmented" ? pillMiddle() : middle()} />
-    </Seed.Indicator>
+    </Ark.Indicator>
   )
 }
 

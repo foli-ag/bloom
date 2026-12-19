@@ -1,4 +1,4 @@
-import { For } from "solid-js"
+import { createSignal, For } from "solid-js"
 import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 import type { Meta, StoryObj } from "storybook-solidjs-vite"
 import { Button } from "../button/index.js"
@@ -10,6 +10,10 @@ import { Drawer } from "./index.js"
 const cultures = ["Blé tendre", "Orge d'hiver", "Colza", "Maïs grain"]
 
 function Filters(props: Drawer.RootProps) {
+  const [chosen, setChosen] = createSignal<string[]>([])
+  const counts = [8, 3, 5, 2]
+  const count = () =>
+    cultures.reduce((sum, crop, i) => sum + (!chosen().length || chosen().includes(crop) ? counts[i]! : 0), 0)
   return (
     <Drawer.Root {...props}>
       <Drawer.Trigger as={Button} variant="outline">
@@ -22,12 +26,23 @@ function Filters(props: Drawer.RootProps) {
             <Drawer.Grabber.Indicator />
           </Drawer.Grabber>
           <Drawer.Title>Filtrer les parcelles</Drawer.Title>
-          <Drawer.Description>Ne montrer que les parcelles de ces cultures.</Drawer.Description>
+          <Drawer.Description>Les filtres s’appliquent immédiatement.</Drawer.Description>
           <div role="group" aria-label="Cultures">
-            <For each={cultures}>{(culture) => <Checkbox>{culture}</Checkbox>}</For>
+            <For each={cultures}>
+              {(culture) => (
+                <Checkbox
+                  checked={chosen().includes(culture)}
+                  onCheckedChange={({ checked }) =>
+                    setChosen((values) => (checked ? [...values, culture] : values.filter((v) => v !== culture)))
+                  }
+                >
+                  {culture}
+                </Checkbox>
+              )}
+            </For>
           </div>
-          <Drawer.Trigger.Close as={Button} tone="neutral" variant="outline" block>
-            Fermer
+          <Drawer.Trigger.Close as={Button} block>
+            Voir les {count()} parcelles
           </Drawer.Trigger.Close>
         </Drawer.Content>
       </Drawer.Positioner>
@@ -45,8 +60,8 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-const content = () => document.querySelector<HTMLElement>('[data-scope="drawer"][data-part="content"]')!
-const grabber = () => document.querySelector<HTMLElement>('[data-scope="drawer"][data-part="grabber"]')!
+const content = () => document.querySelector<HTMLElement>("[data-drawer-content]")!
+const grabber = () => document.querySelector<HTMLElement>("[data-drawer-grabber]")!
 
 /**
  * A panel that rises from the bottom, named by its title and described by the sentence under it. Its props are in the
@@ -56,17 +71,11 @@ export const Playground: Story = {
   args: {
     role: "dialog",
     modal: true,
-    closeOnInteractOutside: true,
-    closeOnEscape: true,
-    restoreFocus: true,
     swipeDirection: "down",
   },
   argTypes: {
     role: { control: "inline-radio", options: ["dialog", "alertdialog"] },
     modal: { control: "boolean" },
-    closeOnInteractOutside: { control: "boolean" },
-    closeOnEscape: { control: "boolean" },
-    restoreFocus: { control: "boolean" },
     swipeDirection: { control: "inline-radio", options: ["down", "up", "start", "end"] },
   },
 }
@@ -87,7 +96,7 @@ export const TestOpeningAndClosing: Story = {
     const trigger = page.getByRole("button", { name: "Filtrer" })
     await userEvent.click(trigger)
     const drawer = await page.findByRole("dialog", { name: "Filtrer les parcelles" })
-    expect(drawer).toHaveAccessibleDescription("Ne montrer que les parcelles de ces cultures.")
+    expect(drawer).toHaveAccessibleDescription("Les filtres s’appliquent immédiatement.")
     await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true))
     await settled()
     expect(drawer.getBoundingClientRect().bottom).toBeCloseTo(innerHeight, 0)
@@ -95,10 +104,12 @@ export const TestOpeningAndClosing: Story = {
     await userEvent.keyboard("{Escape}")
     await waitFor(() => expect(page.queryByRole("dialog")).toBeNull())
     await waitFor(() => expect(trigger).toHaveFocus())
-    expect(args.onOpenChange).toHaveBeenLastCalledWith({ open: false })
+    expect(args.onOpenChange).toHaveBeenLastCalledWith(expect.objectContaining({ open: false }))
 
     await userEvent.click(trigger)
-    await userEvent.click(await page.findByRole("button", { name: "Fermer" }))
+    await page.findByRole("button", { name: "Voir les 18 parcelles" })
+    await userEvent.click(page.getByText("Blé tendre"))
+    await userEvent.click(await page.findByRole("button", { name: "Voir les 8 parcelles" }))
     await waitFor(() => expect(page.queryByRole("dialog")).toBeNull())
   },
 }
@@ -113,7 +124,7 @@ export const TestSwipedAway: Story = {
   play: async ({ args }) => {
     const page = within(document.body)
     const drawer = await page.findByRole("dialog")
-    const backdrop = document.querySelector<HTMLElement>('[data-scope="drawer"][data-part="backdrop"]')!
+    const backdrop = document.querySelector<HTMLElement>("[data-drawer-backdrop]")!
     await settled()
     const top = drawer.getBoundingClientRect().top
 
@@ -130,7 +141,7 @@ export const TestSwipedAway: Story = {
     expect(tops[0]).toBeGreaterThan(top + 300)
     expect(tops).toEqual([...tops].sort((a, b) => a - b))
     await waitFor(() => expect(page.queryByRole("dialog")).toBeNull())
-    expect(args.onOpenChange).toHaveBeenLastCalledWith({ open: false })
+    expect(args.onOpenChange).toHaveBeenLastCalledWith(expect.objectContaining({ open: false }))
   },
 }
 
@@ -191,9 +202,14 @@ export const TestOpenedAgainWhileSwipedAway: Story = {
       await swipe(content(), 300)
       const letGo = drawer.getBoundingClientRect().top
       await waitFor(() => expect(drawer.getBoundingClientRect().top).toBeGreaterThan(letGo + 60))
+      const trigger = page.getByRole("button", { name: "Filtrer" })
+      // Measure across the actual reversal, not the time spent moving the simulated
+      // pointer and pressing the button while the sheet is still heading down.
+      await frame()
       const before = drawer.getBoundingClientRect().top
-
-      await userEvent.click(page.getByRole("button", { name: "Filtrer" }))
+      expect(drawer).toHaveAttribute("data-state", "closed")
+      trigger.click()
+      await waitFor(() => expect(drawer).toHaveAttribute("data-state", "open"))
       expect(Math.abs(drawer.getBoundingClientRect().top - before)).toBeLessThan(20)
       await settled()
       expect(drawer.getBoundingClientRect().bottom).toBeCloseTo(innerHeight, 0)

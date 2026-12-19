@@ -1,8 +1,8 @@
-import { Splitter as Seed } from "@foliag/seeds/splitter"
+import { Splitter as Ark } from "#ark/splitter"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 
-export type SplitterPanelProps = Omit<Seed.PanelProps, "class"> & {
+export type SplitterPanelProps = Omit<Ark.PanelProps, "class"> & {
   class?: string | undefined
 }
 
@@ -15,7 +15,7 @@ export type SplitterPanelProps = Omit<Seed.PanelProps, "class"> & {
  * one clock so the bar between them stays on their edge. Dragged, they follow the pointer exactly.
  */
 export function SplitterPanel(props: SplitterPanelProps): Element {
-  return <Seed.Panel {...omit(props, "class")} class={panel({ class: props.class })} />
+  return <Ark.Panel {...omit(props, "class")} class={panel({ class: props.class })} />
 }
 
 // The one transition here that lays the page out again on every frame, as a split cannot change size any other way. It

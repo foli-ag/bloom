@@ -6,17 +6,17 @@ import { Tooltip } from "./index.js"
 
 function Export(props: Tooltip.RootProps) {
   return (
-    <div class="p-16">
+    <div class="px-4 py-16">
       <Tooltip.Root openDelay={300} {...props}>
         <Tooltip.Trigger as={Button} variant="outline">
-          Exporter
+          Exporter PAC
         </Tooltip.Trigger>
         <Tooltip.Positioner>
           <Tooltip.Content>
             <Tooltip.Arrow>
               <Tooltip.Arrow.Tip />
             </Tooltip.Arrow>
-            Au format de la déclaration PAC
+            Inclut les surfaces de la campagne en cours
           </Tooltip.Content>
         </Tooltip.Positioner>
       </Tooltip.Root>
@@ -58,8 +58,6 @@ export const Playground: Story = {
     openDelay: 300,
     closeDelay: 150,
     closeOnClick: true,
-    closeOnEscape: true,
-    closeOnScroll: true,
     interactive: false,
   },
   argTypes: {
@@ -67,8 +65,6 @@ export const Playground: Story = {
     openDelay: { control: { type: "number", min: 0, step: 50 } },
     closeDelay: { control: { type: "number", min: 0, step: 50 } },
     closeOnClick: { control: "boolean" },
-    closeOnEscape: { control: "boolean" },
-    closeOnScroll: { control: "boolean" },
     interactive: { control: "boolean" },
     // `positioning` is an object: the select picks its `placement`
     positioning: {
@@ -91,13 +87,13 @@ export const Open: Story = {
  */
 export const InARow: Story = {
   render: () => (
-    <div class="flex gap-3 p-16">
+    <div class="flex flex-wrap gap-3 px-4 py-16">
       <Tooltip.Root openDelay={300}>
         <Tooltip.Trigger as={Button} variant="outline">
-          Exporter
+          Exporter PAC
         </Tooltip.Trigger>
         <Tooltip.Positioner>
-          <Tooltip.Content>Au format de la déclaration PAC</Tooltip.Content>
+          <Tooltip.Content>Inclut les surfaces de la campagne en cours</Tooltip.Content>
         </Tooltip.Positioner>
       </Tooltip.Root>
       <Tooltip.Root openDelay={300}>
@@ -120,11 +116,11 @@ export const TestWithTheKeyboard: Story = {
   name: "Test: With the keyboard",
   play: async () => {
     const page = within(document.body)
-    const trigger = page.getByRole("button", { name: "Exporter" })
+    const trigger = page.getByRole("button", { name: "Exporter PAC" })
     await userEvent.tab()
     expect(trigger).toHaveFocus()
-    expect(await page.findByRole("tooltip")).toHaveTextContent("Au format de la déclaration PAC")
-    expect(trigger).toHaveAccessibleDescription("Au format de la déclaration PAC")
+    expect(await page.findByRole("tooltip")).toHaveTextContent("Inclut les surfaces de la campagne en cours")
+    expect(trigger).toHaveAccessibleDescription("Inclut les surfaces de la campagne en cours")
 
     await userEvent.keyboard("{Escape}")
     await waitFor(() => expect(page.queryByRole("tooltip")).toBeNull())
@@ -137,7 +133,7 @@ export const TestWithAMouse: Story = {
   name: "Test: With a mouse",
   play: async () => {
     const page = within(document.body)
-    const trigger = page.getByRole("button", { name: "Exporter" })
+    const trigger = page.getByRole("button", { name: "Exporter PAC" })
     await userEvent.hover(trigger)
     const tooltip = await page.findByRole("tooltip")
     await settled()
@@ -153,7 +149,7 @@ export const TestNotOnTouch: Story = {
   name: "Test: Not on touch",
   play: async () => {
     const page = within(document.body)
-    const trigger = page.getByRole("button", { name: "Exporter" })
+    const trigger = page.getByRole("button", { name: "Exporter PAC" })
     const init = { bubbles: true, pointerId: 1, pointerType: "touch", isPrimary: true }
     trigger.dispatchEvent(new PointerEvent("pointerenter", init))
     trigger.dispatchEvent(new PointerEvent("pointermove", init))
@@ -168,7 +164,7 @@ export const TestMovingAlongARow: Story = {
   name: "Test: Moving along a row",
   play: async () => {
     const page = within(document.body)
-    await userEvent.hover(page.getByRole("button", { name: "Exporter" }))
+    await userEvent.hover(page.getByRole("button", { name: "Exporter PAC" }))
     await page.findByRole("tooltip")
     await settled()
 

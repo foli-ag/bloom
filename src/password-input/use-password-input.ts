@@ -1,8 +1,8 @@
 import {
-  usePasswordInput as useSeedsPasswordInput,
+  usePasswordInput as useArkPasswordInput,
   type UsePasswordInputProps,
   type UsePasswordInputReturn,
-} from "@foliag/seeds/password-input"
+} from "#ark/password-input"
 
 /**
  * Zag names the button "Show password" and "Hide password" in English. Empty, its name comes from the `Indicator`'s
@@ -10,9 +10,9 @@ import {
  */
 export const translations = { visibilityTrigger: () => "" }
 
-/** Seeds' `usePasswordInput`, for a `PasswordInput.RootProvider`, with zag's English label emptied as `Root` does */
+/** Ark's `usePasswordInput`, for a `PasswordInput.RootProvider`, with zag's English label emptied as `Root` does */
 export function usePasswordInput(
   props: UsePasswordInputProps | (() => UsePasswordInputProps) = {},
 ): UsePasswordInputReturn {
-  return useSeedsPasswordInput(() => ({ ...(typeof props === "function" ? props() : props), translations }))
+  return useArkPasswordInput(() => ({ ...(typeof props === "function" ? props() : props), translations }))
 }

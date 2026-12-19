@@ -1,12 +1,12 @@
-import type { ValidComponent } from "@foliag/seeds/polymorphic"
-import { Editable as Seed } from "@foliag/seeds/editable"
+import { Polymorphic, type PolymorphicProps, type ValidComponent } from "../internal/polymorphic.js"
+import { useEditableContext } from "./use-editable.js"
 import type { JSX } from "@solidjs/web"
 import { omit, type Element } from "solid-js"
 import { Mark } from "../internal/icons.jsx"
 import { editableTrigger, editableTriggerMark } from "./editable-trigger-part.jsx"
 
 export type EditableTriggerEditProps<As extends ValidComponent = "button"> = Omit<
-  Seed.Trigger.EditProps<As>,
+  PolymorphicProps<As>,
   "class" | "children"
 > & {
   /** What a press does, such as "Renommer". Shown after the pencil; wrap them in `sr-only` for a pencil alone. */
@@ -21,15 +21,25 @@ export type EditableTriggerEditProps<As extends ValidComponent = "button"> = Omi
 export function EditableTriggerEdit<As extends ValidComponent = "button">(
   props: EditableTriggerEditProps<As>,
 ): Element {
+  const field = useEditableContext()
   const own = props as EditableTriggerEditProps
   return (
-    <Seed.Trigger.Edit {...omit(own, "class", "children")} class={editableTrigger({ tone: "edit", class: own.class })}>
+    <Polymorphic
+      as={own.as ?? "button"}
+      type="button"
+      disabled={field.props().disabled || field.props().readOnly}
+      id={field.triggerId}
+      hidden={field().editing}
+      onClick={() => field().edit()}
+      {...omit(own, "class", "children", "as")}
+      class={editableTrigger({ tone: "edit", class: own.class })}
+    >
       <Mark class={editableTriggerMark}>
         <path d={pencil} />
         <path d="m13.5 6.5 4 4" />
       </Mark>
       <span>{own.children}</span>
-    </Seed.Trigger.Edit>
+    </Polymorphic>
   )
 }
 

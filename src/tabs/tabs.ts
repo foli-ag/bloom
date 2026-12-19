@@ -1,4 +1,4 @@
-import { Tabs as Seed } from "@foliag/seeds/tabs"
+import { Tabs as Ark } from "#ark/tabs"
 
 export { TabsContent as Content, type TabsContentProps as ContentProps } from "./tabs-content.jsx"
 export { TabsIndicator as Indicator, type TabsIndicatorProps as IndicatorProps } from "./tabs-indicator.jsx"
@@ -9,11 +9,11 @@ export {
   type TabsRootProviderProps as RootProviderProps,
 } from "./tabs-root-provider.jsx"
 export { TabsTrigger as Trigger, type TabsTriggerProps as TriggerProps } from "./tabs-trigger.jsx"
-export type ContextProps = Seed.ContextProps
-export type FocusChangeDetails = Seed.FocusChangeDetails
-export type NavigateDetails = Seed.NavigateDetails
-export type TriggerState = Seed.TriggerState
-export type ValueChangeDetails = Seed.ValueChangeDetails
+export type ContextProps = Ark.ContextProps
+export type FocusChangeDetails = Ark.FocusChangeDetails
+export type NavigateDetails = import("@zag-js/tabs").NavigateDetails
+export type TriggerState = Ark.TriggerState
+export type ValueChangeDetails = Ark.ValueChangeDetails
 
-// Seeds' own, with no look
-export const Context: typeof Seed.Context = Seed.Context
+// Ark's own, with no look
+export const Context: typeof Ark.Context = Ark.Context

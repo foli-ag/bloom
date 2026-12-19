@@ -15,6 +15,10 @@ function InviteLink(props: Partial<Clipboard.RootProps>) {
           <Clipboard.Indicator copied="Copié">Copier</Clipboard.Indicator>
         </Clipboard.Trigger>
       </Clipboard.Control>
+      <p class="text-sm text-muted">
+        Code d’invitation :{" "}
+        <strong class="break-all text-ink">{(props.value ?? props.defaultValue ?? link).split("/").pop()}</strong>
+      </p>
     </Clipboard.Root>
   )
 }
@@ -51,7 +55,7 @@ export const Playground: Story = {
 /** A short code reads as text, without a field around it */
 export const AsText: Story = {
   render: () => (
-    <Clipboard.Root defaultValue="FR-34-0127" class="w-80">
+    <Clipboard.Root defaultValue="FR-34-0127" class="w-[min(20rem,100vw-2rem)]">
       <Clipboard.Label>Numéro PACAGE</Clipboard.Label>
       <Clipboard.Control class="items-center">
         <Clipboard.ValueText />

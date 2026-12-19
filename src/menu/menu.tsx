@@ -1,5 +1,5 @@
-import { Menu as Seed, useMenuContext } from "@foliag/seeds/menu"
-import type { ValidComponent } from "@foliag/seeds/polymorphic"
+import { Menu as Ark, useMenuContext } from "#ark/menu"
+import { part, type ArkProps, type ValidComponent } from "../internal/polymorphic.js"
 import { Portal, type JSX } from "@solidjs/web"
 import { omit, type Element } from "solid-js"
 import type { VariantProps } from "../internal/variants.js"
@@ -16,7 +16,7 @@ import {
 } from "../internal/overlay.js"
 import { keepOpenForSheetClose, SheetClose, type SheetCloseProps } from "../internal/sheet.jsx"
 
-export type RootProps = Omit<Seed.RootProps, "lazyMount" | "unmountOnExit">
+export type RootProps = Omit<Ark.RootProps, "lazyMount" | "unmountOnExit">
 
 /**
  * Actions on one thing, behind one button: edit, duplicate, delete a field. From 640px they drop down from the
@@ -41,19 +41,19 @@ export type RootProps = Omit<Seed.RootProps, "lazyMount" | "unmountOnExit">
  */
 export function Root(props: RootProps): Element {
   return (
-    <Seed.Root
-      {...omit(props, "onInteractOutside")}
+    <Ark.Root
+      {...omit(props, "dismissable")}
       lazyMount
       unmountOnExit
-      onInteractOutside={keepOpenForSheetClose(props.onInteractOutside)}
+      dismissable={keepOpenForSheetClose(props.dismissable)}
     />
   )
 }
 
-export type TriggerProps<As extends ValidComponent = "button"> = Seed.TriggerProps<As>
+export type TriggerProps<As extends ValidComponent = "button"> = ArkProps<As, Ark.TriggerProps>
 
 /** Opens and closes the menu. It is announced as opening a menu, and gets focus back when the menu closes. */
-export const Trigger: typeof Seed.Trigger.Open = Seed.Trigger.Open
+export const Trigger = /* @__PURE__ */ part(Ark.Trigger)
 
 export interface IndicatorProps {
   class?: string | undefined
@@ -62,9 +62,9 @@ export interface IndicatorProps {
 /** A chevron for the trigger, after its words, that turns as the menu opens */
 export function Indicator(props: IndicatorProps): Element {
   return (
-    <Seed.Indicator as="span" class={indicatorChevron({ class: ["-me-1", props.class] })}>
+    <Ark.Indicator class={indicatorChevron({ class: ["-me-1", props.class] })}>
       <Chevron class="size-5" />
-    </Seed.Indicator>
+    </Ark.Indicator>
   )
 }
 
@@ -80,7 +80,7 @@ export function Content(props: ContentProps): Element {
   const state = () => (api().open ? "open" : "closed")
   return (
     <Portal>
-      <Seed.Positioner class={sheetPositioner({ holds: "list" })} data-state={state()}>
+      <Ark.Positioner class={sheetPositioner({ holds: "list" })} data-state={state()}>
         <div
           class={sheetPanel({ scroll: "list", class: props.class })}
           data-state={state()}
@@ -94,23 +94,27 @@ export function Content(props: ContentProps): Element {
         >
           {props.children}
         </div>
-      </Seed.Positioner>
+      </Ark.Positioner>
     </Portal>
   )
 }
 
-export type ListProps = Omit<Seed.ContentProps, "class"> & {
+export type ListProps = Omit<Ark.ContentProps, "class"> & {
   class?: string | undefined
 }
 
 /** The items, which scroll inside the panel */
 export function List(props: ListProps): Element {
-  return <Seed.Content {...omit(props, "class")} class={panelList({ class: props.class })} />
+  return (
+    <Ark.Content {...omit(props, "class", "children")} class={panelList({ class: props.class })}>
+      <Ark.List>{props.children}</Ark.List>
+    </Ark.Content>
+  )
 }
 
 type Tone = VariantProps<typeof option>["tone"]
 
-export type ItemProps = Omit<Seed.ItemProps, "class" | "children"> & {
+export type ItemProps = Omit<Ark.ItemProps, "class" | "children"> & {
   /** Its words, such as "Modifier" */
   children: JSX.Element
   /** `danger` for an action that destroys something. Its words say so too, as red alone does not. */
@@ -120,10 +124,10 @@ export type ItemProps = Omit<Seed.ItemProps, "class" | "children"> & {
 
 /** An action. Choosing it closes the menu and reports its `value` to `onSelect` on the root and on the item. */
 function ItemRoot(props: ItemProps): Element {
-  return <Seed.Item {...omit(props, "class", "tone")} class={option({ tone: props.tone, class: props.class })} />
+  return <Ark.Item {...omit(props, "class", "tone")} class={option({ tone: props.tone, class: props.class })} />
 }
 
-export type ItemCheckboxProps = Omit<Seed.ItemCheckboxProps, "class" | "children"> & {
+export type ItemCheckboxProps = Omit<Ark.CheckboxItemProps, "class" | "children"> & {
   /** Its words, such as "Afficher les parcelles en jachère" */
   children: JSX.Element
   class?: string | undefined
@@ -132,14 +136,14 @@ export type ItemCheckboxProps = Omit<Seed.ItemCheckboxProps, "class" | "children
 /** A setting that is on or off, ticked at its end while on */
 function ItemCheckbox(props: ItemCheckboxProps): Element {
   return (
-    <Seed.Item.Checkbox {...omit(props, "class", "children")} class={option({ class: props.class })}>
+    <Ark.CheckboxItem {...omit(props, "class", "children")} class={option({ class: props.class })}>
       <span class="min-w-0 flex-1">{props.children}</span>
       <OptionTick />
-    </Seed.Item.Checkbox>
+    </Ark.CheckboxItem>
   )
 }
 
-export type ItemRadioProps = Omit<Seed.ItemRadioProps, "class" | "children"> & {
+export type ItemRadioProps = Omit<Ark.RadioItemProps, "class" | "children"> & {
   /** Its words, such as "Par surface" */
   children: JSX.Element
   class?: string | undefined
@@ -148,61 +152,61 @@ export type ItemRadioProps = Omit<Seed.ItemRadioProps, "class" | "children"> & {
 /** One of the choices of a `Menu.Group.Radio`, ticked at its end while chosen */
 function ItemRadio(props: ItemRadioProps): Element {
   return (
-    <Seed.Item.Radio {...omit(props, "class", "children")} class={option({ class: props.class })}>
+    <Ark.RadioItem {...omit(props, "class", "children")} class={option({ class: props.class })}>
       <span class="min-w-0 flex-1">{props.children}</span>
       <OptionTick />
-    </Seed.Item.Radio>
+    </Ark.RadioItem>
   )
 }
 
 function OptionTick(): Element {
   return (
-    <Seed.Item.Indicator hidden={false} class={optionIndicator()}>
+    <Ark.ItemIndicator hidden={false} class={optionIndicator()}>
       <Mark class="size-6">
         <path d={tick} />
       </Mark>
-    </Seed.Item.Indicator>
+    </Ark.ItemIndicator>
   )
 }
 
 export const Item = Object.assign(ItemRoot, { Checkbox: ItemCheckbox, Radio: ItemRadio })
 
-export type GroupProps = Omit<Seed.GroupProps, "class"> & {
+export type GroupProps = Omit<Ark.ItemGroupProps, "class"> & {
   class?: string | undefined
 }
 
 function GroupRoot(props: GroupProps): Element {
-  return <Seed.Group {...omit(props, "class")} class={props.class} />
+  return <Ark.ItemGroup {...omit(props, "class")} class={props.class} />
 }
 
-export type GroupLabelProps = Omit<Seed.GroupLabelProps, "class" | "children"> & {
+export type GroupLabelProps = Omit<Ark.ItemGroupLabelProps, "class" | "children"> & {
   /** The heading of the group, such as "Trier" */
   children: JSX.Element
   class?: string | undefined
 }
 
 function GroupLabel(props: GroupLabelProps): Element {
-  return <Seed.Group.Label {...omit(props, "class")} class={groupLabel({ class: props.class })} />
+  return <Ark.ItemGroupLabel {...omit(props, "class")} class={groupLabel({ class: props.class })} />
 }
 
-export type GroupRadioProps = Omit<Seed.GroupRadioProps, "class"> & {
+export type GroupRadioProps = Omit<Ark.RadioItemGroupProps, "class"> & {
   class?: string | undefined
 }
 
 /** Choices of which one is on, such as a sort order. It holds `value` and reports changes to `onValueChange`. */
 function GroupRadio(props: GroupRadioProps): Element {
-  return <Seed.Group.Radio {...omit(props, "class")} class={props.class} />
+  return <Ark.RadioItemGroup {...omit(props, "class")} class={props.class} />
 }
 
 /** Items under a `Menu.Group.Label` */
 export const Group = Object.assign(GroupRoot, { Label: GroupLabel, Radio: GroupRadio })
 
-export type SeparatorProps = Omit<Seed.SeparatorProps, "class"> & {
+export type SeparatorProps = Omit<Ark.SeparatorProps, "class"> & {
   class?: string | undefined
 }
 
 export function Separator(props: SeparatorProps): Element {
-  return <Seed.Separator {...omit(props, "class")} class={separator({ class: ["border-0", props.class] })} />
+  return <Ark.Separator {...omit(props, "class")} class={separator({ class: ["border-0", props.class] })} />
 }
 
 export type CloseProps<As extends ValidComponent = "button"> = SheetCloseProps<As>

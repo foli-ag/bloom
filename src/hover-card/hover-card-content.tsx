@@ -1,9 +1,9 @@
-import { HoverCard as Seed } from "@foliag/seeds/hover-card"
+import { HoverCard as Ark } from "#ark/hover-card"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { floatingPanel } from "../internal/overlay.js"
 
-export type HoverCardContentProps = Omit<Seed.ContentProps, "class"> & {
+export type HoverCardContentProps = Omit<Ark.ContentProps, "class"> & {
   class?: string | undefined
 }
 
@@ -12,7 +12,7 @@ export type HoverCardContentProps = Omit<Seed.ContentProps, "class"> & {
  * the link's side as a floating panel does.
  */
 export function HoverCardContent(props: HoverCardContentProps): Element {
-  return <Seed.Content {...omit(props, "class")} class={content({ class: props.class })} />
+  return <Ark.Content {...omit(props, "class")} class={content({ class: props.class })} />
 }
 
 const content = tv({

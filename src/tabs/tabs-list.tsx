@@ -1,10 +1,10 @@
-import { Tabs as Seed } from "@foliag/seeds/tabs"
+import { Tabs as Ark } from "#ark/tabs"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { segmentedTrack } from "../internal/choice.js"
 import { useTabsVariant } from "./tabs-variant.js"
 
-export type TabsListProps = Omit<Seed.ListProps, "class"> & {
+export type TabsListProps = Omit<Ark.ListProps, "class"> & {
   class?: string | undefined
 }
 
@@ -14,13 +14,13 @@ export type TabsListProps = Omit<Seed.ListProps, "class"> & {
  */
 export function TabsList(props: TabsListProps): Element {
   const variant = useTabsVariant()
-  return <Seed.List {...omit(props, "class")} class={list({ variant: variant(), class: props.class })} />
+  return <Ark.List {...omit(props, "class")} class={list({ variant: variant(), class: props.class })} />
 }
 
 // The line is an inset shadow and not a border, so it stays put as the row scrolls and the indicator can sit on it
 // without being clipped. A segmented track is as wide as its tabs, and no wider than the page.
 const list = tv({
-  base: "relative flex shrink-0 [scrollbar-width:thin] data-[orientation=vertical]:flex-col",
+  base: "relative flex shrink-0 data-[orientation=horizontal]:snap-x [scrollbar-width:thin] scroll-px-2 [scrollbar-color:var(--color-strong)_transparent] data-[orientation=vertical]:flex-col",
   variants: {
     variant: {
       line: [

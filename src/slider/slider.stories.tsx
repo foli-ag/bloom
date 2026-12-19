@@ -1,17 +1,19 @@
-import { omit, Show } from "solid-js"
+import { createSignal, untrack, omit, Show } from "solid-js"
 import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 import type { Meta, StoryObj } from "storybook-solidjs-vite"
+import { NumberInput } from "../number-input/index.js"
 import { Slider } from "./index.js"
 
 // Storybook hands args over as a Solid store, and the arrays of a store have no `constructor`, which zag reads when it
 // compares values. A plain copy keeps the story what an app writes.
 function Moisture(props: Slider.RootProps & { range?: boolean | undefined }) {
+  const initial = untrack(() => props.defaultValue && [...props.defaultValue])
   return (
     <Slider.Root
-      class="w-80"
+      class="w-[min(20rem,100vw-2rem)]"
       {...omit(props, "value", "defaultValue", "range")}
       value={props.value && [...props.value]}
-      defaultValue={props.defaultValue && [...props.defaultValue]}
+      defaultValue={initial}
     >
       <Slider.Label>Humidité du sol</Slider.Label>
       <Slider.ValueText>{(value) => `${value.join(" – ")} %`}</Slider.ValueText>
@@ -53,6 +55,66 @@ export const Playground: Story = {
   },
 }
 
+/** Drag to estimate, type for precision. Keep the last position while the field is empty. */
+export const ExactValue: Story = {
+  render: () => {
+    const [value, setValue] = createSignal(40)
+    const [empty, setEmpty] = createSignal(false)
+    return (
+      <div class="grid w-[min(20rem,100vw-2rem)] gap-3">
+        <Moisture
+          value={[value()]}
+          onValueChange={(details) => {
+            setEmpty(false)
+            setValue(details.value[0]!)
+          }}
+        />
+        <NumberInput.Root
+          locale="fr-FR"
+          min={0}
+          max={100}
+          value={empty() ? null : value()}
+          onValueChange={({ valueAsNumber }) => {
+            setEmpty(!Number.isFinite(valueAsNumber))
+            if (Number.isFinite(valueAsNumber)) setValue(Math.max(0, Math.min(100, valueAsNumber)))
+          }}
+        >
+          <NumberInput.Label>Valeur exacte en %</NumberInput.Label>
+          <NumberInput.Control>
+            <NumberInput.Input />
+          </NumberInput.Control>
+        </NumberInput.Root>
+      </div>
+    )
+  },
+}
+
+export const TestExactValue: Story = {
+  ...ExactValue,
+  name: "Test: Type or drag",
+  play: async ({ canvasElement }) => {
+    const ui = within(canvasElement)
+    const input = ui.getByRole("spinbutton")
+    const thumb = ui.getByRole("slider")
+    await userEvent.clear(input)
+    await userEvent.type(input, "67")
+    expect(input).toHaveFocus()
+    expect(input).toHaveDisplayValue("67")
+    await userEvent.tab()
+    await waitFor(() => expect(thumb).toHaveAttribute("aria-valuenow", "67"))
+    thumb.focus()
+    await userEvent.keyboard("{ArrowLeft}")
+    await waitFor(() => expect(input).toHaveAttribute("aria-valuenow", "66"))
+  },
+}
+
+// Hit testing respects the visible clip. The ARIA value alone cannot tell us whether the entire line is painted.
+function filledAt(canvas: HTMLElement, fraction: number) {
+  const range = canvas.querySelector<HTMLElement>("[data-slider-range]")!
+  const { left, top, width, height } = range.getBoundingClientRect()
+  return document.elementsFromPoint(left + width * fraction, top + height / 2).includes(range)
+}
+
 export const Disabled: Story = {
   args: { disabled: true },
 }
@@ -70,6 +132,9 @@ export const TestWithTheKeyboard: Story = {
   play: async ({ canvasElement, args }) => {
     const handle = within(canvasElement).getByRole("slider", { name: "Humidité du sol" })
     expect(handle).toHaveAttribute("aria-valuenow", "40")
+    expect(filledAt(canvasElement, 0.3)).toBe(true)
+    expect(filledAt(canvasElement, 0.5)).toBe(false)
+    expect(canvasElement.scrollWidth).toBeLessThanOrEqual(canvasElement.clientWidth)
     handle.focus()
     await userEvent.keyboard("{ArrowRight}")
     expect(handle).toHaveAttribute("aria-valuenow", "45")
@@ -85,7 +150,7 @@ export const TestWithTheKeyboard: Story = {
 export const TestClickOnTheLine: Story = {
   name: "Test: Click on the line",
   play: async ({ canvasElement }) => {
-    const control = canvasElement.querySelector<HTMLElement>("[data-part=control]")!
+    const control = canvasElement.querySelector<HTMLElement>("[data-slider-control]")!
     const { width } = control.getBoundingClientRect()
     const { left, top, height } = control.getBoundingClientRect()
     const at = { clientX: left + width * 0.5, clientY: top + height / 2 }
@@ -103,7 +168,7 @@ export const TestGlidesToAPressFollowsADrag: Story = {
   name: "Test: Glides to a press, follows a drag",
   play: async ({ canvasElement }) => {
     const handle = within(canvasElement).getByRole("slider")
-    const control = canvasElement.querySelector<HTMLElement>("[data-part=control]")!
+    const control = canvasElement.querySelector<HTMLElement>("[data-slider-control]")!
     const { left, width, top, height } = control.getBoundingClientRect()
     const y = top + height / 2
     // Where zag puts the center of a 28px handle kept inside the line, for a value between 0 and 100
@@ -148,6 +213,9 @@ export const TestRangeWithTwoHandles: Story = {
     expect(canvas.getByRole("slider", { name: "Minimum Humidité du sol" })).toHaveAttribute("aria-valuenow", "20")
     expect(canvas.getByRole("slider", { name: "Maximum Humidité du sol" })).toHaveAttribute("aria-valuenow", "70")
     expect(canvas.getByText("20 – 70 %")).toBeVisible()
+    expect(filledAt(canvasElement, 0.1)).toBe(false)
+    expect(filledAt(canvasElement, 0.5)).toBe(true)
+    expect(filledAt(canvasElement, 0.8)).toBe(false)
   },
 }
 

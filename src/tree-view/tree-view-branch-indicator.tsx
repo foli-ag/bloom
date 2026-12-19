@@ -1,10 +1,10 @@
-import { TreeView as Seed } from "@foliag/seeds/tree-view"
+import { TreeView as Ark } from "#ark/tree-view"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { indicatorChevron } from "../internal/disclosure.js"
 import { Chevron, Mark } from "../internal/icons.jsx"
 
-export type TreeViewBranchIndicatorProps = Omit<Seed.BranchIndicatorProps<"span">, "class" | "children" | "as"> & {
+export type TreeViewBranchIndicatorProps = Omit<Ark.NodeIndicatorProps, "type" | "class" | "children" | "as"> & {
   class?: string | undefined
 }
 
@@ -15,8 +15,9 @@ export type TreeViewBranchIndicatorProps = Omit<Seed.BranchIndicatorProps<"span"
  */
 export function TreeViewBranchIndicator(props: TreeViewBranchIndicatorProps): Element {
   return (
-    <Seed.Branch.Indicator
-      as="span"
+    <Ark.NodeIndicator
+      type="expanded"
+      render={(p) => <span {...p()} />}
       {...omit(props, "class")}
       class={indicatorChevron({
         class: [
@@ -30,7 +31,7 @@ export function TreeViewBranchIndicator(props: TreeViewBranchIndicatorProps): El
         <circle cx="12" cy="12" r="9" class="opacity-25" />
         <path d="M12 3a9 9 0 0 1 9 9" />
       </Mark>
-    </Seed.Branch.Indicator>
+    </Ark.NodeIndicator>
   )
 }
 

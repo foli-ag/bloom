@@ -5,11 +5,17 @@
 
 # @foliag/bloom
 
-Styled Solid 2 components for generic products, built on [`@foliag/seeds`](https://github.com/foli-ag/seeds) and
+Styled Solid 2 components for generic products, built on [Ark UI](https://ark-ui.com/) and
 Tailwind CSS 4. They are made for apps a farmer uses on a phone, in the sun, with one hand, often on a poor connection.
 
-Each component is imported from its own subpath, as in `@foliag/seeds`, with no root entry. A server or a dev server
+Each component is imported from its own subpath, with no root entry. A server or a dev server
 does not tree-shake, so a root entry would load every component.
+
+Bloom ships the Solid 2 implementation of Ark with the package. Consumers do not fetch or build Ark.
+For maintainers, `bun run ark` prepares the checksum-pinned revision in `scripts/ark.json` before development,
+builds and tests. Set `ARK_ARCHIVE` to a local copy of that tarball for an offline build. The generated JSX,
+declarations and Ark license are in `dist/ark`. Replace this build step with the upstream npm package once it
+supports this Solid version.
 
 | Component | Import | What it is |
 |---|---|---|
@@ -113,7 +119,15 @@ Bloom empties them, so a clear button rendered as `<Select.Clear as={Button}>Eff
 
 ## Design rules
 
-These are held by the stories, which run axe and fail on a violation, so a change that breaks one fails `bun run test`.
+Open [Bloom, before and after](design-review/changes.html) locally to compare components at 320, 390 and 1120 px.
+Keep the adjacent scripts, styles, fonts and screenshots with the page. The five examples in **Workflows / Farm**
+are interactive in Storybook. The offline report shows their initial and resulting states.
+
+Use `variant="compact"` for described Checkbox and RadioGroup choices, `stackBelow={480}` on Splitter.Root to stack
+panels in a narrow container, and `sheetTitle` on Select.Positioner to repeat a covered field label on phones.
+These options are additive. See [the Ark migration review](ARK-REVIEW.md) for lower-level API and DOM changes.
+
+The stories check these rules with axe and targeted interaction and geometry assertions.
 
 - **Contrast.** Text is 7:1 (AAA) and every edge or ring that has to be found is 3:1, in light, dark, and with more
   contrast. `Foundations/Colors/Contrast` measures every pair in the browser in all four settings. `#74b24c` is only
@@ -123,14 +137,14 @@ These are held by the stories, which run axe and fail on a violation, so a chang
   so a thumb that misses the words still lands on it. Anything pressed takes the `pressable` utility: no zoom on a
   quick second tap, and no grey flash from the browser over the component's own press.
 - **Type.** Barlow Semi Condensed at weight 500 and up, 18px body, nothing under 16px, all in `rem`.
-- **Motion.** Smooth before lively. Whatever moves or changes color eases on one critically damped spring
-  (`--ease-smooth`), so the parts of one change arrive together and nothing swings back and forth. What appears by
+- **Motion.** Most transitions use the same critically damped spring (`--ease-smooth`) at different speeds:
+  180ms for action colors, 240ms for controls and floating panels, 280ms for indicator travel, 320ms for folds and
+  dialogs, 400ms for sheets and 200ms for a standard exit. What appears by
   growing pops once, 4% past its size (`--ease-pop`). A finger going down is met in 90ms, colors included, so even a
   quick tap shows, and the control comes back up when it lifts. What opens and closes does so on transitions (the
   `presence-*` utilities in `theme.css`), so a change of mind half way turns it round from where it is instead of
-  snapping, and nothing animates as a page loads. Only transform and opacity move, on the compositor, except a section
-  that folds and a split moved by a key, which have to push what follows them; what follows a finger has no transition
-  while it does. `Foundations/Motion` fails if a curve starts to wobble or a panel closed half way snaps open. Under
+  snapping. Prefer transform and opacity; folds, split panes and the floating navigation viewport also animate layout.
+  Anything following a finger does so without a transition. `Foundations/Motion` fails if a curve starts to wobble or a panel closed half way snaps open. Under
   reduced motion nothing moves or overshoots, fades and colors stay, and a spinner keeps turning, slower.
   `skills/bloom-motion` films an animation frame by frame to check it.
 - **Focus.** Where the keyboard is, the control's edge turns the focus color, 3px thick over its border, so the control

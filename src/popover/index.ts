@@ -1,3 +1,3 @@
 export * as Popover from "./popover.js"
-export { usePopoverContext, type UsePopoverProps, type UsePopoverReturn } from "@foliag/seeds/popover"
-export { usePopover } from "./use-popover.js"
+export { usePopoverContext, type UsePopoverReturn } from "#ark/popover"
+export { usePopover, type UsePopoverProps } from "./use-popover.js"

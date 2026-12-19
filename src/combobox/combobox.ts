@@ -1,4 +1,4 @@
-import { Combobox as Seed } from "@foliag/seeds/combobox"
+import { Combobox as Ark } from "#ark/combobox"
 import { ComboboxChip } from "./combobox-chip.jsx"
 import { ComboboxChipText } from "./combobox-chip-text.jsx"
 import { ComboboxChipTrigger } from "./combobox-chip-trigger.jsx"
@@ -39,10 +39,10 @@ export {
 export { ComboboxRoot as Root, type ComboboxRootProps as RootProps } from "./combobox-root.jsx"
 export type { ComboboxTriggerProps as TriggerProps } from "./combobox-trigger.jsx"
 export type { ComboboxTriggerClearProps as TriggerClearProps } from "./combobox-trigger-clear.jsx"
-export type ContextProps = Seed.ContextProps
-export type InputValueChangeDetails = Seed.InputValueChangeDetails
-export type OpenChangeDetails = Seed.OpenChangeDetails
-export type ValueChangeDetails<T = any> = Seed.ValueChangeDetails<T>
+export type ContextProps = Ark.ContextProps<any>
+export type InputValueChangeDetails = Ark.InputValueChangeDetails
+export type OpenChangeDetails = Ark.OpenChangeDetails
+export type ValueChangeDetails<T = any> = Ark.ValueChangeDetails<T>
 
 export const Trigger = /* @__PURE__ */ Object.assign(ComboboxTrigger, {
   Open: ComboboxTrigger,
@@ -61,5 +61,5 @@ export const Chip = /* @__PURE__ */ Object.assign(ComboboxChip, {
   Trigger: ComboboxChipTrigger,
 })
 
-// Seeds' own, with no look
-export const Context: typeof Seed.Context = Seed.Context
+// Ark's own, with no look
+export const Context: typeof Ark.Context = Ark.Context

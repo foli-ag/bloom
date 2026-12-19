@@ -1,9 +1,9 @@
-import { RatingGroup as Seed } from "@foliag/seeds/rating-group"
+import { RatingGroup as Ark } from "#ark/rating-group"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { Mark } from "../internal/icons.jsx"
 
-export type RatingGroupItemProps = Omit<Seed.ItemProps, "class" | "children"> & {
+export type RatingGroupItemProps = Omit<Ark.ItemProps, "class" | "children"> & {
   class?: string | undefined
 }
 
@@ -13,7 +13,7 @@ export type RatingGroupItemProps = Omit<Seed.ItemProps, "class" | "children"> & 
  */
 export function RatingGroupItem(props: RatingGroupItemProps): Element {
   return (
-    <Seed.Item
+    <Ark.Item
       {...omit(props, "class")}
       // Zag calls each star a "rating" in English, which a screen reader says after its name. A radio says enough.
       aria-roledescription={false}
@@ -27,7 +27,7 @@ export function RatingGroupItem(props: RatingGroupItemProps): Element {
           <path d={star} />
         </Mark>
       </span>
-    </Seed.Item>
+    </Ark.Item>
   )
 }
 
@@ -59,7 +59,7 @@ const filled = tv({
     "[transition:scale_var(--duration-exit)_var(--ease-smooth),opacity_var(--duration-exit)_var(--ease-smooth)]",
     "group-data-highlighted/item:scale-100 group-data-highlighted/item:opacity-100",
     "group-data-highlighted/item:[transition:scale_var(--duration-pop)_var(--ease-pop),opacity_var(--duration-exit)_var(--ease-smooth)]",
-    "group-data-half/item:[clip-path:inset(0_50%_0_0)] rtl:group-data-half/item:[clip-path:inset(0_0_0_50%)]",
+    "[clip-path:inset(0_calc(100%_-_var(--rating-group-item-fill))_0_0)] rtl:[clip-path:inset(0_0_0_calc(100%_-_var(--rating-group-item-fill)))]",
     "group-data-disabled/item:fill-disabled-ink group-data-disabled/item:text-disabled-ink",
   ],
 })

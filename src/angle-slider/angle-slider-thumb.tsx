@@ -1,8 +1,8 @@
-import { AngleSlider as Seed, useAngleSliderContext } from "@foliag/seeds/angle-slider"
+import { AngleSlider as Ark, useAngleSliderContext } from "#ark/angle-slider"
 import { createMemo, omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 
-export type AngleSliderThumbProps = Omit<Seed.ThumbProps, "class" | "children"> & {
+export type AngleSliderThumbProps = Omit<Ark.ThumbProps, "class" | "children"> & {
   /**
    * The angle as a screen reader says it, such as "45°" or "Nord-est". Zag gives only the bare number, so pass it
    * whenever the unit matters.
@@ -29,7 +29,7 @@ export function AngleSliderThumb(props: AngleSliderThumbProps): Element {
     return previous + ((((next - previous) % 360) + 540) % 360) - 180
   })
   return (
-    <Seed.Thumb
+    <Ark.Thumb
       {...omit(props, "class")}
       class={thumb({ class: props.class })}
       style={{ rotate: `${turn()}deg` }}
@@ -38,7 +38,7 @@ export function AngleSliderThumb(props: AngleSliderThumbProps): Element {
       <span aria-hidden="true" class={needle()} />
       <span aria-hidden="true" class={hub()} />
       <span aria-hidden="true" class={knob()} />
-    </Seed.Thumb>
+    </Ark.Thumb>
   )
 }
 

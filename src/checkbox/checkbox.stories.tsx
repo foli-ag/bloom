@@ -23,7 +23,7 @@ export const Playground: Story = {
     readOnly: { control: "boolean" },
     invalid: { control: "boolean" },
     required: { control: "boolean" },
-    variant: { control: "inline-radio", options: ["row", "card"] },
+    variant: { control: "inline-radio", options: ["row", "compact", "card"] },
     name: { control: "text" },
   },
 }
@@ -54,7 +54,7 @@ export const Group: Story = {
 /** A sentence under the title says what the choice means. It is muted, at 7:1, and read out after the box's name. */
 export const WithDescription: Story = {
   render: (args) => (
-    <div class="w-96">
+    <div class="w-[min(24rem,100vw-2rem)]">
       <Checkbox {...args}>
         <Checkbox.Label>Agriculture biologique</Checkbox.Label>
         <Checkbox.Description>Sans produit de synthèse depuis trois ans</Checkbox.Description>
@@ -68,6 +68,20 @@ export const WithDescription: Story = {
  * ticked one shows by its box in the corner, its thicker green edge and its tint. The app lays them in a grid that
  * becomes one column on a phone.
  */
+export const Compact: Story = {
+  render: () => <Practices compact />,
+  parameters: { layout: "padded" },
+  play: async ({ canvasElement }) => {
+    const hedges = within(canvasElement).getByRole("checkbox", { name: "Haies" })
+    const tile = hedges.closest("label")!
+    expect(tile.getBoundingClientRect().height).toBeGreaterThanOrEqual(48)
+    await userEvent.click(within(tile).getByText("Haies"))
+    expect(hedges).toBeChecked()
+    await userEvent.keyboard(" ")
+    expect(hedges).not.toBeChecked()
+  },
+}
+
 export const Cards: Story = {
   render: () => <Practices />,
   parameters: { layout: "padded" },
@@ -88,7 +102,7 @@ export const TestTicksFromLabelAndSpace: Story = {
     expect(args.onCheckedChange).toHaveBeenLastCalledWith(expect.objectContaining({ checked: true }))
     await userEvent.keyboard(" ")
     expect(box).not.toBeChecked()
-    expect(canvasElement.querySelector("[data-part=control]")).toHaveAttribute("data-state", "unchecked")
+    expect(canvasElement.querySelector("[data-checkbox-control]")).toHaveAttribute("data-state", "unchecked")
   },
 }
 
@@ -96,12 +110,12 @@ export const TestTicksFromLabelAndSpace: Story = {
 export const TestWholeRow: Story = {
   name: "Test: Whole row is the target",
   render: (args) => (
-    <div class="w-80">
+    <div data-testid="row-container" class="w-[min(20rem,100vw-2rem)]">
       <Checkbox {...args} />
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const { right, top, height } = canvasElement.querySelector("div.w-80")!.getBoundingClientRect()
+    const { right, top, height } = within(canvasElement).getByTestId("row-container").getBoundingClientRect()
     await userEvent.click(document.elementFromPoint(right - 8, top + height / 2)!)
     expect(within(canvasElement).getByRole("checkbox", { name: "Irrigué" })).toBeChecked()
   },
@@ -117,8 +131,8 @@ export const TestLongLabel: Story = {
     </div>
   ),
   play: ({ canvasElement }) => {
-    const box = canvasElement.querySelector("[data-part=control]")!.getBoundingClientRect()
-    const label = canvasElement.querySelector("[data-part=control]")!.nextElementSibling!.getBoundingClientRect()
+    const box = canvasElement.querySelector("[data-checkbox-control]")!.getBoundingClientRect()
+    const label = canvasElement.querySelector("[data-checkbox-control]")!.nextElementSibling!.getBoundingClientRect()
     expect(label.height).toBeGreaterThan(box.height * 2)
     expect(Math.abs(box.top - label.top)).toBeLessThanOrEqual(1)
   },
@@ -130,7 +144,7 @@ export const TestKeyboardFocus: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.tab()
     expect(within(canvasElement).getByRole("checkbox", { name: "Irrigué" })).toHaveFocus()
-    expect(canvasElement.querySelector("[data-part=control]")).toHaveAttribute("data-focus-visible")
+    expect(canvasElement.querySelector("[data-checkbox-control]")).toHaveAttribute("data-focus-visible")
   },
 }
 
@@ -142,7 +156,7 @@ export const TestUntickFadesOut: Story = {
   name: "Test: Unticked, the tick fades out",
   args: { defaultChecked: true },
   play: async ({ canvasElement }) => {
-    const control = canvasElement.querySelector<HTMLElement>("[data-part=control]")!
+    const control = canvasElement.querySelector<HTMLElement>("[data-checkbox-control]")!
     const tick = control.querySelector("path")!
     // How much of the tick shows: its opacity times that of everything up to the box
     const shown = () => {
@@ -217,7 +231,7 @@ export const TestCardsTickAndKeys: Story = {
     const ring = getComputedStyle(next)
     expect(ring.outlineStyle).toBe("solid")
     expect(Number.parseFloat(ring.outlineOffset) + Number.parseFloat(ring.outlineWidth)).toBeLessThanOrEqual(0)
-    expect(getComputedStyle(next.querySelector("[data-part=control]")!).outlineStyle).toBe("none")
+    expect(getComputedStyle(next.querySelector("[data-checkbox-control]")!).outlineStyle).toBe("none")
   },
 }
 
@@ -227,7 +241,7 @@ export const TestCardsOnAPhone: Story = {
   name: "Test: Tiles on a phone",
   globals: { viewport: { value: "mobile2", isRotated: false } },
   play: ({ canvasElement }) => {
-    const lefts = [...canvasElement.querySelectorAll("[data-part=root]")].map((tile) =>
+    const lefts = [...canvasElement.querySelectorAll("[data-checkbox-root]")].map((tile) =>
       Math.round(tile.getBoundingClientRect().left),
     )
     expect(new Set(lefts).size).toBe(1)
@@ -274,13 +288,17 @@ const practices = [
   },
 ] as const
 
-function Practices() {
+function Practices(props: { compact?: boolean }) {
   return (
     <fieldset class="grid w-[min(48rem,calc(100vw-2rem))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
       <legend class="mb-2 text-lg font-bold tracking-heading">Pratiques sur la ferme</legend>
       <For each={practices}>
         {(practice) => (
-          <Checkbox variant="card" name={practice.name} defaultChecked={practice.name === "couverts"}>
+          <Checkbox
+            variant={props.compact ? "compact" : "card"}
+            name={practice.name}
+            defaultChecked={practice.name === "couverts"}
+          >
             <Checkbox.Media>
               <svg
                 viewBox="0 0 24 24"

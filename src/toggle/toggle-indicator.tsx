@@ -1,10 +1,10 @@
-import { Toggle as Seed } from "@foliag/seeds/toggle"
+import { Toggle as Ark } from "#ark/toggle"
 import type { JSX } from "@solidjs/web"
 import { omit, Show, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { Mark, tick } from "../internal/icons.jsx"
 
-export type ToggleIndicatorProps = Omit<Seed.IndicatorProps<"span">, "class" | "children" | "fallback" | "as"> & {
+export type ToggleIndicatorProps = Omit<Ark.IndicatorProps, "class" | "children" | "fallback" | "as"> & {
   /** A mark of the app's own to show while pressed, instead of the tick */
   children?: JSX.Element
   /** A mark to show while not pressed, instead of nothing */
@@ -18,7 +18,7 @@ export type ToggleIndicatorProps = Omit<Seed.IndicatorProps<"span">, "class" | "
  * technology: the toggle is announced as pressed.
  */
 export function ToggleIndicator(props: ToggleIndicatorProps): Element {
-  // The seeds part shows its children while pressed and its fallback otherwise. Both are this one node, so neither mark
+  // The Ark part shows its children while pressed and its fallback otherwise. Both are this one node, so neither mark
   // is taken out as the toggle changes: each fades out as well as in, and turns round from where it is.
   const marks = (
     <span class="grid">
@@ -35,8 +35,7 @@ export function ToggleIndicator(props: ToggleIndicatorProps): Element {
     </span>
   )
   return (
-    <Seed.Indicator
-      as="span"
+    <Ark.Indicator
       aria-hidden="true"
       {...omit(props, "class", "children", "fallback")}
       data-fallback={props.fallback === undefined ? undefined : ""}
@@ -44,7 +43,7 @@ export function ToggleIndicator(props: ToggleIndicatorProps): Element {
       class={indicator({ class: props.class })}
     >
       {marks}
-    </Seed.Indicator>
+    </Ark.Indicator>
   )
 }
 
@@ -61,12 +60,12 @@ const mark = tv({
   variants: {
     shown: {
       on: [
-        "group-data-[state=on]/indicator:scale-100 group-data-[state=on]/indicator:opacity-100",
-        "group-data-[state=on]/indicator:[transition:scale_var(--duration-pop)_var(--ease-pop),opacity_var(--duration-exit)_var(--ease-smooth)]",
+        "group-data-pressed/indicator:scale-100 group-data-pressed/indicator:opacity-100",
+        "group-data-pressed/indicator:[transition:scale_var(--duration-pop)_var(--ease-pop),opacity_var(--duration-exit)_var(--ease-smooth)]",
       ],
       off: [
-        "group-data-[state=off]/indicator:scale-100 group-data-[state=off]/indicator:opacity-100",
-        "group-data-[state=off]/indicator:[transition:scale_var(--duration-pop)_var(--ease-pop),opacity_var(--duration-exit)_var(--ease-smooth)]",
+        "group-not-data-pressed/indicator:scale-100 group-not-data-pressed/indicator:opacity-100",
+        "group-not-data-pressed/indicator:[transition:scale_var(--duration-pop)_var(--ease-pop),opacity_var(--duration-exit)_var(--ease-smooth)]",
       ],
     },
   },

@@ -8,7 +8,7 @@ export interface PopoverActionsProps {
   class?: string | undefined
 }
 
-/** The popover's buttons, a part seeds does not have: stacked at full width on a phone, in a row at the end from 640px */
+/** The popover's buttons, a part Ark does not have: stacked at full width on a phone, in a row at the end from 640px */
 export function PopoverActions(props: PopoverActionsProps): Element {
   return <div class={actions({ class: props.class })}>{props.children}</div>
 }

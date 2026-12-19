@@ -1,10 +1,10 @@
-import { PasswordInput as Seed, usePasswordInputContext } from "@foliag/seeds/password-input"
+import { PasswordInput as Ark, usePasswordInputContext } from "#ark/password-input"
 import type { JSX } from "@solidjs/web"
 import { createUniqueId, omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { Mark } from "../internal/icons.jsx"
 
-export type PasswordInputIndicatorProps = Omit<Seed.IndicatorProps, "class" | "children" | "fallback"> & {
+export type PasswordInputIndicatorProps = Omit<Ark.IndicatorProps, "class" | "children" | "fallback"> & {
   /** What a press does while the password shows, such as "Masquer". It names the button, so it is required. */
   children: JSX.Element
   /** What a press does while the password is hidden, such as "Afficher" */
@@ -24,7 +24,7 @@ export function PasswordInputIndicator(props: PasswordInputIndicatorProps): Elem
   const api = usePasswordInputContext()
   const cut = createUniqueId()
   const visible = () => api().visible
-  // Seeds swaps its children for `fallback` as the password shows. Both are these same nodes, built once, so nothing is
+  // Ark swaps its children for `fallback` as the password shows. Both are these same nodes, built once, so nothing is
   // rebuilt and every change below is a transition that can turn round half way.
   const content = (
     <>
@@ -40,7 +40,7 @@ export function PasswordInputIndicator(props: PasswordInputIndicatorProps): Elem
         </g>
         <path d={strike} pathLength="1" class={line()} />
       </Mark>
-      <span class="grid">
+      <span class="grid max-[360px]:sr-only">
         <span aria-hidden={visible() ? undefined : "true"} class={shownWords()}>
           {props.children}
         </span>
@@ -51,15 +51,15 @@ export function PasswordInputIndicator(props: PasswordInputIndicatorProps): Elem
     </>
   )
   return (
-    // Solid 2 removes an attribute set to `false`, and seeds passes `false` on where it skips `undefined`
-    <Seed.Indicator
+    // Solid 2 removes an attribute set to `false`, and Ark passes `false` on where it skips `undefined`
+    <Ark.Indicator
       {...omit(props, "class", "children", "fallback")}
       aria-hidden={false}
       fallback={content}
       class={indicator({ class: props.class })}
     >
       {content}
-    </Seed.Indicator>
+    </Ark.Indicator>
   )
 }
 
@@ -71,7 +71,7 @@ const indicator = tv({ base: "group/indicator inline-flex items-center gap-2" })
 // A line is drawn by moving the dash along its path, which takes a repaint of a 20px glyph and no layout
 const line = tv({
   base: [
-    "[stroke-dasharray:1] [stroke-dashoffset:1] transition-[stroke-dashoffset] duration-(--duration-smooth) ease-smooth",
+    "[stroke-dasharray:1] [stroke-dashoffset:1] transition-[stroke-dashoffset] duration-(--duration-slide) ease-smooth",
     "group-data-[state=visible]/indicator:[stroke-dashoffset:0]",
   ],
 })

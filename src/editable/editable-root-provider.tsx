@@ -1,12 +1,35 @@
-import { Editable as Seed } from "@foliag/seeds/editable"
+import { Editable as Ark } from "#ark/editable"
+import type { JSX } from "@solidjs/web"
 import { omit, type Element } from "solid-js"
 import { fieldRoot } from "../internal/field.js"
+import { FieldContext, type UseEditableReturn } from "./use-editable.js"
 
-export type EditableRootProviderProps = Omit<Seed.RootProviderProps, "class"> & {
+export type EditableRootProviderProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "class" | "value"> & {
+  value: UseEditableReturn
   class?: string | undefined
 }
 
-/** A root for a machine made with bloom's `useEditable`, whose state the app then reads and sets from outside it */
 export function EditableRootProvider(props: EditableRootProviderProps): Element {
-  return <Seed.RootProvider {...omit(props, "class")} class={fieldRoot({ class: props.class })} />
+  const field = () => props.value
+  const options = () => field().props()
+  return (
+    <FieldContext value={props.value}>
+      <Ark.RootProvider value={props.value}>
+        <div
+          {...omit(props, "class", "children", "value")}
+          data-editable-root=""
+          class={fieldRoot({ class: props.class })}
+        >
+          {props.children}
+          <input
+            type="hidden"
+            name={options().name}
+            form={options().form}
+            disabled={options().disabled}
+            value={field().value()}
+          />
+        </div>
+      </Ark.RootProvider>
+    </FieldContext>
+  )
 }

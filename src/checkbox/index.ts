@@ -1,4 +1,4 @@
-import type { Checkbox as Seed } from "@foliag/seeds/checkbox"
+import type { Checkbox as Ark } from "#ark/checkbox"
 
 export {
   Checkbox,
@@ -8,5 +8,5 @@ export {
   type MediaProps as CheckboxMediaProps,
 } from "./checkbox.jsx"
 
-export type CheckedChangeDetails = Seed.CheckedChangeDetails
-export type CheckedState = Seed.CheckedState
+export type CheckedChangeDetails = Ark.CheckedChangeDetails
+export type CheckedState = Ark.CheckedState

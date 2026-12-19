@@ -1,21 +1,23 @@
-import { Drawer as Seed } from "@foliag/seeds/drawer"
-import { omit, type Element } from "solid-js"
+import type { CloseOptions } from "../internal/dismissal.js"
+import { Drawer as Ark } from "#ark/drawer"
+import { createUniqueId, omit, type Element } from "solid-js"
 import { DialogLookContext, lookOf, type DialogPhone, type DialogSize } from "./dialog-look.js"
-import { closesOnInteractOutside, type SwipeProp } from "./use-dialog.js"
+import { dialogDismissable, type SwipeProp } from "./use-dialog.js"
 
-export type DialogRootProps = Omit<Seed.RootProps, "lazyMount" | "unmountOnExit" | SwipeProp> & {
-  /**
-   * How wide the card is from 640px: `sm` (28rem) for a question, `md` (32rem, the default) for a short form, `lg`
-   * (48rem) for a table or a long text. On a phone it is the width of the screen whatever its size.
-   */
-  size?: DialogSize | undefined
-  /**
-   * What it is on a phone: a sheet from the bottom edge (`sheet`, the default), or the whole screen (`full-screen`), for
-   * a long form that would be cramped in a sheet. A full-screen dialog slides up from the bottom edge as the sheet does,
-   * clears the notch and the home indicator, and keeps its `Actions` at the foot of the screen. From 640px it is a card.
-   */
-  phone?: DialogPhone | undefined
-}
+export type DialogRootProps = CloseOptions &
+  Omit<Ark.RootProps, "lazyMount" | "unmountOnExit" | SwipeProp> & {
+    /**
+     * How wide the card is from 640px: `sm` (28rem) for a question, `md` (32rem, the default) for a short form, `lg`
+     * (48rem) for a table or a long text. On a phone it is the width of the screen whatever its size.
+     */
+    size?: DialogSize | undefined
+    /**
+     * What it is on a phone: a sheet from the bottom edge (`sheet`, the default), or the whole screen (`full-screen`), for
+     * a long form that would be cramped in a sheet. A full-screen dialog slides up from the bottom edge as the sheet does,
+     * clears the notch and the home indicator, and keeps its `Actions` at the foot of the screen. From 640px it is a card.
+     */
+    phone?: DialogPhone | undefined
+  }
 
 /**
  * A question or a short task that has to be dealt with before going back to the page. On a phone it rises from the
@@ -46,12 +48,14 @@ export type DialogRootProps = Omit<Seed.RootProps, "lazyMount" | "unmountOnExit"
  * <Dialog.Root size="lg" phone="full-screen">…</Dialog.Root>
  */
 export function DialogRoot(props: DialogRootProps): Element {
+  const id = createUniqueId()
   return (
     <DialogLookContext value={lookOf(props)}>
-      <Seed.Root
-        {...omit(props, "size", "phone", "closeOnInteractOutside")}
+      <Ark.Root
+        {...omit(props, "size", "phone", "dismissable", "closeOnEscape", "closeOnInteractOutside")}
+        id={props.id ?? id}
         swipeDirection="down"
-        closeOnInteractOutside={closesOnInteractOutside(props)}
+        dismissable={dialogDismissable(props, props.id ?? id)}
         lazyMount
         unmountOnExit
       />

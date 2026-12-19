@@ -12,7 +12,7 @@ export interface ComboboxLoadingProps {
 
 /**
  * Rows of skeleton bars where the options will be, shown while the `Root` is `loading`, in the `Positioner` after the
- * `Content`. A part seeds does not have: its words, which a screen reader says as the search starts, are the app's,
+ * `Content`. A part Ark does not have: its words, which a screen reader says as the search starts, are the app's,
  * and a listbox may hold only options.
  */
 export function ComboboxLoading(props: ComboboxLoadingProps): Element {

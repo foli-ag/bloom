@@ -14,7 +14,19 @@ function Parcel(props: Partial<Tabs.RootProps>) {
   return (
     <Tabs.Root defaultValue="resume" {...props} class="w-full max-w-xl">
       <Tabs.List aria-label="Les Grands Champs">
-        <For each={pages}>{(page) => <Tabs.Trigger value={page.value}>{page.label}</Tabs.Trigger>}</For>
+        <For each={pages}>
+          {(page) => (
+            <Tabs.Trigger value={page.value} aria-label={page.label}>
+              {page.value === "analyses" ? (
+                <span>
+                  Analyses<span class="max-[380px]:hidden">{" de sol"}</span>
+                </span>
+              ) : (
+                page.label
+              )}
+            </Tabs.Trigger>
+          )}
+        </For>
         <Tabs.Indicator />
       </Tabs.List>
       <For each={pages}>{(page) => <Tabs.Content value={page.value}>{page.text}</Tabs.Content>}</For>
@@ -58,7 +70,7 @@ export const SegmentedVertical: Story = {
 
 /** Under the tab whose page shows */
 function expectIndicatorUnder(tab: HTMLElement) {
-  const bar = document.querySelector("[data-scope=tabs][data-part=indicator]")!.getBoundingClientRect()
+  const bar = document.querySelector("[data-tabs-indicator]")!.getBoundingClientRect()
   const { left, width, bottom } = tab.getBoundingClientRect()
   expect(bar.left).toBeCloseTo(left, 0)
   expect(bar.width).toBeCloseTo(width, 0)
@@ -83,9 +95,9 @@ export const TestTappingATab: Story = {
     expect(tab).toHaveAttribute("aria-selected", "true")
     expect(canvas.getByRole("tabpanel", { name: "Interventions" })).toHaveTextContent("14 interventions")
     expect(canvas.queryByText(/Blé tendre/)).not.toBeVisible()
-    expect(args.onValueChange).toHaveBeenLastCalledWith({ value: "interventions" })
+    expect(args.onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: "interventions" }))
     // The bar slides and stretches by its transform alone, which goes on while the page is busy showing the new tab
-    const bar = canvasElement.querySelector("[data-part=indicator]")!
+    const bar = canvasElement.querySelector("[data-tabs-indicator]")!
     const moving = bar.getAnimations({ subtree: true }) as CSSTransition[]
     expect(moving.length).toBeGreaterThan(0)
     for (const transition of moving) expect(["translate", "scale"]).toContain(transition.transitionProperty)
@@ -142,6 +154,20 @@ export const TestOnAPhone: Story = {
     await userEvent.click(documents)
     await settled()
     expectIndicatorUnder(documents)
+    await userEvent.keyboard("{Home}")
+    const first = within(list).getByRole("tab", { name: "Résumé" })
+    await waitFor(() => expect(first).toHaveFocus())
+    await waitFor(() =>
+      expect(first.getBoundingClientRect().left).toBeGreaterThanOrEqual(list.getBoundingClientRect().left),
+    )
+    await userEvent.keyboard("{End}")
+    await waitFor(() => expect(documents).toHaveFocus())
+    await waitFor(() =>
+      // Scroll offsets are integral pixels, even when text widths are fractional.
+      expect(Math.round(documents.getBoundingClientRect().right)).toBeLessThanOrEqual(
+        Math.round(list.getBoundingClientRect().right),
+      ),
+    )
   },
 }
 
@@ -153,7 +179,7 @@ export const TestVertical: Story = {
     const tab = within(canvasElement).getByRole("tab", { name: "Analyses de sol" })
     await userEvent.click(tab)
     await settled()
-    const bar = canvasElement.querySelector("[data-part=indicator]")!.getBoundingClientRect()
+    const bar = canvasElement.querySelector("[data-tabs-indicator]")!.getBoundingClientRect()
     const box = tab.getBoundingClientRect()
     expect(bar.top).toBeCloseTo(box.top, 0)
     expect(bar.height).toBeCloseTo(box.height, 0)
@@ -174,7 +200,7 @@ export const TestWithMoreContrast: Story = {
 
 /** The pill's box against its tab's. Zag measures in whole pixels, so it may sit half a pixel off a tab at a fraction. */
 function expectPillBehind(tab: HTMLElement) {
-  const pill = document.querySelector("[data-scope=tabs][data-part=indicator]")!.getBoundingClientRect()
+  const pill = document.querySelector("[data-tabs-indicator]")!.getBoundingClientRect()
   const box = tab.getBoundingClientRect()
   expect(Math.abs(pill.left - box.left)).toBeLessThanOrEqual(1)
   expect(Math.abs(pill.top - box.top)).toBeLessThanOrEqual(1)
@@ -195,7 +221,7 @@ export const TestSegmentedTapping: Story = {
     expectPillBehind(canvas.getByRole("tab", { name: "Résumé" }))
     const tab = canvas.getByRole("tab", { name: "Analyses de sol" })
     await userEvent.click(tab)
-    const pill = canvasElement.querySelector("[data-part=indicator]")!
+    const pill = canvasElement.querySelector("[data-tabs-indicator]")!
     const moving = pill.getAnimations({ subtree: true }) as CSSTransition[]
     expect(moving.map((transition) => transition.transitionProperty).sort()).toEqual([
       "scale",

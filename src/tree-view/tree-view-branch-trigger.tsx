@@ -1,15 +1,17 @@
-import type { ValidComponent } from "@foliag/seeds/polymorphic"
-import { TreeView as Seed } from "@foliag/seeds/tree-view"
+import { part, type ArkProps, type ValidComponent } from "../internal/polymorphic.js"
+import { TreeView as Ark } from "#ark/tree-view"
 import type { Element } from "solid-js"
 
-export type TreeViewBranchTriggerProps<As extends ValidComponent = "button"> = Seed.BranchTriggerProps<As>
+const Trigger = /* @__PURE__ */ part(Ark.NodeExpandTrigger, "button")
+
+export type TreeViewBranchTriggerProps<As extends ValidComponent = "button"> = ArkProps<As, Ark.NodeExpandTriggerProps>
 
 /**
- * Opens or closes its branch, for a button of the app's own inside the row. Seeds' own, with no look: render it as a
+ * Opens or closes its branch, for a button of the app's own inside the row. Ark's own, with no look: render it as a
  * `Button` with words. `Branch.Control` already opens the branch, so most trees do not need it.
  */
 export function TreeViewBranchTrigger<As extends ValidComponent = "button">(
   props: TreeViewBranchTriggerProps<As>,
 ): Element {
-  return <Seed.Branch.Trigger {...(props as Seed.BranchTriggerProps)} />
+  return <Trigger {...props} />
 }

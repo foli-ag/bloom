@@ -1,4 +1,4 @@
-import { Drawer as Seed } from "@foliag/seeds/drawer"
+import { Drawer as Ark } from "#ark/drawer"
 import type { JSX } from "@solidjs/web"
 import { omit, Show, untrack, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
@@ -6,7 +6,7 @@ import { DrawerGrabber } from "../drawer/drawer-grabber.jsx"
 import { DrawerGrabberIndicator } from "../drawer/drawer-grabber-indicator.jsx"
 import { useDialogLook } from "./dialog-look.js"
 
-export type DialogContentProps = Omit<Seed.ContentProps, "class" | "draggable" | "children"> & {
+export type DialogContentProps = Omit<Ark.ContentProps, "class" | "draggable" | "children"> & {
   children?: JSX.Element
   class?: string | undefined
 }
@@ -30,11 +30,10 @@ export type DialogContentProps = Omit<Seed.ContentProps, "class" | "draggable" |
 export function DialogContent(props: DialogContentProps): Element {
   const look = useDialogLook()
   return (
-    <Seed.Content
+    <Ark.Content
       {...omit(props, "class", "ref", "children")}
       draggable={false}
       ref={(element: HTMLElement) => {
-        answerPressesOutside(element)
         forwardRef(
           untrack(() => props.ref),
           element,
@@ -48,34 +47,8 @@ export function DialogContent(props: DialogContentProps): Element {
         </DrawerGrabber>
       </Show>
       {props.children}
-    </Seed.Content>
+    </Ark.Content>
   )
-}
-
-/**
- * Zag tells the content about a press outside it with a `pointerdown.outside` event, and cancels that event when the
- * dialog is to stay open. The cancel comes from a listener added after this one, so the check waits for the event to
- * be through. A press in a layer above, such as a select's sheet, or under another dialog, is not cancelled, and goes
- * unanswered. The swell runs on the positioner (`data-swell`), and a second press while it runs adds nothing, as
- * starting it over would jump.
- */
-function answerPressesOutside(content: HTMLElement) {
-  content.addEventListener("pointerdown.outside", (event) => {
-    queueMicrotask(() => {
-      if (!event.defaultPrevented || content.getAttribute("data-state") !== "open") return
-      const positioner = content.closest<HTMLElement>('[data-scope="drawer"][data-part="positioner"]')
-      if (!positioner || positioner.hasAttribute("data-swell")) return
-      const settle = (end: Event) => {
-        if (end.target !== positioner) return
-        positioner.removeAttribute("data-swell")
-        positioner.removeEventListener("animationend", settle)
-        positioner.removeEventListener("animationcancel", settle)
-      }
-      positioner.addEventListener("animationend", settle)
-      positioner.addEventListener("animationcancel", settle)
-      positioner.setAttribute("data-swell", "")
-    })
-  })
 }
 
 /** The caller's own ref, which the compiler hands over as a callback or an array of them */
@@ -94,8 +67,8 @@ const content = tv({
     "[--dialog-left:1.25rem] [--dialog-right:1.25rem] pr-(--dialog-right) pl-(--dialog-left)",
     "shadow-overlay outline-none",
     "max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))] max-sm:presence-sheet data-grabbed:overflow-hidden",
-    "sm:max-h-[90dvh] sm:rounded-card sm:border-2 sm:border-strong sm:p-6",
-    "sm:presence-overlay sm:[--presence-from:0_calc(var(--enter-distance)*0.5)]",
+    "sm:max-h-[90dvh] sm:rounded-dialog sm:border-2 sm:border-strong sm:p-6",
+    "sm:presence-overlay sm:data-[state=open]:[--presence-duration:var(--duration-smooth)] sm:[--presence-from:0_calc(var(--enter-distance)*0.5)]",
   ],
   variants: {
     size: {
@@ -104,7 +77,7 @@ const content = tv({
       lg: "sm:max-w-3xl",
     },
     phone: {
-      sheet: "max-sm:max-h-[90dvh] max-sm:rounded-t-card max-sm:border-t-2 max-sm:border-strong",
+      sheet: "max-sm:max-h-[90dvh] max-sm:rounded-t-sheet max-sm:border-t-2 max-sm:border-strong",
       "full-screen": [
         "max-sm:h-dvh max-sm:max-h-dvh max-sm:shadow-none",
         "max-sm:pt-[max(1.25rem,env(safe-area-inset-top))]",

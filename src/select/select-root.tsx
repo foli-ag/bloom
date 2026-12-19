@@ -1,4 +1,4 @@
-import { Select as Seed, type CollectionItem } from "@foliag/seeds/select"
+import { Select as Ark, type CollectionItem } from "#ark/select"
 import { omit, type Element } from "solid-js"
 import { fieldRoot } from "../internal/field.js"
 import { ListLoadingContext } from "../internal/list-loading.jsx"
@@ -6,7 +6,7 @@ import { keepOpenForSheetClose } from "../internal/sheet.jsx"
 import { translations } from "./use-select.js"
 
 export type SelectRootProps<T extends CollectionItem = any> = Omit<
-  Seed.RootProps<T>,
+  Ark.RootProps<T>,
   "as" | "class" | "lazyMount" | "unmountOnExit" | "translations"
 > & {
   /**
@@ -73,12 +73,12 @@ export type SelectRootProps<T extends CollectionItem = any> = Omit<
 export function SelectRoot<T extends CollectionItem = any>(props: SelectRootProps<T>): Element {
   return (
     <ListLoadingContext value={() => props.loading === true}>
-      <Seed.Root
-        {...omit(props, "class", "onInteractOutside", "loading")}
+      <Ark.Root
+        {...omit(props, "class", "dismissable", "loading")}
         lazyMount
         unmountOnExit
         translations={translations}
-        onInteractOutside={keepOpenForSheetClose(props.onInteractOutside)}
+        dismissable={keepOpenForSheetClose(props.dismissable)}
         class={fieldRoot({ class: props.class })}
       />
     </ListLoadingContext>

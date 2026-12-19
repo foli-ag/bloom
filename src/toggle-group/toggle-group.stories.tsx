@@ -1,4 +1,4 @@
-import { omit } from "solid-js"
+import { untrack, omit } from "solid-js"
 import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 import type { Meta, StoryObj } from "storybook-solidjs-vite"
 import { settled } from "../foundations/settled.js"
@@ -7,17 +7,21 @@ import { ToggleGroup } from "./index.js"
 // Storybook hands args over as a Solid store, and the arrays of a store have no `constructor`, which zag reads when it
 // compares values. A plain copy keeps the story what an app writes.
 function Periods(props: ToggleGroup.RootProps) {
+  const initial = untrack(() => props.defaultValue && [...props.defaultValue])
   return (
-    <ToggleGroup.Root
-      aria-label="Période"
-      {...omit(props, "value", "defaultValue")}
-      value={props.value && [...props.value]}
-      defaultValue={props.defaultValue && [...props.defaultValue]}
-    >
-      <ToggleGroup.Item value="jour">Jour</ToggleGroup.Item>
-      <ToggleGroup.Item value="semaine">Semaine</ToggleGroup.Item>
-      <ToggleGroup.Item value="mois">Mois</ToggleGroup.Item>
-    </ToggleGroup.Root>
+    <div class="grid justify-items-start gap-2">
+      <span class="font-semibold">Période</span>
+      <ToggleGroup.Root
+        aria-label="Période"
+        {...omit(props, "value", "defaultValue")}
+        value={props.value && [...props.value]}
+        defaultValue={initial}
+      >
+        <ToggleGroup.Item value="jour">Jour</ToggleGroup.Item>
+        <ToggleGroup.Item value="semaine">Semaine</ToggleGroup.Item>
+        <ToggleGroup.Item value="mois">Mois</ToggleGroup.Item>
+      </ToggleGroup.Root>
+    </div>
   )
 }
 
@@ -94,6 +98,7 @@ export const TestOnePressedAtATime: Story = {
     await document.fonts.ready
     expect(canvas.getByRole("radiogroup", { name: "Période" })).toBeVisible()
     expect(canvas.getByRole("radio", { name: "Semaine" })).toBeChecked()
+    expect(canvas.getByRole("radio", { name: "Semaine" })).not.toHaveAttribute("aria-pressed")
     const before = widths()
     expect(new Set(before).size).toBe(1)
     await userEvent.click(canvas.getByRole("radio", { name: "Mois" }))
@@ -134,7 +139,7 @@ export const TestWithMoreContrast: Story = {
 
 /** The pill's box, and the box of the option it should be behind */
 function pillAndOption(canvasElement: HTMLElement, name: string) {
-  const pill = canvasElement.querySelector<HTMLElement>("[data-scope=toggle-group][data-part=indicator]")!
+  const pill = canvasElement.querySelector<HTMLElement>("[data-toggle-group-indicator]")!
   return {
     pill,
     at: pill.getBoundingClientRect(),
@@ -175,7 +180,7 @@ export const TestSegmentedFirstRender: Story = {
   name: "Test: Segmented, nothing moves as the page loads",
   args: { variant: "segmented", defaultValue: ["mois"] },
   play: ({ canvasElement }) => {
-    const presence = canvasElement.querySelector<HTMLElement>("[data-part=indicator]")!.parentElement!
+    const presence = canvasElement.querySelector<HTMLElement>("[data-toggle-group-indicator]")!.parentElement!
     expect(presence.getAnimations({ subtree: true })).toEqual([])
     expect(getComputedStyle(presence).opacity).toBe("1")
   },
@@ -204,7 +209,7 @@ export const TestSegmentedInterrupted: Story = {
       const after = pillAndOption(canvasElement, "Semaine").at.left
       expect(Math.abs(after - between)).toBeLessThan(8)
       // Straight to where it is going
-      const pill = canvasElement.querySelector<HTMLElement>("[data-part=indicator]")!
+      const pill = canvasElement.querySelector<HTMLElement>("[data-toggle-group-indicator]")!
       for (const transition of pill.getAnimations({ subtree: true })) transition.finish()
     } finally {
       root.style.removeProperty("--duration-travel")
@@ -242,7 +247,7 @@ export const TestSegmentedDeselected: Story = {
   args: { variant: "segmented", defaultValue: ["jour"], deselectable: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    const presence = canvasElement.querySelector<HTMLElement>("[data-part=indicator]")!.parentElement!
+    const presence = canvasElement.querySelector<HTMLElement>("[data-toggle-group-indicator]")!.parentElement!
     await settled()
     await userEvent.click(canvas.getByRole("radio", { name: "Jour" }))
     expect(canvas.getByRole("radio", { name: "Jour" })).not.toBeChecked()
@@ -262,7 +267,7 @@ export const TestSegmentedSeveral: Story = {
   args: { variant: "segmented", multiple: true, defaultValue: ["jour"] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    expect(canvasElement.querySelector("[data-part=indicator]")).toBeNull()
+    expect(canvasElement.querySelector("[data-toggle-group-indicator]")).toBeNull()
     await userEvent.click(canvas.getByRole("button", { name: "Mois" }))
     await settled()
     const shown = (name: string) => getComputedStyle(canvas.getByRole("button", { name }), "::after").opacity

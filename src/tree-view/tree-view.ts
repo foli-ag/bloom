@@ -1,4 +1,4 @@
-import { TreeView as Seed } from "@foliag/seeds/tree-view"
+import { TreeView as Ark } from "#ark/tree-view"
 import { TreeViewBranch } from "./tree-view-branch.jsx"
 import { TreeViewBranchContent } from "./tree-view-branch-content.jsx"
 import { TreeViewBranchControl } from "./tree-view-branch-control.jsx"
@@ -25,21 +25,21 @@ export type { TreeViewNodeCheckboxProps as NodeCheckboxProps } from "./tree-view
 export type { TreeViewNodeRenameInputProps as NodeRenameInputProps } from "./tree-view-node-rename-input.jsx"
 export { TreeViewRoot as Root, type TreeViewRootProps as RootProps } from "./tree-view-root.jsx"
 export { TreeViewTree as Tree, type TreeViewTreeProps as TreeProps } from "./tree-view-tree.jsx"
-export type ContextProps = Seed.ContextProps
-export type NodeContextProps = Seed.NodeContextProps
-export type NodeProviderProps = Seed.NodeProviderProps
-export type CheckedChangeDetails = Seed.CheckedChangeDetails
-export type CheckedState = Seed.CheckedState
-export type ExpandedChangeDetails = Seed.ExpandedChangeDetails
-export type FocusChangeDetails = Seed.FocusChangeDetails
-export type LoadChildrenCompleteDetails = Seed.LoadChildrenCompleteDetails
-export type LoadChildrenDetails = Seed.LoadChildrenDetails
-export type LoadChildrenErrorDetails = Seed.LoadChildrenErrorDetails
-export type NodeProps = Seed.NodeProps
-export type NodeState = Seed.NodeState
-export type RenameCompleteDetails = Seed.RenameCompleteDetails
-export type RenameStartDetails = Seed.RenameStartDetails
-export type SelectionChangeDetails = Seed.SelectionChangeDetails
+export type ContextProps = Ark.ContextProps<any>
+export type NodeContextProps = Ark.NodeContextProps
+export type NodeProviderProps = Ark.NodeProviderProps<any>
+export type CheckedChangeDetails = Ark.CheckedChangeDetails
+export type CheckedState = import("@zag-js/tree-view").CheckedState
+export type ExpandedChangeDetails = Ark.ExpandedChangeDetails
+export type FocusChangeDetails = Ark.FocusChangeDetails
+export type LoadChildrenCompleteDetails = Ark.LoadChildrenCompleteDetails
+export type LoadChildrenDetails = Ark.LoadChildrenDetails
+export type LoadChildrenErrorDetails = Ark.LoadChildrenErrorDetails
+export type NodeProps = import("@zag-js/tree-view").NodeProps
+export type NodeState = Ark.NodeState
+export type RenameCompleteDetails = Ark.RenameCompleteDetails
+export type RenameStartDetails = Ark.RenameStartDetails
+export type SelectionChangeDetails = Ark.SelectionChangeDetails
 
 export const Branch = /* @__PURE__ */ Object.assign(TreeViewBranch, {
   Control: TreeViewBranchControl,
@@ -62,5 +62,5 @@ export {
   type TreeViewRootProviderProps as RootProviderProps,
 } from "./tree-view-root-provider.jsx"
 
-// Seeds' own, with no look
-export const Context: typeof Seed.Context = Seed.Context
+// Ark's own, with no look
+export const Context: typeof Ark.Context = Ark.Context

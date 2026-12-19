@@ -1,9 +1,9 @@
-import { Popover as Seed, usePopoverContext } from "@foliag/seeds/popover"
+import { Popover as Ark, usePopoverContext } from "#ark/popover"
 import { Portal } from "@solidjs/web"
 import { omit, type Element } from "solid-js"
 import { sheetPositioner } from "../internal/overlay.js"
 
-export type PopoverPositionerProps = Omit<Seed.PositionerProps, "class"> & {
+export type PopoverPositionerProps = Omit<Ark.PositionerProps, "class"> & {
   /** Merged after the component's own classes, and wins over them */
   class?: string | undefined
 }
@@ -16,7 +16,7 @@ export function PopoverPositioner(props: PopoverPositionerProps): Element {
   const api = usePopoverContext()
   return (
     <Portal>
-      <Seed.Positioner
+      <Ark.Positioner
         {...omit(props, "class")}
         // Hidden with the content once it has closed, or the dim would stay over the page on a phone
         class={sheetPositioner({ holds: "content", class: ["has-[>[hidden]]:hidden", props.class] })}

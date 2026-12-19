@@ -110,11 +110,12 @@ function Field(props: { label: string; id: string; hint: string; problem?: boole
       <label for={props.id} class="font-semibold">
         {props.label}
       </label>
-      {props.children}
+      {props.problem ? props.children : null}
       <p id={`${props.id}-hint`} class={props.problem ? "font-semibold text-danger-text" : "text-sm text-muted"}>
         {props.problem ? <span aria-hidden="true">✕ </span> : null}
         {props.hint}
       </p>
+      {props.problem ? null : props.children}
     </div>
   )
 }

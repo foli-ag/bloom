@@ -1,7 +1,8 @@
-import { Drawer as Seed } from "@foliag/seeds/drawer"
-import type { Element } from "solid-js"
+import { Drawer as Ark } from "#ark/drawer"
+import { omit, type Element } from "solid-js"
+import { dismissal, type CloseOptions } from "../internal/dismissal.js"
 
-export type DrawerRootProps = Omit<Seed.RootProps, "lazyMount" | "unmountOnExit">
+export type DrawerRootProps = CloseOptions & Omit<Ark.RootProps, "lazyMount" | "unmountOnExit">
 
 /**
  * A panel that rises from the bottom edge over the page, such as filters or the details of a parcel, and follows the
@@ -30,5 +31,12 @@ export type DrawerRootProps = Omit<Seed.RootProps, "lazyMount" | "unmountOnExit"
  * </Drawer.Root>
  */
 export function DrawerRoot(props: DrawerRootProps): Element {
-  return <Seed.Root {...props} lazyMount unmountOnExit />
+  return (
+    <Ark.Root
+      {...omit(props, "closeOnEscape", "closeOnInteractOutside")}
+      dismissable={dismissal(props)}
+      lazyMount
+      unmountOnExit
+    />
+  )
 }

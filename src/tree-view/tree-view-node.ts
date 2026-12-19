@@ -1,5 +1,5 @@
-// A node is a branch or an item, so `Node` groups the parts that work inside both, as seeds does
-import { TreeView as Seed } from "@foliag/seeds/tree-view"
+// A node is a branch or an item, so `Node` groups the parts that work inside both, as Ark does
+import { TreeView as Ark } from "#ark/tree-view"
 import { TreeViewNodeCheckbox } from "./tree-view-node-checkbox.jsx"
 import { TreeViewNodeCheckboxIndicator } from "./tree-view-node-checkbox-indicator.jsx"
 
@@ -9,6 +9,6 @@ export const Checkbox = /* @__PURE__ */ Object.assign(TreeViewNodeCheckbox, {
   Indicator: TreeViewNodeCheckboxIndicator,
 })
 
-// Seeds' own, with no element or look
-export const Context: typeof Seed.Node.Context = Seed.Node.Context
-export const Provider: typeof Seed.Node.Provider = Seed.Node.Provider
+// Ark's own, with no element or look
+export const Context: typeof Ark.NodeContext = Ark.NodeContext
+export const Provider: typeof Ark.NodeProvider = Ark.NodeProvider

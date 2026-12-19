@@ -1,10 +1,10 @@
-import { Avatar as Seed } from "@foliag/seeds/avatar"
+import { Avatar as Ark } from "#ark/avatar"
 import type { JSX } from "@solidjs/web"
 import { createEffect, createSignal, omit, Show, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 import { avatarTile, entry, useAvatarGroup, type AvatarShape, type AvatarSize } from "./avatar-look.js"
 
-export type AvatarProps = Omit<Seed.RootProps, "children" | "class"> & {
+export type AvatarProps = Omit<Ark.RootProps, "children" | "class"> & {
   /** 40, 48 or 64px. In an `AvatarGroup` it is the group's unless set here. */
   size?: AvatarSize | undefined
   /** A circle for a person, a square with rounded corners for an organisation, a farm or a cooperative */
@@ -48,7 +48,7 @@ export function Avatar(props: AvatarProps): Element {
     },
   )
   const picture = (
-    <Seed.Root
+    <Ark.Root
       {...rest}
       role="img"
       aria-label={props.alt}
@@ -61,12 +61,12 @@ export function Avatar(props: AvatarProps): Element {
       })}
     >
       {/* Zag hides the part it is not showing, which would cut from one to the other. Both stay laid out, and fade. */}
-      <Seed.Fallback aria-hidden="true" hidden={false} class={fallback()}>
+      <Ark.Fallback aria-hidden="true" hidden={false} class={fallback()}>
         {props.children}
-      </Seed.Fallback>
+      </Ark.Fallback>
       {/* The root names the picture, so the image inside is decoration */}
-      <Seed.Image ref={(element) => (photo = element)} src={props.src} alt="" hidden={false} class={image()} />
-    </Seed.Root>
+      <Ark.Image ref={(element) => (photo = element)} src={props.src} alt="" hidden={false} class={image()} />
+    </Ark.Root>
   )
   // In a group it is an entry of the group's list
   return (

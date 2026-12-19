@@ -7,6 +7,6 @@ export {
   type UseSelectItemContext,
   type UseSelectProps,
   type UseSelectReturn,
-} from "@foliag/seeds/select"
+} from "#ark/select"
 export * as Select from "./select.js"
 export { useSelect } from "./use-select.js"

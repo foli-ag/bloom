@@ -22,9 +22,9 @@ export const Curves: Story = {
   play: ({ canvasElement }) => {
     const [smooth, pop] = canvasElement.querySelectorAll<HTMLElement>("[data-dot]")
     // A typo inside `linear()` drops the whole declaration, and the dot would jump with no transition at all
-    expect(getComputedStyle(smooth).transitionDuration).toBe("0.45s")
+    expect(getComputedStyle(smooth).transitionDuration).toBe("0.32s")
     expect(getComputedStyle(smooth).transitionTimingFunction).toMatch(/^linear\(/)
-    expect(getComputedStyle(pop).transitionDuration).toBe("0.49s")
+    expect(getComputedStyle(pop).transitionDuration).toBe("0.28s")
     expect(getComputedStyle(pop).transitionTimingFunction).toMatch(/^linear\(/)
 
     // What makes motion feel smooth: the smooth curve never passes its end, and the pop one passes it once, by less
@@ -52,6 +52,8 @@ export const ReducedMotion: Story = {
     expect(root.getPropertyValue("--press-scale").trim()).toBe("1")
     expect(root.getPropertyValue("--press-scale-small").trim()).toBe("1")
     expect(root.getPropertyValue("--enter-distance").trim()).toBe("0px")
+    expect(root.getPropertyValue("--duration-slide").trim()).toBe("0s")
+    expect(root.getPropertyValue("--duration-travel").trim()).toBe("0s")
     const [smooth, pop] = canvasElement.querySelectorAll<HTMLElement>("[data-dot]")
     expect(getComputedStyle(pop).transitionTimingFunction).toBe(getComputedStyle(smooth).transitionTimingFunction)
   },
@@ -137,7 +139,7 @@ function stops(token: string): number[] {
 const curves = [
   {
     name: "Smooth",
-    use: "A knob, a chevron, a section opening, a color. Never past its end: half way at 80ms, still by 450ms.",
+    use: "Sections and dialogs settle in 320ms. Controls use the same curve in 240ms; colors in 180ms.",
     easing: "var(--ease-smooth)",
     duration: "var(--duration-smooth)",
   },

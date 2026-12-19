@@ -22,7 +22,7 @@ const questions = [
 function Questions(props: Accordion.RootProps) {
   return (
     <Accordion.Root
-      class="w-80"
+      class="w-[min(20rem,100vw-2rem)]"
       {...omit(props, "value", "defaultValue")}
       value={props.value && [...props.value]}
       defaultValue={props.defaultValue && [...props.defaultValue]}
@@ -109,7 +109,7 @@ export const TestOneSectionOpenAtATime: Story = {
 
     await userEvent.keyboard("{ArrowDown}")
     const frost = canvas.getByRole("button", { name: "Que faire en cas de gel ?" })
-    expect(frost).toHaveFocus()
+    await waitFor(() => expect(frost).toHaveFocus())
     // The ring shows on the title the keyboard reached, at once
     expect(getComputedStyle(frost).outlineStyle).toBe("solid")
     expect(ringTransitions(frost)).toEqual([])
@@ -172,7 +172,7 @@ export const TestSeparated: Story = {
   name: "Test: Separated",
   args: { variant: "separated", defaultValue: ["eau"] },
   play: async ({ canvasElement }) => {
-    const items = [...canvasElement.querySelectorAll<HTMLElement>("[data-scope=accordion][data-part=item]")]
+    const items = [...canvasElement.querySelectorAll<HTMLElement>("[data-accordion-item]")]
     expect(items).toHaveLength(3)
     for (const item of items) expect(getComputedStyle(item).borderTopWidth).toBe("2px")
     const gap = items[1]!.getBoundingClientRect().top - items[0]!.getBoundingClientRect().bottom
@@ -189,7 +189,7 @@ export const TestSeparated: Story = {
     // The ring is drawn inside the card at once
     await userEvent.keyboard("{ArrowDown}")
     const water = canvas.getByRole("button", { name: "Combien d'eau par semaine ?" })
-    expect(water).toHaveFocus()
+    await waitFor(() => expect(water).toHaveFocus())
     const ring = getComputedStyle(water)
     expect(Number.parseFloat(ring.outlineOffset) + Number.parseFloat(ring.outlineWidth)).toBeLessThanOrEqual(0)
   },
@@ -203,15 +203,15 @@ export const TestFlush: Story = {
   ...Flush,
   name: "Test: Flush",
   play: async ({ canvasElement }) => {
-    const root = canvasElement.querySelector<HTMLElement>("[data-scope=accordion][data-part=root]")!
+    const root = canvasElement.querySelector<HTMLElement>("[data-accordion-root]")!
     expect(getComputedStyle(root).borderTopWidth).toBe("0px")
     const heading = within(canvasElement).getByRole("heading", { name: "Questions fréquentes" })
     const title = within(canvasElement).getByText("Quand semer ?")
     const answer = within(canvasElement).getByText(/Environ 25 mm/)
     expect(title.getBoundingClientRect().left).toBeCloseTo(heading.getBoundingClientRect().left, 0)
     expect(answer.getBoundingClientRect().left).toBeCloseTo(heading.getBoundingClientRect().left, 0)
-    const items = canvasElement.querySelectorAll<HTMLElement>("[data-scope=accordion][data-part=item]")
-    expect(getComputedStyle(items[0]!).borderBottomWidth).toBe("2px")
+    const items = canvasElement.querySelectorAll<HTMLElement>("[data-accordion-item]")
+    expect(getComputedStyle(items[0]!).borderBottomWidth).toBe("1px")
     expect(getComputedStyle(items[2]!).borderBottomWidth).toBe("0px")
   },
 }

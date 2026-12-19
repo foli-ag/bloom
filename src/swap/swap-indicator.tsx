@@ -1,8 +1,8 @@
-import { Swap as Seed } from "@foliag/seeds/swap"
+import { Swap as Ark } from "#ark/swap"
 import { omit, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
 
-export type SwapIndicatorProps = Omit<Seed.IndicatorProps, "class"> & {
+export type SwapIndicatorProps = Omit<Ark.IndicatorProps, "class"> & {
   class?: string | undefined
 }
 
@@ -12,7 +12,7 @@ export type SwapIndicatorProps = Omit<Seed.IndicatorProps, "class"> & {
  * the first render. Under reduced motion it only fades.
  */
 export function SwapIndicator(props: SwapIndicatorProps): Element {
-  return <Seed.Indicator {...omit(props, "class")} hidden={false} class={indicator({ class: props.class })} />
+  return <Ark.Indicator {...omit(props, "class")} hidden={false} class={indicator({ class: props.class })} />
 }
 
 // `inline-flex` and not inline, as `scale` does nothing to an inline box. This is how it comes; how it goes is on the

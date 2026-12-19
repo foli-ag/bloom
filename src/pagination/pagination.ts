@@ -1,4 +1,4 @@
-import { Pagination as Seed } from "@foliag/seeds/pagination"
+import { Pagination as Ark } from "#ark/pagination"
 
 export {
   PaginationEllipsis as Ellipsis,
@@ -17,13 +17,13 @@ export {
   type PaginationRootProviderProps as RootProviderProps,
 } from "./pagination-root-provider.jsx"
 export type { PaginationTranslations as Translations } from "./use-pagination.js"
-export type ContextProps = Seed.ContextProps
-export type ItemLabelDetails = Seed.ItemLabelDetails
-export type PageChangeDetails = Seed.PageChangeDetails
-export type PageSizeChangeDetails = Seed.PageSizeChangeDetails
-export type PageUrlDetails = Seed.PageUrlDetails
-export type Pages = Seed.Pages
+export type ContextProps = Ark.ContextProps
+export type ItemLabelDetails = Ark.ItemLabelDetails
+export type PageChangeDetails = Ark.PageChangeDetails
+export type PageSizeChangeDetails = Ark.PageSizeChangeDetails
+export type PageUrlDetails = Ark.PageUrlDetails
+export type Pages = ReturnType<import("#ark/pagination").UsePaginationReturn>["pages"]
 
-// Seeds' own, with no look. The triggers render as a `Button` with words.
-export const Trigger: typeof Seed.Trigger = Seed.Trigger
-export const Context: typeof Seed.Context = Seed.Context
+// Ark's own, with no look. The triggers render as a `Button` with words.
+export * as Trigger from "./pagination-trigger.js"
+export const Context: typeof Ark.Context = Ark.Context

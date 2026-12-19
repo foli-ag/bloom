@@ -1,11 +1,13 @@
-import { Select as Seed, useSelectContext } from "@foliag/seeds/select"
+import { Select as Ark, useSelectContext } from "#ark/select"
 import { Portal, type JSX } from "@solidjs/web"
-import { omit, type Element } from "solid-js"
+import { omit, Show, type Element } from "solid-js"
 import { sheetPanel, sheetPositioner } from "../internal/overlay.js"
 
-export type SelectPositionerProps = Omit<Seed.PositionerProps, "class" | "children"> & {
+export type SelectPositionerProps = Omit<Ark.PositionerProps, "class" | "children"> & {
   /** The `Content`, and a `Trigger.Close` after it */
   children: JSX.Element
+  /** Repeat the field name above a phone sheet that covers the original label. */
+  sheetTitle?: string | undefined
   class?: string | undefined
 }
 
@@ -19,15 +21,20 @@ export function SelectPositioner(props: SelectPositionerProps): Element {
   const state = () => (api().open ? "open" : "closed")
   return (
     <Portal>
-      <Seed.Positioner
-        {...omit(props, "class", "children")}
+      <Ark.Positioner
+        {...omit(props, "class", "children", "sheetTitle")}
         class={sheetPositioner({ holds: "list", class: props.class })}
         data-state={state()}
       >
         <div class={sheetPanel({ scroll: "list" })} data-state={state()}>
+          <Show when={props.sheetTitle}>
+            <p aria-hidden="true" class="shrink-0 border-b border-border px-5 py-3 text-lg font-bold sm:hidden">
+              {props.sheetTitle}
+            </p>
+          </Show>
           {props.children}
         </div>
-      </Seed.Positioner>
+      </Ark.Positioner>
     </Portal>
   )
 }

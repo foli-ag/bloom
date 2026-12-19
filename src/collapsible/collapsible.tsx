@@ -1,4 +1,4 @@
-import { Collapsible as Seed } from "@foliag/seeds/collapsible"
+import { Collapsible as Ark } from "#ark/collapsible"
 import type { JSX } from "@solidjs/web"
 import { createContext, omit, Show, useContext, type Element } from "solid-js"
 import { tv } from "../internal/variants.js"
@@ -12,7 +12,7 @@ type Variant = "plain" | "card"
 // keeps its own look.
 const VariantContext = /* @__PURE__ */ createContext<() => Variant>(() => "plain")
 
-export type RootProps = Omit<Seed.RootProps, "class"> & {
+export type RootProps = Omit<Ark.RootProps, "class"> & {
   /**
    * `plain`, the default: a quiet button in the flow of the page, and what it shows under it. `card`: the whole
    * collapsible drawn as a card, its first row the button, with a title, a `Description` under it if there is one,
@@ -28,7 +28,7 @@ export type RootProps = Omit<Seed.RootProps, "class"> & {
  * another closes, use an Accordion.
  *
  * `variant` is on the root and its parts read it, so the same three parts make either look and an app changes one
- * prop to go from one to the other, as a `Button` does. Parts of their own for the card would be names seeds does not
+ * prop to go from one to the other, as a `Button` does. Parts of their own for the card would be names Ark does not
  * have, for the same button and the same content.
  *
  * @example
@@ -49,12 +49,12 @@ export function Root(props: RootProps): Element {
   const variant = () => props.variant ?? "plain"
   return (
     <VariantContext value={variant}>
-      <Seed.Root {...omit(props, "class", "variant")} class={root({ variant: variant(), class: props.class })} />
+      <Ark.Root {...omit(props, "class", "variant")} class={root({ variant: variant(), class: props.class })} />
     </VariantContext>
   )
 }
 
-export type TriggerProps = Omit<Seed.TriggerProps, "class" | "children"> & {
+export type TriggerProps = Omit<Ark.TriggerProps, "class" | "children"> & {
   /** The button's words, such as "Voir les détails", and in a card its `Description`. Its chevron turns when it opens. */
   children: JSX.Element
   class?: string | undefined
@@ -63,12 +63,12 @@ export type TriggerProps = Omit<Seed.TriggerProps, "class" | "children"> & {
 export function Trigger(props: TriggerProps): Element {
   const variant = useContext(VariantContext)
   return (
-    <Seed.Trigger {...omit(props, "class", "children")} class={trigger({ variant: variant(), class: props.class })}>
+    <Ark.Trigger {...omit(props, "class", "children")} class={trigger({ variant: variant(), class: props.class })}>
       <Show when={variant() === "card"} fallback={props.children}>
         <span class={heading()}>{props.children}</span>
       </Show>
       <Chevron class={triggerChevron({ class: variant() === "card" ? "ms-auto" : undefined })} />
-    </Seed.Trigger>
+    </Ark.Trigger>
   )
 }
 
@@ -90,7 +90,7 @@ export function Description(props: DescriptionProps): Element {
   )
 }
 
-export type ContentProps = Omit<Seed.ContentProps, "class"> & {
+export type ContentProps = Omit<Ark.ContentProps, "class"> & {
   class?: string | undefined
 }
 
@@ -102,13 +102,13 @@ export type ContentProps = Omit<Seed.ContentProps, "class"> & {
 export function Content(props: ContentProps): Element {
   const variant = useContext(VariantContext)
   return (
-    <Seed.Content {...omit(props, "class", "children")} class={disclosureContent({ class: props.class })}>
+    <Ark.Content {...omit(props, "class", "children")} class={disclosureContent({ class: props.class })}>
       <div>
         <Show when={variant() === "card"} fallback={props.children}>
           <div class={body()}>{props.children}</div>
         </Show>
       </div>
-    </Seed.Content>
+    </Ark.Content>
   )
 }
 
