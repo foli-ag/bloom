@@ -32,6 +32,10 @@
       "types": "./dist/angle-slider/index.d.ts",
       "default": "./dist/angle-slider/index.js"
     },
+    "./ark/*": {
+      "types": "./dist/ark/components/*/index.d.ts",
+      "default": "./dist/ark/components/*/index.jsx"
+    },
     "./avatar": {
       "types": "./dist/avatar/index.d.ts",
       "default": "./dist/avatar/index.js"

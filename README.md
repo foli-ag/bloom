@@ -11,7 +11,11 @@ Tailwind CSS 4. They are made for apps a farmer uses on a phone, in the sun, wit
 Each component is imported from its own subpath, with no root entry. A server or a dev server
 does not tree-shake, so a root entry would load every component.
 
-Bloom ships the Solid 2 implementation of Ark with the package. Consumers do not fetch or build Ark.
+Use `@foliag/bloom/checkbox` for Bloom’s styled checkbox. For an unstyled checkbox, import
+`{ Checkbox }` from `@foliag/bloom/ark/checkbox` and compose Ark’s parts directly.
+The `@foliag/bloom/ark/<component>` subpaths expose the Solid 2 primitives bundled with Bloom,
+not the entire Ark UI catalog. No separate Ark installation is needed.
+
 For maintainers, `bun run ark` prepares the checksum-pinned revision in `scripts/ark.json` before development,
 builds and tests. Set `ARK_ARCHIVE` to a local copy of that tarball for an offline build. The generated JSX,
 declarations and Ark license are in `dist/ark`. Replace this build step with the upstream npm package once it

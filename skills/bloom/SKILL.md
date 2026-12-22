@@ -38,6 +38,30 @@ import { createListCollection, Select } from "@foliag/bloom/select"
 
 The README's table lists every component and what it is for. Read the component's `.d.ts` under `node_modules/@foliag/bloom/dist/<component>/` for its parts and props: each one has a doc comment and an `@example`.
 
+## When you need an unstyled component
+
+Use `@foliag/bloom/<component>` for Bloom’s styling and extra parts. For a custom design, reuse
+the unstyled Ark UI primitives directly from `@foliag/bloom/ark/<component>`. Bloom re-exports
+the same primitives it uses internally, so you don’t need a separate Ark installation or a second
+implementation of keyboard, focus or form behavior.
+
+```tsx
+import { Checkbox as ArkCheckbox } from "@foliag/bloom/ark/checkbox"
+
+<ArkCheckbox.Root name="organic">
+  <ArkCheckbox.HiddenInput />
+  <ArkCheckbox.Control>
+    <ArkCheckbox.Indicator>✓</ArkCheckbox.Indicator>
+  </ArkCheckbox.Control>
+  <ArkCheckbox.Label>Bio</ArkCheckbox.Label>
+</ArkCheckbox.Root>
+```
+
+Style the parts yourself, including visible focus and checked states. Use Ark’s part names and
+`render` prop, not Bloom’s aliases or `as` prop. Only bundled Ark components are available;
+check `dist/ark/components/<component>/index.d.ts` for their exports. Bloom-only components
+such as `Button` have no matching Ark subpath.
+
 ## Composing parts
 
 Compose the public parts explicitly. Parts are never folded together, so the app can leave one out, reorder them or put its own markup between them.
