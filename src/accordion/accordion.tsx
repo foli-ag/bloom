@@ -156,7 +156,7 @@ const trigger = tv({
     "text-base font-semibold tracking-body text-ink",
     "transition-[color,background-color] duration-[var(--press-duration,var(--duration-color))]",
     "ease-[var(--press-ease,var(--ease-smooth))]",
-    "hover:bg-neutral-soft active:bg-[color-mix(in_oklab,var(--color-neutral-soft),var(--color-ink)_8%)]",
+    "hover:bg-neutral-soft active:bg-neutral-pressed",
     "focus-ring",
     "disabled:cursor-not-allowed disabled:text-disabled-ink disabled:hover:bg-transparent disabled:active:bg-transparent",
   ],

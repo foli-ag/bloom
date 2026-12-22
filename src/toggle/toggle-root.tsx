@@ -44,9 +44,9 @@ export const toggleRoot = tv({
   base: [
     "inline-flex min-h-12 pressable items-center justify-center rounded-control border-2 border-strong bg-raised",
     "px-5 py-2 text-base font-semibold tracking-body text-ink has-[>span>[data-toggle-indicator]]:px-8",
-    "motion-press hover:border-ink focus-ring",
+    "motion-press hover:border-ink pressing:bg-neutral-soft focus-ring",
     "not-disabled:data-pressed:border-primary-edge not-disabled:data-pressed:bg-primary-soft",
-    "not-disabled:data-pressed:text-ink not-disabled:data-pressed:hover:border-ink",
+    "not-disabled:data-pressed:text-ink not-disabled:data-pressed:hover:border-ink not-disabled:data-pressed:pressing:bg-primary-soft-pressed",
     "disabled:cursor-not-allowed disabled:border-disabled disabled:bg-disabled disabled:text-disabled-ink",
   ],
 })

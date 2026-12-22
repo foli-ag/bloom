@@ -118,12 +118,12 @@ export const choiceDescription = tv({
 
 /**
  * A mark or a small picture at the top of a tile, above its title: a drawn mark at 32px in green, or a photo cropped to
- * a 48px square. It is decoration, as the title names the choice, so it is hidden from assistive technology.
+ * a 48px square, each starting where the title does. It is decoration, as the title names the choice, so it is hidden from assistive technology.
  */
 export const choiceMedia = tv({
   base: [
     "mb-2 inline-flex size-12 shrink-0 items-center justify-center self-start overflow-hidden rounded-box text-primary-text",
-    "[&>svg]:size-8 [&>img]:size-full [&>img]:object-cover",
+    "has-[>svg]:size-8 [&>svg]:size-8 [&>img]:size-full [&>img]:object-cover",
     "group-data-disabled/row:text-disabled-ink group-data-disabled/row:grayscale",
   ],
 })

@@ -94,6 +94,7 @@ const root = tv({
     "[&:is(a[href],button)]:pressable [&:is(a[href],button)]:motion-press [&:is(a[href],button)]:focus-ring",
     "[&:is(a[href],button)]:pressing:scale-[calc(1-(1-var(--press-scale))/2)]",
     "[&:is(a[href],button)]:hover:border-ink [&:is(a[href],button)]:pressing:border-ink",
+    "[&:is(a[href],button)]:pressing:bg-[color-mix(in_oklab,var(--color-raised),var(--color-ink)_4%)]",
     "disabled:cursor-not-allowed disabled:hover:border-strong",
   ],
   variants: {
@@ -111,6 +112,7 @@ const root = tv({
         // Muted text on the tint falls just short of 7:1, so it leans a little toward the ink
         "[&_[data-part=description]]:text-[color-mix(in_oklab,var(--color-muted),var(--color-ink)_30%)]",
         "[&:is(a[href],button)]:hover:border-strong [&:is(a[href],button)]:pressing:border-strong",
+        "[&:is(a[href],button)]:pressing:bg-neutral-pressed",
       ],
     },
   },

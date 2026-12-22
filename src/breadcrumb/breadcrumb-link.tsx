@@ -39,7 +39,7 @@ const link = tv({
   base: [
     "block max-w-[min(16rem,45vw)] min-w-0 truncate rounded-box px-2 py-3 leading-6",
     "text-primary-text underline decoration-2 underline-offset-4",
-    "[&[href]]:pressable [&[href]]:motion-press hover:[&[href]]:bg-primary-soft pressing:[&[href]]:bg-primary-soft",
+    "[&[href]]:pressable [&[href]]:motion-press hover:[&[href]]:bg-primary-soft pressing:[&[href]]:bg-primary-soft-pressed pressing:[&[href]]:text-ink",
     "focus-ring",
     "aria-[current=page]:text-ink aria-[current=page]:no-underline aria-[current=page]:max-w-full aria-[current=page]:whitespace-normal aria-[current=page]:wrap-anywhere",
   ],

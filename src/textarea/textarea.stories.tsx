@@ -83,6 +83,20 @@ export const TestGrowingWithTheText: Story = {
   },
 }
 
+export const TestLargeIsTaller: Story = {
+  name: "Test: Large is taller when empty",
+  render: (args) => (
+    <>
+      <Textarea {...args} aria-label="Normale" />
+      <Textarea {...args} aria-label="Grande" size="lg" />
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const height = (name: string) => within(canvasElement).getByLabelText(name).getBoundingClientRect().height
+    expect(height("Grande")).toBe(height("Normale") + 8)
+  },
+}
+
 export const TestInDarkTheme: Story = {
   name: "Test: In dark theme",
   render: (args) => <Note {...args} value={visit} />,

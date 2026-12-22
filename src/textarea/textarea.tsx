@@ -57,7 +57,7 @@ export function Textarea<As extends ValidComponent = "textarea">(props: Textarea
           element,
         )
       }}
-      class={fieldBox({ size: props.size, class: [textarea(), props.class] })}
+      class={fieldBox({ size: props.size, class: [textarea({ size: props.size }), props.class] })}
       aria-invalid={props.invalid ? "true" : undefined}
     />
   )
@@ -74,11 +74,13 @@ function fitToText(field: HTMLTextAreaElement) {
   field.style.height = `${field.scrollHeight + edges}px`
 }
 
-// Two lines at least and ten at most, in the box's own line height (`lh`), with its padding and its edge. Lines wrap
-// and never scroll sideways.
+// Two lines at least and ten at most, in the box's own line height (`lh`), with its padding and its edge. The
+// padding is that of a one-line field of the same size. Lines wrap and never scroll sideways.
 const textarea = tv({
   base: [
-    "block resize-none px-4 py-2 placeholder:text-muted disabled:placeholder:text-disabled-ink",
-    "min-h-[calc(2lh+1rem+4px)] max-h-[calc(10lh+1rem+4px)] overflow-y-auto [field-sizing:content]",
+    "block resize-none px-4 py-(--pad) placeholder:text-muted disabled:placeholder:text-disabled-ink",
+    "min-h-[calc(2lh+2*var(--pad)+4px)] max-h-[calc(10lh+2*var(--pad)+4px)] overflow-y-auto [field-sizing:content]",
   ],
+  variants: { size: { md: "[--pad:0.5rem]", lg: "[--pad:0.75rem]" } },
+  defaultVariants: { size: "md" },
 })

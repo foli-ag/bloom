@@ -212,17 +212,18 @@ const item = tv({
   base: [
     "group/step relative flex",
     "data-[orientation=horizontal]:flex-1 data-[orientation=horizontal]:flex-col data-[orientation=horizontal]:items-center",
-    "data-[orientation=vertical]:pb-6 data-[orientation=vertical]:last:pb-0",
+    "data-[orientation=vertical]:pb-4 data-[orientation=vertical]:last:pb-0",
   ],
 })
 
-// The circle is 40px inside a target of at least 48px. Its center is 24px from the top of the step, which is where
-// the line to the next step starts. Only the color of its words eases, so the focus ring shows at once, where
-// `transition-colors` would ease its color in too.
+// The circle is 40px inside a target of 56px, which leaves room for the focus ring around the current step's own ring.
+// Its center is 28px from the top of the step, where the line to the next step runs. Under the pointer the words and
+// the circle darken, and a press fills the circle; the current step answers neither, as it goes nowhere. Only the color
+// of its words eases, so the focus ring shows at once, where `transition-colors` would ease its color in too.
 const trigger = tv({
   base: [
-    "flex min-h-12 pressable gap-2 rounded-control p-1 text-sm font-medium tracking-body text-muted",
-    "transition-[color] duration-(--duration-smooth) ease-smooth focus-ring",
+    "group/trigger flex min-h-12 pressable gap-2 rounded-control p-2 text-sm font-medium tracking-body text-muted",
+    "transition-[color] duration-(--duration-smooth) ease-smooth focus-ring enabled:hover:text-ink",
     "data-current:font-semibold data-current:text-ink data-complete:text-ink",
     "data-[orientation=horizontal]:flex-col data-[orientation=horizontal]:items-center",
     "data-[orientation=horizontal]:text-center",
@@ -241,6 +242,10 @@ const indicator = tv({
     "transition-[color,background-color,border-color] duration-(--duration-smooth) ease-smooth",
     "data-current:border-primary-edge data-current:bg-primary data-current:text-on-primary",
     "data-complete:border-primary-edge data-complete:bg-primary-soft data-complete:text-primary-text",
+    "group-enabled/trigger:group-hover/trigger:not-data-current:not-data-complete:border-ink group-enabled/trigger:group-hover/trigger:not-data-current:not-data-complete:text-ink",
+    "group-enabled/trigger:group-hover/trigger:not-data-current:data-complete:bg-primary-soft-pressed",
+    "group-enabled/trigger:group-active/trigger:not-data-current:not-data-complete:bg-neutral-pressed group-enabled/trigger:group-active/trigger:not-data-current:data-complete:bg-primary-pressed",
+    "group-enabled/trigger:group-active/trigger:not-data-current:data-complete:text-on-primary",
     "after:absolute after:-inset-1.5 after:rounded-full after:border-2 after:border-primary-edge after:content-['']",
     "after:scale-(--pop-in-scale) after:opacity-0 data-current:after:scale-100 data-current:after:opacity-100",
     "after:transition-[scale,opacity] after:duration-(--duration-exit) after:ease-smooth",
@@ -277,12 +282,12 @@ const separator = tv({
     "after:absolute after:inset-0 after:bg-primary-edge after:content-['']",
     "after:opacity-[calc(1-var(--steps-line-scale))] data-complete:after:opacity-100",
     "after:transition-[scale,opacity] after:duration-(--duration-smooth) after:ease-smooth",
-    "data-[orientation=horizontal]:top-6 data-[orientation=horizontal]:h-0.5",
+    "data-[orientation=horizontal]:top-7 data-[orientation=horizontal]:h-0.5",
     "data-[orientation=horizontal]:start-[calc(50%+1.75rem)] data-[orientation=horizontal]:end-[calc(-50%+1.75rem)]",
     "data-[orientation=horizontal]:after:origin-left rtl:data-[orientation=horizontal]:after:origin-right",
     "data-[orientation=horizontal]:after:scale-x-(--steps-line-scale)",
     "data-[orientation=horizontal]:data-complete:after:scale-x-100",
-    "data-[orientation=vertical]:start-[1.4375rem] data-[orientation=vertical]:top-13 data-[orientation=vertical]:bottom-1",
+    "data-[orientation=vertical]:start-[1.6875rem] data-[orientation=vertical]:top-14 data-[orientation=vertical]:bottom-0",
     "data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:after:origin-top",
     "data-[orientation=vertical]:after:scale-y-(--steps-line-scale)",
     "data-[orientation=vertical]:data-complete:after:scale-y-100",

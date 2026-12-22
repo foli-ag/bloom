@@ -41,6 +41,6 @@ const item = tv({ base: "hidden shrink-0 max-sm:group-trail-folded/trail:flex" }
 const trigger = tv({
   base: [
     "inline-flex size-12 pressable items-center justify-center rounded-box text-primary-text",
-    "motion-press hover:bg-primary-soft pressing:bg-primary-soft focus-ring",
+    "motion-press hover:bg-primary-soft pressing:bg-primary-soft-pressed pressing:text-ink focus-ring",
   ],
 })

@@ -80,10 +80,12 @@ function ignoreClicksWhile(element: HTMLElement, busy: () => boolean) {
  * Pressed and hovered states lighten the primary fill, because its ink is dark and gets more contrast, not less, on a
  * lighter ground. Danger and neutral fills move the other way, for the same reason.
  *
- * A phone has no hover, so every variant takes its hover look, or a step past it, while it is pressed. Its colors get
- * there as fast as it shrinks, so even a quick tap shows, and ease back on the smooth spring when it is let go. A
- * disabled or busy button shows no press, as the press does nothing. A button that opens a menu or a popover keeps its
- * hover look while what it opens is open (`aria-expanded`), as a select's field does.
+ * Every variant goes a step past its hover look while it is pressed, so a press shows with a mouse, on a phone, which
+ * has no hover, and under reduced motion, where it does not shrink. Green words turn to ink on the deeper tint, where
+ * they would fall short of 7:1. Its colors get there as fast as it shrinks, so even a quick tap shows, and ease back on
+ * the smooth spring when it is let go. A disabled or busy button shows no press, as the press does nothing. A button
+ * that opens a menu or a popover keeps its hover look while what it opens is open (`aria-expanded`), as a select's
+ * field does.
  */
 const button = tv({
   base: [
@@ -113,13 +115,13 @@ const button = tv({
       tone: "primary",
       variant: "soft",
       class:
-        "border-transparent bg-primary-soft text-primary-text hover:border-primary-edge aria-expanded:border-primary-edge pressing:border-primary-edge",
+        "border-transparent bg-primary-soft text-primary-text hover:border-primary-edge aria-expanded:border-primary-edge pressing:border-primary-edge pressing:bg-primary-soft-pressed pressing:text-ink",
     },
     {
       tone: "primary",
       variant: "outline",
       class: [
-        "border-primary-edge bg-transparent text-primary-text hover:bg-primary-soft aria-expanded:bg-primary-soft pressing:bg-primary-soft",
+        "border-primary-edge bg-transparent text-primary-text hover:bg-primary-soft aria-expanded:bg-primary-soft pressing:bg-primary-soft-pressed pressing:text-ink",
         "disabled:bg-transparent",
       ],
     },
@@ -127,33 +129,36 @@ const button = tv({
       tone: "primary",
       variant: "ghost",
       class: [
-        "border-transparent bg-transparent text-primary-text hover:bg-primary-soft aria-expanded:bg-primary-soft pressing:bg-primary-soft",
+        "border-transparent bg-transparent text-primary-text hover:bg-primary-soft aria-expanded:bg-primary-soft pressing:bg-primary-soft-pressed pressing:text-ink",
         "disabled:bg-transparent",
       ],
     },
     {
       tone: "neutral",
       variant: "solid",
-      class:
-        "border-ink bg-ink text-surface hover:border-muted aria-expanded:border-muted hover:bg-muted aria-expanded:bg-muted pressing:border-muted pressing:bg-muted",
+      class: [
+        "border-ink bg-ink text-surface",
+        "hover:border-(--half-muted) hover:bg-(--half-muted) aria-expanded:border-(--half-muted) aria-expanded:bg-(--half-muted)",
+        "[--half-muted:color-mix(in_oklab,var(--color-ink),var(--color-muted))] pressing:border-muted pressing:bg-muted",
+      ],
     },
     {
       tone: "neutral",
       variant: "soft",
       class:
-        "border-transparent bg-neutral-soft text-ink hover:border-strong aria-expanded:border-strong pressing:border-strong",
+        "border-transparent bg-neutral-soft text-ink hover:border-strong aria-expanded:border-strong pressing:border-strong pressing:bg-neutral-pressed",
     },
     {
       tone: "neutral",
       variant: "outline",
       class:
-        "border-strong bg-transparent text-ink hover:bg-neutral-soft aria-expanded:bg-neutral-soft pressing:bg-neutral-soft disabled:bg-transparent",
+        "border-strong bg-transparent text-ink hover:bg-neutral-soft aria-expanded:bg-neutral-soft pressing:bg-neutral-pressed disabled:bg-transparent",
     },
     {
       tone: "neutral",
       variant: "ghost",
       class: [
-        "border-transparent bg-transparent text-ink hover:bg-neutral-soft aria-expanded:bg-neutral-soft pressing:bg-neutral-soft",
+        "border-transparent bg-transparent text-ink hover:bg-neutral-soft aria-expanded:bg-neutral-soft pressing:bg-neutral-pressed",
         "disabled:bg-transparent",
       ],
     },
@@ -170,13 +175,13 @@ const button = tv({
       tone: "danger",
       variant: "soft",
       class:
-        "border-transparent bg-danger-soft text-danger-text hover:border-danger-text aria-expanded:border-danger-text pressing:border-danger-text",
+        "border-transparent bg-danger-soft text-danger-text hover:border-danger-text aria-expanded:border-danger-text pressing:border-danger-text pressing:bg-danger-soft-pressed",
     },
     {
       tone: "danger",
       variant: "outline",
       class: [
-        "border-danger-text bg-transparent text-danger-text hover:bg-danger-soft aria-expanded:bg-danger-soft pressing:bg-danger-soft",
+        "border-danger-text bg-transparent text-danger-text hover:bg-danger-soft aria-expanded:bg-danger-soft pressing:bg-danger-soft-pressed",
         "disabled:bg-transparent",
       ],
     },
@@ -184,7 +189,7 @@ const button = tv({
       tone: "danger",
       variant: "ghost",
       class: [
-        "border-transparent bg-transparent text-danger-text hover:bg-danger-soft aria-expanded:bg-danger-soft pressing:bg-danger-soft",
+        "border-transparent bg-transparent text-danger-text hover:bg-danger-soft aria-expanded:bg-danger-soft pressing:bg-danger-soft-pressed",
         "disabled:bg-transparent",
       ],
     },

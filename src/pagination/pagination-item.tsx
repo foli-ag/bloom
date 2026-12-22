@@ -16,13 +16,13 @@ export function PaginationItem(props: PaginationItemProps): Element {
   return <Ark.Item {...omit(props, "class")} class={item({ compact: compact(), class: props.class })} />
 }
 
-// A phone has no hover, so a page takes its hover look while it is pressed, as fast as it shrinks, as a `Button` does
+// A phone has no hover, so a page takes a step past its hover look while it is pressed, as fast as it shrinks, as a `Button` does
 const item = tv({
   base: [
     "inline-flex size-12 pressable items-center justify-center rounded-control border-2 border-transparent",
     "text-base font-semibold tracking-body text-ink tabular-nums",
     "motion-press focus-ring",
-    "hover:border-strong hover:bg-neutral-soft pressing:border-strong pressing:bg-neutral-soft",
+    "hover:border-strong hover:bg-neutral-soft pressing:border-strong pressing:bg-neutral-pressed",
     "data-selected:border-primary-edge data-selected:bg-primary data-selected:text-on-primary",
     "data-selected:hover:bg-primary-hover data-selected:pressing:border-primary-edge data-selected:pressing:bg-primary-pressed",
   ],

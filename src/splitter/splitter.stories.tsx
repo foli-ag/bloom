@@ -134,7 +134,14 @@ export const TestInDarkTheme: Story = {
   globals: { theme: "dark" },
 }
 
+/** The bar stays pale as its edges darken, so the grip still shows on it */
 export const TestWithMoreContrast: Story = {
   name: "Test: With more contrast",
   globals: { contrast: "more" },
+  play: ({ canvasElement }) => {
+    const bar = within(canvasElement).getByRole("separator")
+    const grip = getComputedStyle(bar.firstElementChild!).backgroundColor
+    expect(getComputedStyle(bar).backgroundColor).not.toBe(grip)
+    expect(getComputedStyle(bar).borderLeftColor).toBe(grip)
+  },
 }

@@ -85,6 +85,8 @@
   --color-neutral-soft: light-dark(oklch(0.95 0 0), oklch(0.26 0 0));
   --color-disabled: light-dark(oklch(0.95 0 0), oklch(0.24 0 0));
   --color-disabled-ink: light-dark(oklch(0.51 0 0), oklch(0.68 0 0));
+  /* What `border-disabled` draws: no edge of its own, until more contrast asks for one */
+  --border-color-disabled: var(--color-disabled);
   --color-focus: light-dark(var(--color-primary-900), var(--color-primary-300));
 
   /* Tones. Each has a fill with its ink, text for a surface, and a soft tint for a banner or a quiet button. */
@@ -441,6 +443,14 @@
   }
 }
 
+/* The soft tints under a finger, a step past their hover look, so a press shows with a mouse and under reduced motion
+ * too, where nothing shrinks. Inline, so they follow a tint that is redeclared on a subtree, as an alert does. */
+@theme inline {
+  --color-neutral-pressed: color-mix(in oklab, var(--color-neutral-soft), var(--color-ink) 8%);
+  --color-primary-soft-pressed: color-mix(in oklab, var(--color-primary-soft), var(--color-primary-text) 8%);
+  --color-danger-soft-pressed: color-mix(in oklab, var(--color-danger-soft), var(--color-danger-text) 8%);
+}
+
 /*
  * The ring that shows where the keyboard or switch access is. It is the control's own edge in the focus color, 3px
  * from the outside in, over the 2px border where there is one, which takes the focus color too so no other color shows
@@ -782,6 +792,7 @@
       --color-muted: light-dark(oklch(0.3 0 0), oklch(0.9 0 0));
       --color-strong: light-dark(oklch(0.35 0 0), oklch(0.82 0 0));
       --color-border: var(--color-strong);
+      --border-color-disabled: var(--color-disabled-ink);
       --color-primary-text: light-dark(var(--color-primary-900), var(--color-primary-200));
       --color-primary-edge: light-dark(var(--color-primary-900), var(--color-primary-200));
       --color-focus: light-dark(#000, #fff);
@@ -793,6 +804,7 @@
     --color-muted: light-dark(oklch(0.3 0 0), oklch(0.9 0 0));
     --color-strong: light-dark(oklch(0.35 0 0), oklch(0.82 0 0));
     --color-border: var(--color-strong);
+    --border-color-disabled: var(--color-disabled-ink);
     --color-primary-text: light-dark(var(--color-primary-900), var(--color-primary-200));
     --color-primary-edge: light-dark(var(--color-primary-900), var(--color-primary-200));
     --color-focus: light-dark(#000, #fff);

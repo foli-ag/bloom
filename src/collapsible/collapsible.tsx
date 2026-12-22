@@ -130,7 +130,7 @@ const trigger = tv({
       plain: [
         "-mx-3 inline-flex min-h-12 items-center gap-2 rounded-control px-3 py-2",
         "text-base font-semibold tracking-body text-primary-text",
-        "motion-press hover:bg-primary-soft",
+        "motion-press hover:bg-primary-soft pressing:bg-primary-soft-pressed pressing:text-ink",
         "disabled:cursor-not-allowed disabled:text-disabled-ink disabled:hover:bg-transparent",
       ],
       // The first row of the card, the card's width: the spacing of a `Card`, 16px above and below a title as tall as
@@ -140,7 +140,7 @@ const trigger = tv({
         "flex min-h-14 w-full items-center gap-3 px-5 py-4 text-start",
         "transition-[color,background-color] duration-[var(--press-duration,var(--duration-smooth))]",
         "ease-[var(--press-ease,var(--ease-smooth))]",
-        "hover:bg-neutral-soft active:bg-[color-mix(in_oklab,var(--color-neutral-soft),var(--color-ink)_8%)]",
+        "hover:bg-neutral-soft active:bg-neutral-pressed",
         "rounded-[calc(var(--radius-card)-2px)] data-[state=open]:rounded-b-none",
         "disabled:cursor-not-allowed disabled:text-disabled-ink disabled:hover:bg-transparent disabled:active:bg-transparent",
       ],

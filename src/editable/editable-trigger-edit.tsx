@@ -38,7 +38,8 @@ export function EditableTriggerEdit<As extends ValidComponent = "button">(
         <path d={pencil} />
         <path d="m13.5 6.5 4 4" />
       </Mark>
-      <span>{own.children}</span>
+      {/* No box of its own, so words in `sr-only` leave no gap beside the pencil */}
+      <span class="contents">{own.children}</span>
     </Polymorphic>
   )
 }

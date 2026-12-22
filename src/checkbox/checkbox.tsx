@@ -137,6 +137,8 @@ const control = tv({
     "not-data-disabled:data-[state=indeterminate]:border-primary-edge not-data-disabled:data-[state=indeterminate]:bg-primary",
     "group-hover/row:not-data-disabled:not-data-readonly:data-[state=checked]:bg-primary-hover",
     "group-hover/row:not-data-disabled:not-data-readonly:data-[state=indeterminate]:bg-primary-hover",
+    "group-active/row:not-data-disabled:not-data-readonly:data-[state=unchecked]:bg-neutral-soft group-active/row:not-data-disabled:not-data-readonly:data-[state=checked]:bg-primary-pressed",
+    "group-active/row:not-data-disabled:not-data-readonly:data-[state=indeterminate]:bg-primary-pressed",
     "data-invalid:border-danger-text data-invalid:shadow-[inset_0_0_0_1px_var(--color-danger-text)]",
     "data-disabled:border-disabled data-disabled:bg-disabled data-disabled:text-disabled-ink",
   ],

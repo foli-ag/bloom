@@ -122,11 +122,15 @@ function focusPast(alert: HTMLElement) {
 }
 
 // The mark sits in the first column on the first line, the words in the second, and a close button at the end of the
-// first line, its 48px reaching into the padding so a one-line alert stays one line tall
+// first line, its 48px reaching into the padding so a one-line alert stays one line tall. What comes under the title
+// runs the full width, below the close button.
 const box = tv({
   base: [
     "grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1 rounded-card border-2 p-4 text-base text-ink",
     "has-[>[data-part=close-trigger]]:grid-cols-[auto_minmax(0,1fr)_auto] *:col-start-2",
+    // A grey button in it tints toward the alert's own color, as a flat grey looks like a patch on it
+    "[--color-neutral-soft:color-mix(in_oklab,var(--alert-ink)_12%,transparent)]",
+    "[&>[data-part=title]~[data-part=description]]:col-end-[-1] [&>[data-part=actions]]:col-end-[-1]",
     "[&>[data-part=indicator]]:col-start-1 [&>[data-part=indicator]]:row-start-1",
     "[&>[data-part=close-trigger]]:col-start-3 [&>[data-part=close-trigger]]:row-start-1",
     "[&>[data-part=close-trigger]]:-my-2.5 [&>[data-part=close-trigger]]:-me-1.5",

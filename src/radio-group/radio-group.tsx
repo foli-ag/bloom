@@ -69,7 +69,8 @@ export type LabelProps = Omit<Ark.LabelProps, "class" | "children"> & {
 }
 
 export function Label(props: LabelProps): Element {
-  return <Ark.Label {...omit(props, "class")} class={label({ class: props.class })} />
+  const variant = useContext(RootVariant)
+  return <Ark.Label {...omit(props, "class")} class={label({ variant: variant(), class: props.class })} />
 }
 
 export type ItemProps = Omit<Ark.ItemProps, "class" | "children"> & {
@@ -176,8 +177,16 @@ const root = tv({
   },
 })
 
+// Beside a horizontal row it is as tall as an option, so its words line up with theirs
 const label = tv({
   base: "col-span-full mb-1 block text-base font-semibold tracking-body text-ink data-disabled:text-disabled-ink",
+  variants: {
+    variant: {
+      row: "data-[orientation=horizontal]:mb-0 data-[orientation=horizontal]:flex data-[orientation=horizontal]:min-h-12 data-[orientation=horizontal]:items-center",
+      compact: "",
+      card: "",
+    },
+  },
 })
 
 // The dot is the control's own pseudo-element, so the ring stays still while the dot springs in. It grows from the
@@ -195,6 +204,7 @@ const control = tv({
     "data-[state=checked]:after:scale-100 data-[state=checked]:after:opacity-100",
     "data-[state=checked]:after:[transition:scale_var(--duration-pop)_var(--ease-pop),opacity_var(--duration-exit)_var(--ease-smooth)]",
     "group-hover/row:not-data-disabled:not-data-readonly:data-[state=checked]:bg-primary-hover",
+    "group-active/row:not-data-disabled:not-data-readonly:data-[state=unchecked]:bg-neutral-soft group-active/row:not-data-disabled:not-data-readonly:data-[state=checked]:bg-primary-pressed",
     "data-invalid:border-danger-text data-invalid:shadow-[inset_0_0_0_1px_var(--color-danger-text)]",
     "data-disabled:border-disabled data-disabled:bg-disabled data-disabled:after:bg-disabled-ink",
   ],

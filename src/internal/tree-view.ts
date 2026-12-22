@@ -14,7 +14,7 @@ export const row = tv({
     "text-base font-medium tracking-body text-ink",
     "transition-[color,background-color] duration-[var(--press-duration,var(--duration-smooth))]",
     "ease-[var(--press-ease,var(--ease-smooth))]",
-    "hover:bg-neutral-soft active:bg-[color-mix(in_oklab,var(--color-neutral-soft),var(--color-ink)_8%)]",
+    "hover:bg-neutral-soft active:bg-neutral-pressed",
     "focus-ring",
     "data-selected:bg-primary-soft data-selected:font-semibold",
     "data-disabled:cursor-not-allowed data-disabled:text-disabled-ink",

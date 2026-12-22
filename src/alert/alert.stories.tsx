@@ -233,6 +233,20 @@ export const TestDismissingWithReducedMotion: Story = {
   },
 }
 
+/** Under the title, the words and the buttons run the full width, below the close button */
+export const TestWordsRunUnderTheCloseButton: Story = {
+  name: "Test: Words run under the close button",
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const words = canvas.getByText(/Pas de réseau/).getBoundingClientRect()
+    const close = canvas.getByRole("button", { name: "Fermer" }).getBoundingClientRect()
+    expect(words.right).toBeGreaterThan(close.left)
+    expect(words.top).toBeGreaterThanOrEqual(
+      canvas.getByText("Enregistrement impossible").getBoundingClientRect().bottom,
+    )
+  },
+}
+
 export const TestTonesInDarkTheme: Story = {
   ...Tones,
   name: "Test: Tones in dark theme",

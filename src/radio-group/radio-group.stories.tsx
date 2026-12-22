@@ -287,6 +287,33 @@ export const TestCardsChooseAndKeys: Story = {
   },
 }
 
+export const TestHorizontalLabelLinesUp: Story = {
+  ...Horizontal,
+  name: "Test: Horizontal label lines up with the options",
+  play: ({ canvasElement }) => {
+    const middle = (words: string) => {
+      const range = document.createRange()
+      range.selectNodeContents(within(canvasElement).getByText(words))
+      const { top, bottom } = range.getBoundingClientRect()
+      return (top + bottom) / 2
+    }
+    expect(middle("Culture")).toBeCloseTo(middle("Blé"), 0)
+  },
+}
+
+export const TestMarkStartsWithTheTitle: Story = {
+  name: "Test: A tile's mark starts where its title does",
+  args: { variant: "card", defaultValue: "ble" },
+  parameters: { layout: "padded" },
+  play: ({ canvasElement }) => {
+    const mark = canvasElement.querySelector("[data-part=item-media] svg")!
+    expect(mark.getBoundingClientRect().left).toBeCloseTo(
+      within(canvasElement).getByText("Blé").getBoundingClientRect().left,
+      0,
+    )
+  },
+}
+
 /** On a phone the tiles stack in one column, each the width of the screen */
 export const TestCardsOnAPhone: Story = {
   name: "Test: Tiles on a phone",

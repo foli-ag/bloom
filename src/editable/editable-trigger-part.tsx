@@ -16,10 +16,10 @@ export const editableTrigger = tv({
   ],
   variants: {
     tone: {
-      edit: "border-transparent bg-primary-soft px-3 text-primary-text hover:border-primary-edge pressing:border-primary-edge",
+      edit: "border-transparent bg-primary-soft px-3 text-primary-text hover:border-primary-edge pressing:border-primary-edge pressing:bg-primary-soft-pressed pressing:text-ink",
       submit:
         "border-primary-edge bg-primary @min-[26rem]:px-3 text-on-primary hover:bg-primary-hover pressing:bg-primary-pressed",
-      cancel: "border-strong bg-raised text-ink hover:bg-neutral-soft pressing:bg-neutral-soft",
+      cancel: "border-strong bg-raised text-ink hover:bg-neutral-soft pressing:bg-neutral-pressed",
     },
   },
 })

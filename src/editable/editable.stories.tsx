@@ -93,6 +93,17 @@ export const PencilAlone: Story = {
   ),
 }
 
+export const TestPencilAloneIsCentered: Story = {
+  ...PencilAlone,
+  name: "Test: Pencil alone is centered",
+  play: ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole("button", { name: "Renommer" })
+    const box = button.getBoundingClientRect()
+    const mark = button.querySelector("svg")!.getBoundingClientRect()
+    expect(mark.left - box.left).toBeCloseTo(box.right - mark.right, 0)
+  },
+}
+
 /**
  * The pencil turns the name into a field named by the label, not by zag's English, with the name selected. Enter keeps
  * the new name, and focus comes back to the pencil.

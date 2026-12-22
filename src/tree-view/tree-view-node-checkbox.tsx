@@ -25,6 +25,7 @@ const box = tv({
     "motion-touch hover:border-ink active:scale-(--press-scale-small)",
     "data-[state=checked]:border-primary-edge data-[state=checked]:bg-primary",
     "data-[state=indeterminate]:border-primary-edge data-[state=indeterminate]:bg-primary",
+    "pressing:bg-neutral-soft data-[state=checked]:pressing:bg-primary-pressed data-[state=indeterminate]:pressing:bg-primary-pressed",
     "data-disabled:border-disabled data-disabled:bg-disabled data-disabled:text-disabled-ink",
   ],
 })

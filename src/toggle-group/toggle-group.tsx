@@ -168,7 +168,7 @@ const item = tv({
     "focus-ring focus-visible:z-20",
     "data-pressed:z-10 not-data-disabled:data-pressed:border-primary-edge not-data-disabled:data-pressed:bg-primary-soft",
     "not-data-disabled:data-pressed:text-ink",
-    "not-data-disabled:data-pressed:hover:border-ink data-pressed:active:bg-primary-soft",
+    "not-data-disabled:data-pressed:hover:border-ink not-data-disabled:data-pressed:active:bg-primary-soft-pressed",
     "data-disabled:cursor-not-allowed data-disabled:border-disabled data-disabled:bg-disabled data-disabled:text-disabled-ink",
     "data-[orientation=horizontal]:-ms-0.5 data-[orientation=horizontal]:first:rounded-s-control data-[orientation=horizontal]:last:rounded-e-control",
     "data-[orientation=vertical]:-mt-0.5 data-[orientation=vertical]:first:rounded-t-control data-[orientation=vertical]:last:rounded-b-control",

@@ -129,6 +129,21 @@ export const TestWithTheKeyboard: Story = {
   },
 }
 
+/** The focus ring goes around the current step's own ring, on each side, and never across it */
+export const TestFocusRingClearsTheCircle: Story = {
+  name: "Test: Focus ring clears the circle",
+  args: { orientation: "vertical" },
+  play: ({ canvasElement }) => {
+    const step = within(canvasElement).getByRole("tab", { name: "Parcelle" })
+    const box = step.getBoundingClientRect()
+    const circle = step.firstElementChild!.getBoundingClientRect()
+    // 3px of focus ring, and the current step's ring, which ends 4px out from the circle
+    expect(circle.left - box.left).toBeGreaterThanOrEqual(7)
+    expect(circle.top - box.top).toBeGreaterThanOrEqual(7)
+    expect(box.bottom - circle.bottom).toBeGreaterThanOrEqual(7)
+  },
+}
+
 /** On a phone the three steps fit across the screen, their names under their circles, and nothing scrolls sideways */
 export const TestOnAPhone: Story = {
   name: "Test: On a phone",
