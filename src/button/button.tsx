@@ -115,7 +115,7 @@ const button = tv({
       tone: "primary",
       variant: "soft",
       class:
-        "border-transparent bg-primary-soft text-primary-text hover:border-primary-edge aria-expanded:border-primary-edge pressing:border-primary-edge pressing:bg-primary-soft-pressed pressing:text-ink",
+        "border-transparent bg-primary-soft text-primary-text hover:bg-primary-soft-hover hover:text-primary-soft-hover-text aria-expanded:bg-primary-soft-hover aria-expanded:text-primary-soft-hover-text pressing:bg-primary-soft-pressed pressing:text-ink",
     },
     {
       tone: "primary",
@@ -146,7 +146,7 @@ const button = tv({
       tone: "neutral",
       variant: "soft",
       class:
-        "border-transparent bg-neutral-soft text-ink hover:border-strong aria-expanded:border-strong pressing:border-strong pressing:bg-neutral-pressed",
+        "border-transparent bg-neutral-soft text-ink hover:bg-neutral-soft-hover aria-expanded:bg-neutral-soft-hover pressing:bg-neutral-pressed",
     },
     {
       tone: "neutral",
@@ -175,7 +175,7 @@ const button = tv({
       tone: "danger",
       variant: "soft",
       class:
-        "border-transparent bg-danger-soft text-danger-text hover:border-danger-text aria-expanded:border-danger-text pressing:border-danger-text pressing:bg-danger-soft-pressed",
+        "border-transparent bg-danger-soft text-danger-text hover:bg-danger-soft-hover aria-expanded:bg-danger-soft-hover pressing:bg-danger-soft-pressed",
     },
     {
       tone: "danger",
