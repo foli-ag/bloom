@@ -96,6 +96,10 @@
       "types": "./dist/input/index.d.ts",
       "default": "./dist/input/index.js"
     },
+    "./link": {
+      "types": "./dist/link/index.d.ts",
+      "default": "./dist/link/index.js"
+    },
     "./menu": {
       "types": "./dist/menu/index.d.ts",
       "default": "./dist/menu/index.js"

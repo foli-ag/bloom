@@ -1,6 +1,7 @@
 import { Polymorphic, type PolymorphicProps, type ValidComponent } from "../internal/polymorphic.js"
 import type { JSX } from "@solidjs/web"
 import { omit, type Element } from "solid-js"
+import { linkLabel } from "../link/link.jsx"
 import { tv } from "../internal/variants.js"
 
 export type BreadcrumbLinkProps<As extends ValidComponent = "a"> = PolymorphicProps<
@@ -22,7 +23,7 @@ export type BreadcrumbLinkProps<As extends ValidComponent = "a"> = PolymorphicPr
  * without its color, in a 48px target. A long name is cut short with an ellipsis, and a screen reader still hears it all.
  */
 export function BreadcrumbLink<As extends ValidComponent = "a">(props: BreadcrumbLinkProps<As>): Element {
-  const rest = omit(props as BreadcrumbLinkProps, "current", "class")
+  const rest = omit(props as BreadcrumbLinkProps, "current", "class", "children")
   return (
     <Polymorphic
       as="a"
@@ -31,16 +32,20 @@ export function BreadcrumbLink<As extends ValidComponent = "a">(props: Breadcrum
       data-scope="breadcrumb"
       data-part="link"
       class={link({ class: props.class })}
-    />
+    >
+      {props.current ? (
+        props.children
+      ) : (
+        <span class={linkLabel({ class: "block w-fit max-w-full truncate pb-0" })}>{props.children}</span>
+      )}
+    </Polymorphic>
   )
 }
 
 const link = tv({
   base: [
-    "block max-w-[min(16rem,45vw)] min-w-0 truncate rounded-box px-2 py-3 leading-6",
-    "text-primary-text underline decoration-2 underline-offset-4",
-    "[&[href]]:pressable [&[href]]:motion-press hover:[&[href]]:bg-primary-soft pressing:[&[href]]:bg-primary-soft-pressed pressing:[&[href]]:text-ink",
-    "focus-ring",
-    "aria-[current=page]:text-ink aria-[current=page]:no-underline aria-[current=page]:max-w-full aria-[current=page]:whitespace-normal aria-[current=page]:wrap-anywhere",
+    "block max-w-[min(16rem,45vw)] min-w-0 truncate rounded-box px-2 py-3 leading-6 min-h-12",
+    "group/link focus-ring text-ink no-underline [&[href]]:pressable",
+    "aria-[current=page]:max-w-full aria-[current=page]:whitespace-normal aria-[current=page]:wrap-anywhere",
   ],
 })
